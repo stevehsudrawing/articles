@@ -6,6 +6,11 @@
    refers to a token rather than to a hex value.
    ========================================================================== */
 
+/* `map.get()` reads the shifted entry, and the module is imported here so the
+   sheet calls no global function. A `@use` rule has to come before the
+   `@import`s below. */
+@use "sass:map";
+
 /* The accent values and the two dark surfaces live in the palette partial. */
 @import "palette";
 
@@ -20,12 +25,19 @@
    passes, values then twins, keep the order this block has always emitted.
    The twins serve the `rgba(var(--shar-primary-…-rgb), <alpha>)` form, which
    CSS cannot compute from a hex at the call site. */
-@mixin accent-scale($scale) {
-  @each $step, $value in $scale {
-    --shar-primary-#{$step}: #{$value};
+@mixin accent-scale($scale, $offset: 0) {
+  /* The two ends of the map are inks, not steps: the loop walks 100-900 and
+     reads the entry an offset away, so `0` and `1000` are only ever a
+     destination. */
+  @each $step, $_ in $scale {
+    @if $step != 0 and $step != 1000 {
+      --shar-primary-#{$step}: #{map.get($scale, $step + $offset)};
+    }
   }
-  @each $step, $value in $scale {
-    --shar-primary-#{$step}-rgb: #{to-rgb($value)};
+  @each $step, $_ in $scale {
+    @if $step != 0 and $step != 1000 {
+      --shar-primary-#{$step}-rgb: #{to-rgb(map.get($scale, $step + $offset))};
+    }
   }
 }
 
@@ -144,4 +156,54 @@
   --shar-syntax-function: hsl(207, 82%, 66%);
   --shar-syntax-keyword: hsl(286, 60%, 67%);
   --shar-syntax-url: hsl(187, 47%, 55%);
+}
+
+/* ==========================================================================
+   More contrast, when the reader asks for it
+
+   The accent moves one step away from the page: darker in light, lighter in
+   dark. Nothing has to be restated for that, because every role above names a
+   step rather than a color, so re-emitting the ramp moves the link, its hover,
+   `--bs-primary`, the emphasis, the subtle tints and the focus ring together.
+
+   Three things do not follow, and each is written out for its own reason.
+   ========================================================================== */
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-bs-theme="light"] {
+    @include accent-scale($shar-accent, 100);
+
+    /* A tinted strip behind text is less contrast, not more: the background
+       flattens onto the page and the border carries the emphasis. Shifted, the
+       old steps would be white and 1.15:1. */
+    --bs-primary-bg-subtle: var(--bs-body-bg);
+    --bs-primary-border-subtle: var(--shar-primary-600);
+
+    /* Bootstrap's grays are not the accent, so the shift leaves them; a page
+       that darkens its accent should not keep a mid-gray label. */
+    --bs-secondary: var(--bs-gray-700);
+    --bs-secondary-rgb: var(--bs-gray-700-rgb);
+    --shar-secondary-hover: var(--bs-gray-800);
+    --shar-secondary-active: var(--bs-gray-900);
+  }
+
+  [data-bs-theme="dark"] {
+    @include accent-scale($shar-accent, -100);
+
+    --bs-primary-bg-subtle: var(--bs-body-bg);
+    --bs-primary-border-subtle: var(--shar-primary-400);
+
+    /* The surfaces are literal values rather than indirections, so the query
+       names them: black, and one step of lift. */
+    --bs-body-bg: #{$shar-surface-dark-hc};
+    --bs-body-bg-rgb: #{to-rgb($shar-surface-dark-hc)};
+    --bs-tertiary-bg: #{$shar-raised-dark-hc};
+    --bs-tertiary-bg-rgb: #{to-rgb($shar-raised-dark-hc)};
+
+    --bs-secondary: var(--bs-gray-300);
+    --bs-secondary-rgb: var(--bs-gray-300-rgb);
+    --shar-secondary-hover: var(--bs-gray-200);
+    --shar-secondary-active: var(--bs-gray-100);
+  }
 }

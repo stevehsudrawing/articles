@@ -6,9 +6,16 @@
    entry.
    ========================================================================== */
 
-/* The accent hue, nine steps. An even OKLCH lightness ladder with the chroma
-   tapering at both ends and peaking in the middle; `-600` is the base green. */
+/* The accent hue, nine steps between a paper and an ink. An even OKLCH
+   lightness ladder with the chroma tapering at both ends and peaking in the
+   middle; `-600` is the base green.
+
+   `0` and `1000` are not steps. The ladder runs 100-900, and the two ends are
+   the white and black that a contrast shift lands on, so a role can move one
+   step without inventing a value outside the palette. `theme.scss` walks
+   100-900 and never emits either end. */
 $shar-accent: (
+  0: #fff,
   100: #e1f5db,
   200: #b6e3a9,
   300: #87d170,
@@ -18,8 +25,15 @@ $shar-accent: (
   700: #266c00,
   800: #21520e,
   900: #1c3813,
+  1000: #000,
 );
 
 /* The dark theme's two surfaces: pure gray, 11 apart in every channel. */
 $shar-surface-dark: #222222;
 $shar-raised-dark: #2d2d2d;
+
+/* The high-contrast dark surfaces, read under `prefers-contrast: more` only:
+   black, and one step of lift above it, so the raised surface still separates
+   from the page. */
+$shar-surface-dark-hc: #000;
+$shar-raised-dark-hc: #111;
