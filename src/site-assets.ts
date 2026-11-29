@@ -42,12 +42,20 @@ export const IMAGES = {
 /**
  * The icon set under `public/favicons/`, as paths relative to `public/`.
  *
- * The pair is linked by `media`, because a favicon has no CSS context: the
+ * Two drawings share the set. The pixel mark is the 4x4 "SH" glyph, and it
+ * serves every surface at or below 48 px: the SVG, which a browser draws at the
+ * tab's size whatever `sizes` says, and the 32 px PNG that Safari's tab falls
+ * back to because that browser ignores both the SVG icon and `media`. The
+ * character mark keeps the 512 px pair and the touch icon.
+ *
+ * The pairs are linked by `media`, because a favicon has no CSS context: the
  * reader's stored theme cannot reach it, so it follows the system's.
  */
 export const ICONS = {
-  lightSvg: "favicons/favicon-light.svg",
-  darkSvg: "favicons/favicon-dark.svg",
+  smallLightSvg: "favicons/favicon-small-light.svg",
+  smallDarkSvg: "favicons/favicon-small-dark.svg",
+  smallLightPng: "favicons/favicon-small-light.png",
+  smallDarkPng: "favicons/favicon-small-dark.png",
   lightPng: "favicons/favicon-light.png",
   darkPng: "favicons/favicon-dark.png",
   /** Opaque, 180x180, generated from the light SVG by `tools/svg-to-png.mjs`. */

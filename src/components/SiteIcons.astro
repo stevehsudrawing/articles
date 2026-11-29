@@ -4,25 +4,45 @@ import { asset, ICONS } from "../site-assets";
 // Two pages own a `<head>` - `Base.astro` and the language gate - so the icon
 // set is a component rather than a block copied into both.
 //
-// The pair is chosen by `media`, and this is the one place the theme is read
+// The pairs are chosen by `media`, and this is the one place the theme is read
 // from the system instead of from `data-bs-theme`: a favicon has no CSS
 // context, so the reader's stored choice cannot reach it. A browser that does
 // not understand `media` on a `<link>` falls back to the first icon, which is
 // the light one.
+//
+// Order carries the sizes. The pixel mark leads with its SVG, then with its
+// 32 px PNG, and only then does the 512 px pair appear: Safari ignores the SVG
+// icon and `media` alike, so the first raster it can use is what its tab gets,
+// and a 512 px drawing in that slot is a 512 px drawing squashed into 16. Each
+// light file stays ahead of its dark twin for the same reason.
 ---
 
 <link
   rel="icon"
-  href={asset(ICONS.lightSvg)}
+  href={asset(ICONS.smallLightSvg)}
   type="image/svg+xml"
   sizes="any"
   media="(prefers-color-scheme: light)"
 />
 <link
   rel="icon"
-  href={asset(ICONS.darkSvg)}
+  href={asset(ICONS.smallDarkSvg)}
   type="image/svg+xml"
   sizes="any"
+  media="(prefers-color-scheme: dark)"
+/>
+<link
+  rel="icon"
+  href={asset(ICONS.smallLightPng)}
+  type="image/png"
+  sizes="32x32"
+  media="(prefers-color-scheme: light)"
+/>
+<link
+  rel="icon"
+  href={asset(ICONS.smallDarkPng)}
+  type="image/png"
+  sizes="32x32"
   media="(prefers-color-scheme: dark)"
 />
 <link
