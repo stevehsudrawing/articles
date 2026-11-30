@@ -23,7 +23,9 @@
 //      `markdownFootnotes` below.
 //   7. A bar above every fenced block, naming the language its author wrote -
 //      see `markdownCodeBlocks` below.
-//   8. The raw HTML those steps insert turned into elements, which is what an
+//   8. A square beside an inline code span whose whole text is a CSS color -
+//      see `markdownColors` below.
+//   9. The raw HTML those steps insert turned into elements, which is what an
 //      MDX page can compile - see `markdownRawHtml` below.
 //
 // The Astro 7 processor is Sätteri, so the hook is a Sätteri hast visitor and
@@ -36,6 +38,7 @@
 import { satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import { htmlToHast } from "satteri";
 import { ALERT_KINDS, parseAlertMarker } from "./alerts";
+import { isColorCode } from "./colors";
 import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
 import { t } from "./i18n/messages";
 import { ICONS } from "./icons";
@@ -717,6 +720,79 @@ export const markdownCodeBlocks = {
   },
 };
 
+/** The swatch class, on an inline code span whose whole text is a CSS color. */
+const COLOR_CODE = "color-code";
+
+/** The color step's context, as much of it as the step uses. */
+interface ColorVisitorContext {
+  /**
+   * The text of one element's descendants, as a reader would read it.
+   *
+   * @param node - The element to read.
+   * @returns Its text without markup.
+   */
+  textContent(node: Readonly<HastElement>): string;
+  /**
+   * The element one node sits in.
+   *
+   * @param node - The node to look up.
+   * @returns Its parent, or `undefined` at the root.
+   */
+  parent(node: Readonly<HastElement>): Readonly<HastElement> | undefined;
+  /**
+   * Sets one property on one node.
+   *
+   * @param node - The node to change.
+   * @param key - The property's name, in hast's camelCase form.
+   * @param value - The value; an array becomes a space-separated attribute.
+   */
+  setProperty(node: Readonly<HastElement>, key: string, value: unknown): void;
+}
+
+/**
+ * Draws a square beside an inline code span whose whole text is a CSS color.
+ *
+ * The class travels with the value as an inline custom property rather than
+ * with a generated element: a pseudo-element cannot carry a style attribute,
+ * and `background-color: var(--shar-color-code)` inherits the value to
+ * `::after` without a node, so the span's text, its copy and the `.md` mirror
+ * are untouched. A pseudo-element is also absent from the accessibility tree
+ * and from a selection, which is what decoration should be.
+ *
+ * A fenced block's `code` is skipped - a listing's `#318700` is a literal or a
+ * comment, and a swatch there would decorate a program rather than prose. What
+ * a browser can paint is not this step's question: a model above the baseline
+ * leaves the square empty but outlined, and the value still reads
+ * (`base.scss`).
+ */
+export const markdownColors = {
+  name: "articles/color-codes",
+  element: {
+    filter: ["code"],
+    /**
+     * Marks one color span, keeping any class it already carries.
+     *
+     * @param node - The `code`.
+     * @param context - The visitor's context.
+     */
+    visit(node: Readonly<HastElement>, context: ColorVisitorContext): void {
+      if (context.parent(node)?.tagName === "pre") {
+        return;
+      }
+      const text = context.textContent(node);
+      if (!isColorCode(text)) {
+        return;
+      }
+      const classes = withClass(node, COLOR_CODE);
+      if (!classes) {
+        return;
+      }
+      context.setProperty(node, "className", classes);
+      context.setProperty(node, "style", `--shar-color-code: ${text}`);
+    },
+  },
+};
+
 /** A `raw` node: HTML the renderer keeps as text instead of parsing. */
 interface RawNode {
   type: string;
@@ -824,6 +900,7 @@ export const markdownPlugins = [
   markdownStep,
   markdownAlerts,
   markdownCodeBlocks,
+  markdownColors,
   markdownRawHtml,
 ];
 

@@ -8,6 +8,7 @@ import { ICONS } from "../src/icons";
 import {
   markdownAlerts,
   markdownCodeBlocks,
+  markdownColors,
   markdownFootnotes,
   markdownHeadings,
   markdownPlugins,
@@ -570,6 +571,71 @@ describe("markdownCodeBlocks", () => {
   });
 });
 
+/**
+ * Runs the color step over one inline code span, the way the processor does.
+ *
+ * @param text - The span's text.
+ * @param options - The span's parent, and the classes it already carries.
+ * @returns The properties the step set, in order.
+ */
+function runColor(
+  text: string,
+  options: { parentTag?: string; carry?: string[] } = {},
+) {
+  const element: Element = {
+    type: "element",
+    tagName: "code",
+    properties: options.carry ? { className: options.carry } : {},
+  };
+  const parent: Element = {
+    type: "element",
+    tagName: options.parentTag ?? "p",
+    properties: {},
+  };
+  const patches: [string, unknown][] = [];
+
+  markdownColors.element.visit(element, {
+    textContent: () => text,
+    parent: () => parent,
+    setProperty: (_node, key, value) => {
+      patches.push([key, value]);
+    },
+  });
+
+  return patches;
+}
+
+describe("markdownColors", () => {
+  it("filters for the inline code it decorates", () => {
+    expect(markdownColors.element.filter).toEqual(["code"]);
+    expect(markdownColors.name).toBe("articles/color-codes");
+  });
+
+  it("adds the class and carries the value verbatim", () => {
+    expect(runColor("#318700")).toEqual([
+      ["className", ["color-code"]],
+      ["style", "--shar-color-code: #318700"],
+    ]);
+  });
+
+  it("keeps a class the span already carries", () => {
+    expect(runColor("rgb(49, 135, 0)", { carry: ["language-css"] })).toEqual([
+      ["className", ["language-css", "color-code"]],
+      ["style", "--shar-color-code: rgb(49, 135, 0)"],
+    ]);
+  });
+
+  it("leaves a fenced block's code alone", () => {
+    expect(runColor("#318700", { parentTag: "pre" })).toEqual([]);
+  });
+
+  it("leaves a span that is not a color alone", () => {
+    expect(runColor("npm run build")).toEqual([]);
+    expect(runColor("olive")).toEqual([]);
+    expect(runColor(" #318700")).toEqual([]);
+  });
+});
+
 describe("the rendered pipeline", () => {
   /**
    * Renders one body through the site's steps.
@@ -641,17 +707,45 @@ describe("the rendered pipeline", () => {
     expect((html.match(/class="task-checkbox-input"/g) ?? []).length).toBe(2);
     expect(html).toContain('<input type="checkbox" checked disabled');
   });
+
+  it("gives an inline code span that is a color the swatch class", async () => {
+    const html = await render(
+      "- `#318700` and `rgb(49, 135, 0)`\n\n| a |\n| - |\n| `#fff` |\n",
+      "en",
+    );
+
+    expect(html).toContain(
+      '<code class="color-code" style="--shar-color-code: #318700">#318700</code>',
+    );
+    expect(html).toContain(
+      'style="--shar-color-code: rgb(49, 135, 0)">rgb(49, 135, 0)</code>',
+    );
+    expect(html).toContain(
+      '<code class="color-code" style="--shar-color-code: #fff">#fff</code>',
+    );
+  });
+
+  it("leaves a fenced block's code, and a word, undecorated", async () => {
+    const html = await render(
+      "```css\n#318700\n```\n\nA `olive` word.\n",
+      "en",
+    );
+
+    expect(html).not.toContain("color-code");
+    expect(html).toContain("<code>olive</code>");
+  });
 });
 
 describe("markdownPlugins", () => {
   it("runs the heading ids before the permalinks that point at them", () => {
-    expect(markdownPlugins).toHaveLength(7);
+    expect(markdownPlugins).toHaveLength(8);
     expect(typeof markdownPlugins[0]).toBe("function");
     expect(markdownPlugins[1]).toBe(markdownHeadings);
     expect(markdownPlugins[2]).toBe(markdownFootnotes);
     expect(markdownPlugins[3]).toBe(markdownStep);
     expect(markdownPlugins[4]).toBe(markdownAlerts);
     expect(markdownPlugins[5]).toBe(markdownCodeBlocks);
+    expect(markdownPlugins[6]).toBe(markdownColors);
   });
 
   it("leaves the raw-html parse last, after every step that inserts one", () => {
