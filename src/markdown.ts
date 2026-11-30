@@ -25,7 +25,10 @@
 //      see `markdownCodeBlocks` below.
 //   8. A square beside an inline code span whose whole text is a CSS color -
 //      see `markdownColors` below.
-//   9. The raw HTML those steps insert turned into elements, which is what an
+//   9. An arrow on a link that leaves the sub-site, an envelope on one that
+//      writes an email, and a new tab for a link that leaves the site - see
+//      `markdownLinks` below.
+//  10. The raw HTML those steps insert turned into elements, which is what an
 //      MDX page can compile - see `markdownRawHtml` below.
 //
 // The Astro 7 processor is Sätteri, so the hook is a Sätteri hast visitor and
@@ -42,6 +45,7 @@ import { isColorCode } from "./colors";
 import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
 import { t } from "./i18n/messages";
 import { ICONS } from "./icons";
+import { linkKind, type LinkKind } from "./links";
 
 /** An element of the rendered tree, as much of it as this step reads. */
 interface HastElement {
@@ -793,6 +797,99 @@ export const markdownColors = {
   },
 };
 
+/** The class the outward-link and email glyphs wear. */
+const LINK_INDICATOR = "link-indicator";
+
+/** The glyph each kind wears beside the text it follows. */
+const LINK_GLYPHS: Partial<Record<LinkKind, string>> = {
+  static: ICONS.arrowOutward,
+  external: ICONS.arrowOutward,
+  email: ICONS.mail,
+};
+
+/** The link step's context, as much of the processor's as it uses. */
+interface LinkVisitorContext {
+  /**
+   * Sets one property on an element.
+   *
+   * @param node - The element to change.
+   * @param key - The property's name.
+   * @param value - The value to give it.
+   */
+  setProperty(node: Readonly<HastElement>, key: string, value: unknown): void;
+  /**
+   * The text of one element's descendants, as a screen reader would read it.
+   *
+   * @param node - The element to read.
+   * @returns Its text without the markup around it.
+   */
+  textContent(node: Readonly<HastElement>): string;
+  /**
+   * Appends one element as the last child of another.
+   *
+   * @param node - The element to extend.
+   * @param child - The element to append.
+   */
+  appendChild(node: Readonly<HastElement>, child: HastParentElement): void;
+}
+
+/**
+ * Marks every link that leaves the sub-site, and opens another site's in a new
+ * tab.
+ *
+ * The kinds are `linkKind`'s, and each has one mark: a link inside `/articles`
+ * is left exactly as written; a same-site page outside it - the hub, the
+ * gallery - gets the arrow, because the reading surface ends there; another
+ * site gets the arrow and `target="_blank"` with `rel="noopener"`, so the
+ * article stays behind the link while the other page opens; and a `mailto:`
+ * link gets the envelope, because no navigation happens at all.
+ *
+ * The glyph is appended *inside* the anchor: it belongs to the link's own
+ * box, so it follows the last word when the link wraps, and it is
+ * `aria-hidden`, because the browser already announces a link and a new
+ * window. A link with no text - an image - gets no glyph; the tab, when there
+ * is one, is decided by the destination and not by how the link reads.
+ *
+ * `markdownRawHtml` stays last: the glyph arrives as a raw node, and only that
+ * step can compile it into the `svg` an MDX page accepts.
+ */
+export const markdownLinks = {
+  name: "articles/link-indicators",
+  element: {
+    filter: ["a"],
+    /**
+     * Marks one link and, when it leaves the site, its tab.
+     *
+     * @param node - The matched link.
+     * @param context - The visitor's context.
+     */
+    visit(node: Readonly<HastElement>, context: LinkVisitorContext): void {
+      const href = node.properties?.href;
+      if (typeof href !== "string") {
+        return;
+      }
+      const kind = linkKind(href);
+      if (kind === "external") {
+        context.setProperty(node, "target", "_blank");
+        context.setProperty(node, "rel", "noopener");
+      }
+      const glyph = LINK_GLYPHS[kind];
+      if (glyph === undefined) {
+        return;
+      }
+      if (context.textContent(node).trim() === "") {
+        return;
+      }
+      context.appendChild(node, {
+        type: "element",
+        tagName: "span",
+        properties: { className: [LINK_INDICATOR], ariaHidden: "true" },
+        children: [{ type: "raw", value: glyph }],
+      });
+    },
+  },
+};
+
 /** A `raw` node: HTML the renderer keeps as text instead of parsing. */
 interface RawNode {
   type: string;
@@ -901,6 +998,7 @@ export const markdownPlugins = [
   markdownAlerts,
   markdownCodeBlocks,
   markdownColors,
+  markdownLinks,
   markdownRawHtml,
 ];
 

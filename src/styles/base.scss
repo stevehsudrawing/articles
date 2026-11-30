@@ -342,12 +342,13 @@ a:active {
   vertical-align: -0.125em;
 }
 
-/* --- Outward-link glyph ---
-   A link that leaves the site wears an arrow small enough to read as a mark,
-   at the text's top-right corner - the hub's own indicator rule. The size is a
-   font size because a glyph is an `em` box, and the wrapper owns it, so nothing
-   reaches into the icon. The header's hub link and the footer's license link
-   share the rule. */
+/* --- Link marks ---
+   A link that leaves the site wears a mark: an arrow at the text's top-right
+   corner, or an envelope when it opens a mail client - the hub's own indicator
+   rule. The size is a font size because a glyph is an `em` box, and the
+   wrapper owns it, so nothing reaches into the icon. The header's hub link, the
+   footer's license link and every marked link in an article body share the
+   rule. */
 
 .link-indicator {
   font-size: 0.6rem;

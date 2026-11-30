@@ -11,6 +11,7 @@ import {
   markdownColors,
   markdownFootnotes,
   markdownHeadings,
+  markdownLinks,
   markdownPlugins,
   markdownRawHtml,
   markdownStep,
@@ -636,6 +637,107 @@ describe("markdownColors", () => {
   });
 });
 
+/**
+ * Runs the link step over one anchor, the way the processor does.
+ *
+ * @param href - The link's `href`, or a value the step has to refuse.
+ * @param text - The text the anchor reads.
+ * @returns The properties the step set, and the glyphs it appended.
+ */
+function runLink(href: unknown, text = "example") {
+  const element: Element = {
+    type: "element",
+    tagName: "a",
+    properties: { href },
+  };
+  const patches: Patch[] = [];
+  const appended: Insertion[] = [];
+
+  markdownLinks.element.visit(element, {
+    textContent: () => text,
+    appendChild: (_node, child) => {
+      appended.push(child as Insertion);
+    },
+    setProperty: (_node, key, value) => {
+      patches.push({ key, value });
+    },
+  });
+
+  return { patches, appended };
+}
+
+describe("markdownLinks", () => {
+  it("filters for the anchors it marks", () => {
+    expect(markdownLinks.element.filter).toEqual(["a"]);
+    expect(markdownLinks.name).toBe("articles/link-indicators");
+  });
+
+  it("opens another site's link in a new tab and marks it", () => {
+    const { patches, appended } = runLink("https://www.deviantart.com/name");
+
+    expect(patches).toEqual([
+      { key: "target", value: "_blank" },
+      { key: "rel", value: "noopener" },
+    ]);
+    expect(appended).toEqual([
+      {
+        type: "element",
+        tagName: "span",
+        properties: { className: ["link-indicator"], ariaHidden: "true" },
+        children: [{ type: "raw", value: ICONS.arrowOutward }],
+      },
+    ]);
+  });
+
+  it("marks the same site's page outside the sub-site without a tab", () => {
+    const { patches, appended } = runLink("https://stevehsu.link");
+
+    expect(patches).toEqual([]);
+    expect(appended).toHaveLength(1);
+  });
+
+  it("gives a mailto link the envelope and no tab", () => {
+    const { patches, appended } = runLink("mailto:stevehsudrawing@outlook.com");
+
+    expect(patches).toEqual([]);
+    expect(appended).toEqual([
+      {
+        type: "element",
+        tagName: "span",
+        properties: { className: ["link-indicator"], ariaHidden: "true" },
+        children: [{ type: "raw", value: ICONS.mail }],
+      },
+    ]);
+  });
+
+  it("leaves a link inside the sub-site and an anchor alone", () => {
+    expect(runLink("/articles/2026-01-01-foo/")).toEqual({
+      patches: [],
+      appended: [],
+    });
+    expect(runLink("#tools")).toEqual({ patches: [], appended: [] });
+    expect(runLink("relative/path")).toEqual({ patches: [], appended: [] });
+  });
+
+  it("leaves a scheme it does not navigate with alone", () => {
+    expect(runLink("tel:+1")).toEqual({ patches: [], appended: [] });
+  });
+
+  it("keeps the tab for an image-only link and drops the glyph", () => {
+    const { patches, appended } = runLink("https://example.com/a", "");
+
+    expect(patches).toEqual([
+      { key: "target", value: "_blank" },
+      { key: "rel", value: "noopener" },
+    ]);
+    expect(appended).toEqual([]);
+  });
+
+  it("ignores a node without an href", () => {
+    expect(runLink(undefined)).toEqual({ patches: [], appended: [] });
+  });
+});
+
 describe("the rendered pipeline", () => {
   /**
    * Renders one body through the site's steps.
@@ -734,11 +836,58 @@ describe("the rendered pipeline", () => {
     expect(html).not.toContain("color-code");
     expect(html).toContain("<code>olive</code>");
   });
+
+  it("marks a link that leaves the sub-site and opens it in a new tab", async () => {
+    const html = await render(
+      "[out](https://www.deviantart.com/name) and [hub](https://stevehsu.link)",
+      "en",
+    );
+
+    expect(html).toContain(
+      '<a href="https://www.deviantart.com/name" target="_blank" rel="noopener">',
+    );
+    expect(html).toContain(
+      'aria-hidden="true"><!-- Material Symbols: arrow_outward -->',
+    );
+    expect(html).toContain('<a href="https://stevehsu.link">');
+  });
+
+  it("gives a mailto link the envelope instead of a tab", async () => {
+    const html = await render(
+      "[mail](mailto:stevehsudrawing@outlook.com)",
+      "en",
+    );
+
+    expect(html).toContain('<a href="mailto:stevehsudrawing@outlook.com">');
+    expect(html).toContain(
+      'aria-hidden="true"><!-- Material Symbols: mail -->',
+    );
+    expect(html).not.toContain("arrow_outward");
+  });
+
+  it("leaves a link inside the sub-site and an anchor alone", async () => {
+    const html = await render("[post](/articles/foo/) and [top](#tools)", "en");
+
+    expect(html).toContain('<a href="/articles/foo/">post</a>');
+    expect(html).toContain('<a href="#tools">top</a>');
+    expect(html).not.toContain("link-indicator");
+    expect(html).not.toContain('target="_blank"');
+  });
+
+  it("keeps an image-only link's tab and drops its glyph", async () => {
+    const html = await render(
+      "[![alt](/articles/images/a.webp)](https://example.com/a)",
+      "en",
+    );
+
+    expect(html).toContain('target="_blank" rel="noopener"');
+    expect(html).not.toContain("link-indicator");
+  });
 });
 
 describe("markdownPlugins", () => {
   it("runs the heading ids before the permalinks that point at them", () => {
-    expect(markdownPlugins).toHaveLength(8);
+    expect(markdownPlugins).toHaveLength(9);
     expect(typeof markdownPlugins[0]).toBe("function");
     expect(markdownPlugins[1]).toBe(markdownHeadings);
     expect(markdownPlugins[2]).toBe(markdownFootnotes);
@@ -746,6 +895,7 @@ describe("markdownPlugins", () => {
     expect(markdownPlugins[4]).toBe(markdownAlerts);
     expect(markdownPlugins[5]).toBe(markdownCodeBlocks);
     expect(markdownPlugins[6]).toBe(markdownColors);
+    expect(markdownPlugins[7]).toBe(markdownLinks);
   });
 
   it("leaves the raw-html parse last, after every step that inserts one", () => {
