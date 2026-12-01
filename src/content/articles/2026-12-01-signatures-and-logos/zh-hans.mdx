@@ -1,0 +1,144 @@
+---
+title: 我的个人标识以及本站 Logo
+author: Steve Hsu (什五)
+description: 关于我所使用的现行个人标识，以及本站的 Logo——它们背后的故事。
+date: "2026-12-01"
+license: All-Rights-Reserved
+cover:
+  light: ./assets/cover-light.png
+  dark: ./assets/cover-dark.png
+  alt: "TEST"
+tags:
+  - design
+---
+
+import ArticleFigure from "../../../components/ArticleFigure.astro";
+import {
+  figurePlacement,
+  imageHandwrite,
+  imageMark,
+  imagePixelized,
+  imageShar,
+} from "./assets";
+
+export const figureHandwrite = {
+  ...figurePlacement,
+  image: {
+    ...imageHandwrite,
+    alt: "Steve Hsu (什五) 的手写签名标准几何形状：「什」和「五」两字的结合。",
+  },
+};
+
+export const figurePixelized = {
+  ...figurePlacement,
+  image: {
+    ...imagePixelized,
+    alt: "Steve Hsu (什五) 的像素化手写签名标准几何形状：「什」和「五」两字的结合。",
+  },
+};
+
+export const figureMark = {
+  ...figurePlacement,
+  image: {
+    ...imageMark,
+    alt: "Steve Hsu (什五) 的像素星座标识标准几何形状：SH 这两个字母的二进制表示。",
+  },
+};
+
+export const figureShar = {
+  ...figurePlacement,
+  image: {
+    ...imageShar,
+    alt: "Steve Hsu (什五) 的文章 Logo 标准几何形状：一支斜置的笔与一条横线。",
+  },
+};
+
+> [!IMPORTANT]
+>
+> 本文章中所有展示图片资源均属于「受限艺术作品」，依据[《受限艺术作品授权协议》](/articles/zh-hans/licenses/restricted-artworks/)发布。
+
+## 1. 现行个人标识
+
+「现行个人标识」即现今我使用的个人标识，它们出现于我所制作的艺术作品、视频、以及网站中，用以标记作品的作者。
+
+### 1.1 手写签名
+
+<ArticleFigure {...figureHandwrite} />
+
+于 2021-10-24 起草并启用，于 2022-07-20 重大修改。标准几何形状如上/右所示，创作艺术作品时为了方便也有可能会直接手写。
+
+显然，这个签名就是「什」和「五」两字的结合。2021-10-24 那一天，我为我自己取了一个正式中文网名「什五」，其中取「什」字的原因为：
+
+- 人字旁「亻」若连笔，可写出类似 `S` 的样子。
+- 「十」字形本身就很像 `t` 这个英文字母。
+- 「什」这个字也与 `H` 这个英文字母相似。
+- 「<ruby>什<rp>(</rp><rt>shí</rt><rp>)</rp></ruby>」的读音与 `Steve` 的中文音译（<ruby>史<rp>(</rp><rt>shǐ</rt><rp>)</rp></ruby>蒂夫）中的首个字一致，只是声调有差异。
+
+标准配色（背景/前景的颜色可互换）：
+
+| 主题 | 背景      | 前景   |
+| ---- | --------- | ------ |
+| 亮色 | `#1780a0` | `#fff` |
+| 暗色 | `#47c4ee` | `#222` |
+
+### 1.2 像素化手写签名
+
+<ArticleFigure {...figurePixelized} />
+
+于 2021-12-26 起草并启用，于 2023-10-06 重大修改。标准几何形状如上/右所示。
+
+此像素手写签名会出现于我的像素画作品中。
+
+此签名是在一个 16 \* 16 的网格上绘制的，笔画在原手写签名的基础上有所缩短或简化。
+
+标准配色（背景/前景的颜色可互换）：
+
+| 主题 | 背景      | 前景   |
+| ---- | --------- | ------ |
+| 亮色 | `#1780a0` | `#fff` |
+| 暗色 | `#47c4ee` | `#222` |
+
+### 1.3 像素星座标识
+
+<ArticleFigure {...figureMark} />
+
+于 2026-09-30 起草并启用。标准几何形状如上/右所示。
+
+起初是为了在创作 Minecraft 皮肤（例如[这张](https://www.deviantart.com/stevehsudrawing/art/1399198189 "DeviantArt: DeepSeek-Chan Minecraft Skins")）时使个人签名的空间占用尽可能小一些。如今你也可以在我的一些像素画作品中找到这个隐藏的嵌入图案（只要眼睛足够尖的话，例如[这张](https://www.pixiv.net/en/artworks/150825085 "Pixiv: Deepseek-Chan / 大肥鱼 / ディープシークちゃん")）。这个图案同时也用于[链接中枢](https://stevehsu.link)以及本站，作为小图标而存在。
+
+灵感来源于 ASCII 字符编码。此标识是在一个 4 \* 4 的网格上绘制的，将像素点映射为 0 与 1 可得：
+
+```
+0101
+0011
+0100
+1000
+```
+
+将之合并可得 `0101 0011 0100 1000`，即二进制表示的 `0x5348`。再将之拆分为 `0x53` 和 `0x48` 并解析为 ASCII 编码字符，可得到 `SH` 这两个字母，这两个字母即我的英文名 `Steve Hsu` 的首字母。
+
+标准配色（背景/前景的颜色可互换）：
+
+| 主题 | 背景      | 前景   |
+| ---- | --------- | ------ |
+| 亮色 | `#1780a0` | `#fff` |
+| 暗色 | `#47c4ee` | `#222` |
+
+## 2. 本站 Logo
+
+<ArticleFigure {...figureShar} />
+
+于 2026-10-11 起草，于 2026-10-21 启用。标准几何形状如上/右所示。
+
+灵感来源于对汉字的解构，整体设计意象即「**人文、笔与笔迹**」。
+
+整个图案由三笔构成：长撇、短竖弯钩和横。人字旁「亻」即由长撇和短竖弯钩构成，此字形取自我本人的签名，可象形为一支笔，同时只取一部分也表明此站是主站（链接中枢）的子站之一；横即代表写过的笔迹。这个图案并非纯粹的手写图形，而是经过了一定的几何化（长撇被拉直、底部横实际上是平行四边形）。长撇和横之间构成了 36° 角。
+
+需要注意的是，它虽然可以用表意文字描述字符（Ideographic Description Character）来描述构成（⿱亻一），但它**并不是**一个真实存在的汉字，只是一个艺术化的签名。
+
+标准配色（背景/前景的颜色可互换）：
+
+| 主题 | 背景      | 前景   |
+| ---- | --------- | ------ |
+| 亮色 | `#318700` | `#fff` |
+| 暗色 | `#49bf00` | `#222` |
