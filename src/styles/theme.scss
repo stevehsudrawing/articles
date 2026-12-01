@@ -14,6 +14,10 @@
 /* The accent values and the two dark surfaces live in the palette partial. */
 @import "palette";
 
+/* The light roles live in their own partial: paper is white in both themes, so
+   the print sheet re-declares them and must share the definition. */
+@import "roles";
+
 /* The gray twins below read Bootstrap's own map, so the two partials that
    define it are imported here. `functions` must come first: `variables` uses
    `tint-color()` in its own defaults. Neither partial emits CSS. */
@@ -64,50 +68,13 @@
    The steps follow the contrast rule, not the main site's numbering: its
    accent is a blue whose `-500` is legible as text, ours is a green whose
    `-500` is 3.26:1 on white, so light-theme text starts at `-600` (4.57:1).
+   The declarations live in the `light-roles` mixin of `_roles.scss`, because
+   paper re-declares them whatever theme the reader chose.
    ========================================================================== */
 
 :root,
 [data-bs-theme="light"] {
-  /* The text color on a filled accent: the light steps are dark, so a fill
-     takes white text. */
-  --shar-primary-contrast: #fff;
-  --shar-secondary-contrast: #fff;
-
-  /* The filled states, mirrored around the theme's own step. */
-  --shar-primary-hover: var(--shar-primary-700);
-  --shar-primary-active: var(--shar-primary-800);
-  --shar-secondary-hover: var(--bs-gray-700);
-  --shar-secondary-active: var(--bs-gray-800);
-
-  --bs-primary: var(--shar-primary-600);
-  --bs-primary-rgb: var(--shar-primary-600-rgb);
-  --bs-secondary: var(--bs-gray-600);
-  --bs-secondary-rgb: var(--bs-gray-600-rgb);
-  --bs-link-color: var(--shar-primary-600);
-  --bs-link-color-rgb: var(--shar-primary-600-rgb);
-  --bs-link-hover-color: var(--shar-primary-700);
-  --bs-link-hover-color-rgb: var(--shar-primary-700-rgb);
-  --bs-primary-text-emphasis: var(--shar-primary-800);
-  --bs-primary-bg-subtle: var(--shar-primary-100);
-  --bs-primary-border-subtle: var(--shar-primary-200);
-  --bs-focus-ring-color: var(--shar-primary-600);
-
-  /* The syntax palette: the one place the site uses more than one hue, because
-     color carries meaning in a code block - a keyword and a string have to
-     differ. The hues are One Light's and the surface is Bootstrap's, so every
-     role was measured against that surface and the six that fell below 4.5:1
-     were moved to the nearest lightness that meets it. `selection` is a
-     background, so it is deliberately close to the surface instead. */
-  --shar-syntax-surface: var(--bs-tertiary-bg);
-  --shar-syntax-selection: hsl(230, 1%, 90%);
-  --shar-syntax-comment: hsl(230, 4%, 46%);
-  --shar-syntax-text: hsl(230, 8%, 24%);
-  --shar-syntax-string: hsl(119, 34%, 37%);
-  --shar-syntax-constant: hsl(35, 99%, 33%);
-  --shar-syntax-tag: hsl(5, 74%, 49%);
-  --shar-syntax-function: hsl(221, 87%, 55%);
-  --shar-syntax-keyword: hsl(301, 63%, 40%);
-  --shar-syntax-url: hsl(198, 99%, 34%);
+  @include light-roles;
 }
 
 [data-bs-theme="dark"] {

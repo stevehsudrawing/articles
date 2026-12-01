@@ -3,13 +3,15 @@
 // `base.scss` last of the four that mirror the main site because its rules
 // restate Bootstrap's component variables at the same specificity, and
 // `syntax.css` after it because its selectors have to outrank the others on the
-// same element.
+// same element. `print.scss` closes the list: everything in it is print-only,
+// and it has to win the ties `base.scss` sets with `!important`.
 import "../styles/bootstrap.scss";
 import "../styles/theme.scss";
 import "../styles/parameters.css";
 import "../styles/fonts.css";
 import "../styles/base.scss";
 import "../styles/syntax.css";
+import "../styles/print.scss";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { Trail } from "../breadcrumbs";
 import SiteFooter from "../components/SiteFooter.astro";

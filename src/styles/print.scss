@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Print
+
+   The paper's stylesheet. Everything here sits inside `@media print` except
+   the page box, so no screen render can see it; and it is loaded last in
+   `Base.astro`, after `syntax.css`, so it wins every tie it can win by order.
+
+   Two facts shape it. Paper is white whatever theme the reader chose, so the
+   light roles are re-declared rather than the theme switched. And the built
+   pages order the sheets differently - `Base` comes last on an article page
+   and first on the home page - so source order cannot be relied on: a rule
+   that competes with the site's own styles says `!important`, which here is a
+   reset rather than a patch. Nothing exists outside the print media query, so
+   nothing leaks.
+   ========================================================================== */
+
+@use "sass:map";
+
+/* `functions` must come first: `variables` uses `tint-color()` in its own
+   defaults. `maps` carries the light emphasis and subtle maps. None of the
+   three emits CSS. */
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/maps";
+
+/* The same mixin the theme's screen rules use for `[data-bs-theme="light"]`. */
+@import "roles";
+
+/* The sheet's margin is the page's only chrome. 20mm keeps the text at the
+   margin and the line near the screen's count: about 81 characters against the
+   33rem measure's 69, where 16mm ran to about 85 and 22mm to about 77. The
+   page's own margin is the measure, so nothing re-caps the body. */
+$page-margin: 20mm;
+
+/* Firefox's print viewport is the sheet less one inch (its default half inch
+   above and below), while the page area is the sheet less `$page-margin`, so
+   the title sheet has to give back the difference. */
+$firefox-shortfall: 2 * $page-margin - 1in;
+
+@page {
+  margin: $page-margin;
+}
+
+@media print {
+  /* ---- The palette -------------------------------------------------------
+     The dark theme is a block of tokens, and Bootstrap's own dark block
+     re-declares the neutral ones along with the eight color families. Both are
+     overridden here: the families from Bootstrap's light Sass maps, the accent
+     scale from the theme's own light roles, which run after the loop so their
+     primary and secondary win. */
+  :root,
+  :root[data-bs-theme="dark"] {
+    color-scheme: light;
+
+    @each $color, $value in $theme-colors {
+      --bs-#{$color}: #{$value};
+      --bs-#{$color}-rgb: #{to-rgb($value)};
+      --bs-#{$color}-text-emphasis: #{map.get($theme-colors-text, $color)};
+      --bs-#{$color}-bg-subtle: #{map.get($theme-colors-bg-subtle, $color)};
+      --bs-#{$color}-border-subtle: #{map.get(
+          $theme-colors-border-subtle,
+          $color
+        )};
+    }
+
+    @include light-roles;
+
+    --bs-body-color: #{$body-color};
+    --bs-body-color-rgb: #{to-rgb($body-color)};
+    --bs-body-bg: #{$body-bg};
+    --bs-body-bg-rgb: #{to-rgb($body-bg)};
+    --bs-secondary-color: #{$body-secondary-color};
+    --bs-secondary-color-rgb: #{to-rgb($body-secondary-color)};
+    --bs-secondary-bg: #{$body-secondary-bg};
+    --bs-secondary-bg-rgb: #{to-rgb($body-secondary-bg)};
+    --bs-tertiary-color: #{$body-tertiary-color};
+    --bs-tertiary-color-rgb: #{to-rgb($body-tertiary-color)};
+    --bs-tertiary-bg: #{$body-tertiary-bg};
+    --bs-tertiary-bg-rgb: #{to-rgb($body-tertiary-bg)};
+    --bs-emphasis-color: #{$body-emphasis-color};
+    --bs-emphasis-color-rgb: #{to-rgb($body-emphasis-color)};
+    --bs-border-color: #{$border-color};
+    --bs-border-color-translucent: #{$border-color-translucent};
+    --bs-code-color: #{$code-color};
+    --bs-highlight-color: #{$body-color};
+    --bs-highlight-bg: #{$yellow-100};
+  }
+
+  /* ---- The page ----------------------------------------------------------
+     A print layout viewport is the sheet's content box, so the container's
+     tier cap would leave the text short of the margin. The `@page` rule above
+     owns the margins; the container owns only its gutters. */
+  .container {
+    max-width: none !important;
+  }
+
+  /* ---- The header, stripped to its mark ----------------------------------
+     The sheet's height is measured from one header row, so the header keeps
+     its height and prints nothing but the brand mark at the left margin. It
+     stays positioned: its `::before` band is anchored to the header's box, and
+     without a positioned ancestor that band would stretch over the whole
+     sheet and wash out what it covers. */
+  .site-header {
+    position: relative !important;
+    border-bottom: 0 !important;
+    background: none !important;
+  }
+
+  .site-header::before {
+    content: none !important;
+  }
+
+  .site-header-row > :not(.site-brand) {
+    display: none !important;
+  }
+
+  .site-brand {
+    display: flex !important;
+  }
+
+  .site-brand-name {
+    display: none !important;
+  }
+
+  .site-header-brand {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .site-header-mark {
+    font-size: 2rem;
+  }
+
+  /* ---- The title sheet ---------------------------------------------------
+     The hero is the clear column: `100vh` is the sheet's content box (probed
+     in Chromium, and stable across A4 and Letter), minus the brand row. The
+     column is bottom-aligned, the cover sits above the title at 45% and flush
+     right, and the break ends the sheet without a blank one after it. */
+  .page-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    height: calc(100vh - var(--shar-header-height)) !important;
+    min-height: 0 !important;
+    padding-bottom: 1.5rem !important;
+    break-after: page;
+  }
+
+  /* Firefox's print viewport - what `100vh` resolves against - is the sheet
+     less one inch (its default half inch above and below), while the
+     printable area is the sheet less `$page-margin`, so the column runs
+     `$firefox-shortfall` (14.6mm at the 20mm margin) taller than the page and
+     its last line lands on a second sheet. Chromium measures the page area
+     itself and never matches this query. A print dialog that replaces the
+     margins (None, or a Custom value under 20mm) leaves the column short by
+     the difference instead of overflowing. */
+  @supports (-moz-appearance: none) {
+    .page-hero {
+      height: calc(
+        100vh - var(--shar-header-height) - #{$firefox-shortfall}
+      ) !important;
+    }
+  }
+
+  .page-hero > .row {
+    display: flex !important;
+    flex-direction: column !important;
+    width: auto !important;
+  }
+
+  .page-hero > .row > * {
+    margin-top: 0 !important;
+  }
+
+  /* The text column spans the sheet; the cover column is sized below. */
+  .page-hero > .row > :not(.page-hero-cover-column) {
+    width: 100% !important;
+  }
+
+  .page-hero-cover-column {
+    order: -1 !important;
+    width: 45% !important;
+    max-width: none !important;
+    align-self: flex-end !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .page-hero-cover {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .page-hero .breadcrumb {
+    display: none !important;
+  }
+
+  .page-hero h1 {
+    font-size: 2rem !important;
+  }
+
+  .page-hero + hr {
+    display: none !important;
+  }
+
+  /* ---- The chrome --------------------------------------------------------
+     Everything a pointer needs and paper cannot use. The article's byline and
+     tags stay: they close the reading. */
+  body > footer,
+  .skip-link,
+  .table-of-contents,
+  .article-rail,
+  .article-tools,
+  .heading-anchor,
+  .code-block-copy,
+  .pagination,
+  .page-strip {
+    display: none !important;
+  }
+
+  /* ---- The column --------------------------------------------------------
+     One full-width column at the page's own margin. The rail is gone, so the
+     wrapper spans the content box instead of a Bootstrap column. */
+  .article-row {
+    display: block !important;
+  }
+
+  .article-wrapper {
+    width: 100% !important;
+    max-width: none !important;
+    margin-top: 0 !important;
+  }
+
+  /* The block after the title sheet starts the next sheet. The forced break
+     alone is not enough: a row lifts itself by `--bs-gutter-y` and its columns
+     re-add it, so the content column sits a gutter above the break and the
+     first block's background prints at the foot of the title sheet - an alert
+     that opens an article showed as a green strip. Zeroing the lift at the
+     page's first row keeps the column below the break. Scoped with `:has` so a
+     page without a hero (the 404) never opens on a blank sheet. */
+  main:has(> .page-hero) > .container:not(.page-hero) {
+    break-before: page;
+  }
+
+  main:has(> .page-hero) > .container:not(.page-hero) > .row {
+    margin-top: 0 !important;
+  }
+
+  main:has(> .page-hero) > .container:not(.page-hero) > .row > * {
+    margin-top: 0 !important;
+  }
+
+  /* ---- Content -----------------------------------------------------------
+     Figures print without their floats (landscape A4 re-enables the `lg` tier
+     and its floats), images shrink to the column, and a table is a table
+     again. */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .article-figure {
+    float: none !important;
+    max-width: 100% !important;
+  }
+
+  .article-body table {
+    display: table !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  /* A clipped long line is lost, a wrapped one is read. */
+  pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* The tags are white on a filled secondary today; no browser prints the
+     fill by default, so on paper they would be white on white. */
+  .text-bg-secondary {
+    background-color: transparent !important;
+    color: var(--bs-body-color) !important;
+  }
+
+  .badge {
+    border: 1px solid var(--bs-border-color);
+  }
+
+  /* The one paint that carries meaning and is not a background: a color
+     swatch would vanish with the fill. */
+  code.color-code::after {
+    print-color-adjust: exact;
+  }
+
+  /* ---- Paper boundaries --------------------------------------------------
+     Headings stay with what follows them, blocks stay whole, and a table
+     header repeats on every sheet it spans. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid-page;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  figure,
+  pre,
+  blockquote,
+  .alert,
+  table,
+  .footnotes li {
+    break-inside: avoid-page;
+  }
+
+  tr {
+    break-inside: avoid-page;
+  }
+
+  /* ---- The reader's state ------------------------------------------------
+     Browser zoom does not print either, so the reading scale resets; the
+     serif face is a typographic choice, not a size, and stays. */
+  :root[data-reading-scale] {
+    --shar-reading-scale: 1 !important;
+  }
+
+  /* ---- The artwork -------------------------------------------------------
+     The light half is the one that prints, in both themes. `base.scss`'s
+     switch is `!important` too; this rule sits later in the same sheet and is
+     more specific, so it wins. */
+  :root[data-bs-theme="dark"] img[data-theme-image="light"] {
+    display: block !important;
+  }
+
+  img[data-theme-image="dark"] {
+    display: none !important;
+  }
+}
