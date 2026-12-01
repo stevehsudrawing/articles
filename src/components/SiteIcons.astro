@@ -4,11 +4,12 @@ import { asset, ICONS } from "../site-assets";
 // Two pages own a `<head>` - `Base.astro` and the language gate - so the icon
 // set is a component rather than a block copied into both.
 //
-// The pairs are chosen by `media`, and this is the one place the theme is read
-// from the system instead of from `data-bs-theme`: a favicon has no CSS
-// context, so the reader's stored choice cannot reach it. A browser that does
-// not understand `media` on a `<link>` falls back to the first icon, which is
-// the light one.
+// The pairs are the fallback for what no theme script reaches: a browser that
+// runs without it, and the language gate, whose `<head>` has no theme script.
+// The inline script in `Base.astro` repoints every link at `data-bs-theme`
+// before the first paint, so the tab follows the page and the stored choice.
+// Firefox ignores `media` on a `<link>` altogether and keeps the last icon
+// declared, so without the script it shows the dark mark on a light page.
 //
 // Order carries the sizes. The pixel mark leads with its SVG, then with its
 // 32 px PNG, and only then does the 512 px pair appear: Safari ignores the SVG

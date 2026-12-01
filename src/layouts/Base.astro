@@ -256,9 +256,25 @@ const jsonLd = serializeGraph(graph);
           const stored = localStorage.getItem("theme");
           const choice =
             stored === "light" || stored === "dark" ? stored : "auto";
-          document.documentElement.dataset.bsTheme =
+          const resolved =
             choice === "auto" ? (system.matches ? "dark" : "light") : choice;
+          document.documentElement.dataset.bsTheme = resolved;
           document.documentElement.dataset.themeChoice = choice;
+
+          // The pairs in `SiteIcons` are split by `media`, which reads the
+          // system and cannot follow a stored choice; Firefox also ignores
+          // `media` on an icon link and keeps the last one declared. Pointing
+          // every icon at the resolved theme makes the tab agree with the page
+          // in either engine, and the `media` attributes stay for the browser
+          // that runs without this script.
+          for (const icon of document.querySelectorAll('link[rel="icon"]')) {
+            const href = icon.getAttribute("href");
+            if (!href) continue;
+            icon.setAttribute(
+              "href",
+              href.replace(/-(light|dark)(?=\.[a-z]+$)/, `-${resolved}`),
+            );
+          }
 
           // Runs before the body exists when it is called from the head, so it
           // finds nothing then and is called again once the markup is there.
