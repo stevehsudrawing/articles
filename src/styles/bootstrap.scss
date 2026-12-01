@@ -1,3 +1,26 @@
+@use "sass:map";
+@use "palette" as *;
+
+// The neutral scale replaces the framework's tinted grays. Every one of these is
+// a `!default` variable, so the first assignment wins, and it has to happen
+// before `variables` and `variables-dark`: the surfaces, the border, the muted
+// text, the table stripes and the `--bs-gray-*` tokens are all derived from
+// them at compile time.
+$gray-100: map.get($shar-gray, 100);
+$gray-200: map.get($shar-gray, 200);
+$gray-300: map.get($shar-gray, 300);
+$gray-400: map.get($shar-gray, 400);
+$gray-500: map.get($shar-gray, 500);
+$gray-600: map.get($shar-gray, 600);
+$gray-700: map.get($shar-gray, 700);
+$gray-800: map.get($shar-gray, 800);
+$gray-900: map.get($shar-gray, 900);
+
+// The dark page's text is one step above the light page's: `900` on `900` would
+// be unreadable, so the ink moves to `200`. The two dark surfaces are not set
+// here - the theme sheet names them from the same part of the ramp.
+$body-color-dark: map.get($shar-gray, 200);
+
 // The components this site ships stop painting Bootstrap's blue focus ring.
 // These are `!default` variables, so the first assignment wins - and it has to
 // happen before `variables`, because `$input-focus-box-shadow` and

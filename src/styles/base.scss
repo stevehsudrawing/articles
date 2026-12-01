@@ -868,11 +868,12 @@ code.color-code::after {
    - The accent, for the current page. Its text color flips with the theme, as
      every filled accent does.
    - `--bs-secondary-bg`, which Bootstrap points the disabled and focus
-     backgrounds at, and which is the one dark surface left tinted because
-     nothing else renders it. A disabled chip is a 40px block, so the blue bias
-     would be visible: measured `#343a40` against the page's `#222222`, 1.38:1
-     with the blue end 12 units above the red one. The tertiary surface is the
-     neutral answer (1.16:1), and the disabled glyph keeps 6.91:1 on it.
+     backgrounds at. Both are painted from `--bs-tertiary-bg` instead: the
+     smaller step off the page, 1.16:1 against the secondary surface's 1.26:1,
+     the quieter of the two for a chip that cannot be pressed. The disabled
+     glyph is `--bs-secondary-color`, which reads 6.75:1 on the light chip and
+     7.41:1 on the dark one. No list page paginates today, so the purger drops
+     this block from the built sheet until one does.
    - The focus shadow, which is Bootstrap's blue glow; the outline in the Focus
      block above replaces it. */
 

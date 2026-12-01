@@ -50,11 +50,14 @@
 
   /* Bootstrap's gray scale as RGB twins. It ships `--bs-gray-*` as hex and no
      `-rgb` counterpart (read from `bootstrap.min.css` in 5.3.8), and the
-     `rgba(var(--bs-…-rgb), <alpha>)` form needs one. The values are read from
-     Bootstrap's `$grays` here, so an upgrade that changes a gray moves these
-     with it. */
-  @each $name, $value in $grays {
-    --bs-gray-#{$name}-rgb: #{to-rgb($value)};
+     `rgba(var(--bs-…-rgb), <alpha>)` form needs one. The loop reads
+     `$shar-gray`, the scale `bootstrap.scss` assigns: this file imports
+     `bootstrap/scss/variables` itself, so its `$grays` map is the framework's
+     original and would emit the old tint beside the new hex. */
+  @each $name, $value in $shar-gray {
+    @if $name != 0 and $name != 1000 {
+      --bs-gray-#{$name}-rgb: #{to-rgb($value)};
+    }
   }
 }
 

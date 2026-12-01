@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Palette - the accent scale and the two dark surfaces
+   Palette - the accent scale, the neutral ramp and the two dark surfaces
 
    Values only: no selector, no custom property, no CSS. `theme.scss` reads the
    map and writes the tokens, so a color and its `-rgb` twin come from one
@@ -26,6 +26,30 @@ $shar-accent: (
   800: #21520e,
   900: #1c3813,
   1000: #000,
+);
+
+/* The neutral ramp. The framework's grays carry a blue cast of four to twelve
+   units; these do not. The page, its raised surfaces, its borders and its
+   muted text read them through Bootstrap's own variables and tokens, so the
+   ramp is never emitted as CSS here.
+
+   `-600` is the light theme's secondary text: `#767676` would be 4.54:1 on
+   white but 4.24:1 on the tertiary surface, so the step is this one - 5.10:1 on
+   the page, 4.76:1 on the surface. `900` and `200` are the inks the two pages
+   read. `0` and `1000` are the ends of the ramp, a paper and a black, and are
+   never emitted as `--bs-gray-0` or `-1000`. */
+$shar-gray: (
+  0: #ffffff,
+  100: #f7f7f7,
+  200: #eeeeee,
+  300: #e2e2e2,
+  400: #c6c6c6,
+  500: #9c9c9c,
+  600: #6e6e6e,
+  700: #4f4f4f,
+  800: #333333,
+  900: #222222,
+  1000: #000000,
 );
 
 /* The dark theme's two surfaces: pure gray, 11 apart in every channel. */
