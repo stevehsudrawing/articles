@@ -7,11 +7,11 @@
 // adds the closing gestures the element does not have.
 //
 // Wide: one row - the mark, the navigation, then the two dropdowns.
-// Narrow: the same 64 px row with the mark centered, a menu button on the left
-// and a settings button on the right, so the navigation and the two settings
-// live in two panels. The centered cell holds the mark and, once the page is
-// scrolled, the page's own name, which returns the reader to the top: one
-// slides out as the other slides in. A panel rather than a list that grows the
+// Narrow: the same 64 px row with the mark on the left and the settings and menu
+// buttons together at the right, so the navigation and the two settings live in
+// two panels. The brand's cell holds the mark and, once the page is scrolled,
+// the page's own name, which returns the reader to the top: one slides out as
+// the other slides in. A panel rather than a list that grows the
 // bar, because `--shar-header-height` is what the sticky header, the article's
 // sidebar and `scroll-padding-top` all read, and a list that grew the header
 // would make every one of them wrong while it was open.
@@ -162,49 +162,9 @@ const currentLanguage =
 
 <header class="site-header sticky-top">
   <nav class="navbar navbar-expand-md">
-    {/* Below `md` this is a grid: the two buttons take the outer columns and
-        the mark takes the middle one. At `md` it is Bootstrap's flex row. */}
-    <div class="container site-header-row d-grid d-md-flex align-items-center">
-      <details
-        class="site-menu site-menu-panel site-menu-nav d-md-none"
-        id="site-nav"
-        name="site-menu"
-      >
-        <summary
-          class="site-header-control"
-          aria-label={t(locale, "text-action-menu")}
-        >
-          <span class="text-icon" aria-hidden="true">
-            <Icon name="menu" />
-          </span>
-        </summary>
-        <div class="site-panel-scrim" data-menu-scrim aria-hidden="true"></div>
-        <div class="site-panel">
-          <h6 class="site-panel-group">{siteName}</h6>
-          <ul class="navbar-nav">
-            {nav.map((link) => (
-              <li class="nav-item">
-                <a
-                  class:list={["nav-link", { active: link.current }]}
-                  href={link.href}
-                  aria-current={link.current ? "page" : undefined}
-                  title={link.title}
-                  data-main-site={link.mainSite ? "" : undefined}
-                  data-lang={link.mainSite ? language : undefined}
-                >
-                  {link.label}
-                  {link.mainSite && (
-                    <span class="link-indicator">
-                      <Icon name="arrowOutward" />
-                    </span>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </details>
-
+    {/* The row is the brand, then the two buttons at the trailing edge; the
+        brand takes the free space, which is what pushes them there. */}
+    <div class="container site-header-row d-flex align-items-center">
       <div class="site-brand">
         <a
           class="navbar-brand site-header-brand m-0"
@@ -389,6 +349,45 @@ const currentLanguage =
           </div>
         </div>
       </details>
+      <details
+        class="site-menu site-menu-panel site-menu-nav d-md-none"
+        id="site-nav"
+        name="site-menu"
+      >
+        <summary
+          class="site-header-control"
+          aria-label={t(locale, "text-action-menu")}
+        >
+          <span class="text-icon" aria-hidden="true">
+            <Icon name="menu" />
+          </span>
+        </summary>
+        <div class="site-panel-scrim" data-menu-scrim aria-hidden="true"></div>
+        <div class="site-panel">
+          <h6 class="site-panel-group">{siteName}</h6>
+          <ul class="navbar-nav">
+            {nav.map((link) => (
+              <li class="nav-item">
+                <a
+                  class:list={["nav-link", { active: link.current }]}
+                  href={link.href}
+                  aria-current={link.current ? "page" : undefined}
+                  title={link.title}
+                  data-main-site={link.mainSite ? "" : undefined}
+                  data-lang={link.mainSite ? language : undefined}
+                >
+                  {link.label}
+                  {link.mainSite && (
+                    <span class="link-indicator">
+                      <Icon name="arrowOutward" />
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
     </div>
   </nav>
 </header>
@@ -562,6 +561,10 @@ const currentLanguage =
       }
 
       .site-brand {
+        /* The row's free space: the brand takes it, so the two buttons stay at
+           the trailing edge whatever the glyphs' widths are. */
+        flex: 1 1 auto;
+        min-width: 0;
         display: grid;
         grid-template-rows: 1fr;
         align-items: center;
@@ -573,7 +576,7 @@ const currentLanguage =
         /* The cell is as wide as the name, so the anchor keeps its own 32 px
            box instead of stretching across it - a stretched anchor paints the
            hover fill as a bar the width of the name. */
-        justify-self: center;
+        justify-self: start;
         animation-name: shar-brand-mark-out;
         animation-duration: auto;
         animation-timing-function: linear;
@@ -590,7 +593,7 @@ const currentLanguage =
         grid-area: 1 / 1;
         align-self: stretch;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         /* On a document too short to scroll, the timeline is inactive and
            neither animation contributes anything, so the bar falls back to
            these two values: the `from` frame, with the name not yet in. */
@@ -660,15 +663,6 @@ const currentLanguage =
     height: 100%;
   }
 
-  /* Below `md` the two buttons take the outer columns, so the mark in the middle
-     one is centered whatever width the glyphs happen to have. Bootstrap's own
-     `-md` breakpoint is `max-width: 767.98px`. */
-  @media (max-width: 767.98px) {
-    .site-header-row {
-      grid-template-columns: 1fr auto 1fr;
-    }
-  }
-
   /* A `summary` is a control, so it takes the bar button's box rather than a
      list item's: the marker goes, and the glyph and the label share a row. */
   .site-header-control {
@@ -689,10 +683,11 @@ const currentLanguage =
     display: none;
   }
 
-  /* The settings button is the row's last column, so its glyph sits against the
-     right edge whatever the grid's fractions are. */
-  .site-menu-settings {
-    justify-self: end;
+  /* The two buttons travel together at the row's end; the settings button keeps
+     the outer edge and the menu button follows it, left to right, because the
+     markup puts the menu last. */
+  .site-menu-nav {
+    margin-inline-start: 0.5rem;
   }
 
   .site-menu > summary.nav-link {
@@ -832,8 +827,8 @@ const currentLanguage =
   }
 
   .site-menu-nav > .site-panel {
-    inset-inline-start: 0;
-    border-inline-end: var(--shar-border);
+    inset-inline-end: 0;
+    border-inline-start: var(--shar-border);
   }
 
   .site-menu-settings > .site-panel {
