@@ -128,9 +128,9 @@ const COVER_SIZES =
   }
 
   /* Below the wide breakpoint the cover is the block's first line and the
-     heading follows it - the order the main site's hero uses - and the image
-     hugs the right edge of its column, which is what makes the stacked block
-     read as artwork over text rather than as two left-aligned boxes.
+     heading follows it - the order the main site's hero uses. The image starts
+     on the heading's rail rather than at the column's far edge, because a
+     stacked block reads as one column when its two halves share a left edge.
 
      The order comes from Bootstrap's utilities on the column rather than from
      the markup, so the heading stays first in the document for a reader and
@@ -141,10 +141,6 @@ const COVER_SIZES =
   @media (max-width: 991.98px) {
     .page-hero-cover-column {
       margin-bottom: 1.5rem;
-    }
-
-    .page-hero-cover {
-      margin-left: auto;
     }
   }
 </style>

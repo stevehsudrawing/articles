@@ -148,8 +148,9 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   /* ---- The title sheet ---------------------------------------------------
      The hero is the clear column: `100vh` is the sheet's content box (probed
      in Chromium, and stable across A4 and Letter), minus the brand row. The
-     column is bottom-aligned, the cover sits above the title at 45% and flush
-     right, and the break ends the sheet without a blank one after it. */
+     column is bottom-aligned, the cover sits above the title at 45% and starts
+     on the title's rail, and the break ends the sheet without a blank one
+     after it. */
   .page-hero {
     display: flex !important;
     flex-direction: column !important;
@@ -195,7 +196,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     order: -1 !important;
     width: 45% !important;
     max-width: none !important;
-    align-self: flex-end !important;
+    align-self: flex-start !important;
     margin-bottom: 1.5rem !important;
   }
 

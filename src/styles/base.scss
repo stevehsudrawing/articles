@@ -151,9 +151,9 @@ a:active {
    keeps the light source and never requests the dark file.
 
    `!important` is deliberate. The shown half keeps whatever `display` its own
-   component gives it - the hero needs `display: block` for `margin-left: auto`
-   to push the image right below `lg` - so each rule names the theme its half is
-   *not* shown in and never matches the other one; without `!important` the
+   component gives it - the hero's cover is a block so the image carries no
+   line-box gap - so each rule names the theme its half is *not* shown in and
+   never matches the other one; without `!important` the
    hiding would be decided by specificity against those component rules
    instead. A Bootstrap utility that hides the element itself (`.d-none`)
    carries `!important` as well, so a consumer that has to hide a pair hides
