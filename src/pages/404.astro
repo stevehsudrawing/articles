@@ -24,18 +24,23 @@ const description = t(locale, "text-hero-description-404");
   heading={title}
   description={description}
 >
-  <div class="container d-flex flex-column justify-content-center align-items-center flex-grow-1 text-center py-5">
-    <span class="error-glyph" aria-hidden="true">
-      <Icon name="warning" />
-    </span>
-    <h1 class="h3">{title}</h1>
-    {/* No side padding: the sentence is the panel's widest line, and 16 px of
-        it was measured to be the difference between one line and a two-line
-        orphan at a 375 viewport (a 319.3 px box for 320 px of text). */}
-    <p class="mb-1 pb-2">{description}</p>
-    <a class="btn btn-primary" href={import.meta.env.BASE_URL}>
-      {t(locale, "text-action-home")}
-    </a>
+  <div class="container d-flex flex-column justify-content-center flex-grow-1 py-5">
+    <div class="error-panel">
+      <span class="error-glyph" aria-hidden="true">
+        <Icon name="warning" />
+      </span>
+      <div class="error-body">
+        <h1 class="h3">{title}</h1>
+        {/* No side padding: the sentence is the panel's widest line, and 16 px
+            of it was measured to be the difference between one line and a
+            two-line orphan at a 375 viewport (a 319.3 px box for 320 px of
+            text). */}
+        <p class="mb-1 pb-2">{description}</p>
+        <a class="btn btn-primary" href={import.meta.env.BASE_URL}>
+          {t(locale, "text-action-home")}
+        </a>
+      </div>
+    </div>
   </div>
 </Base>
 
@@ -52,12 +57,43 @@ const description = t(locale, "text-hero-description-404");
      `#909294` on white and `#808284` on `#222222` - 3.1:1 and 4.2:1 - and the
      asymmetry is why it stops there: the dark theme already sits higher, and
      0.6 measured a visibly loud triangle on `#222222`. Decoration owes no
-     contrast ratio, so the number is a composition choice. */
+     contrast ratio, so the number is a composition choice. In the row the gap
+     moves to the glyph's left; nothing else about it moves. */
+  /* The message and the glyph are one panel: stacked until Bootstrap's `md`
+     breakpoint and a row above it, with the glyph last so it sits outside the
+     reading order instead of leading it. The column is explicit because a
+     wrapping row only moves the glyph up once the two halves no longer fit,
+     which leaves a third layout in between. */
+  .error-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .error-body {
+    flex: 0 1 auto;
+    min-width: 0;
+    text-align: left;
+  }
+
   .error-glyph {
     display: inline-flex;
-    margin-bottom: 1rem;
+    margin: 0 0 1rem;
     font-size: 8rem;
     color: var(--bs-body-color);
     opacity: 0.5;
+  }
+
+  @media (min-width: 768px) {
+    .error-panel {
+      flex-direction: row-reverse;
+    }
+
+    .error-glyph {
+      margin: 0 0 0 1.5rem;
+    }
+
+    .error-body {
+      flex: 1 1 320px;
+    }
   }
 </style>
