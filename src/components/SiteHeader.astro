@@ -676,7 +676,7 @@ const currentLanguage =
     height: 2rem;
     padding: 0;
     border: 0;
-    font-size: 1.125rem;
+    font-size: 1rem;
     line-height: 1;
     color: rgba(var(--bs-body-color-rgb), 0.8);
     background-color: transparent;
@@ -698,14 +698,6 @@ const currentLanguage =
   .site-header-control:focus-visible > .text-icon {
     outline: var(--shar-focus-ring-width) solid var(--bs-focus-ring-color);
     outline-offset: 2px;
-  }
-
-  /* A control's glyph is an icon, not a mark beside text: it keeps the `1em`
-     box the extraction tool writes, so the cell's font size alone decides it -
-     18 px here, the drawn size the hub's cell uses too. */
-  .site-header-control .text-icon :global(svg) {
-    width: 1em;
-    height: 1em;
   }
 
   /* The two buttons travel together at the row's end; the settings button keeps
@@ -806,12 +798,9 @@ const currentLanguage =
   }
 
   /* The baseline correction every glyph here needs is `.text-icon` in `base.scss`,
-     which the cards, the alerts and the footer share. What the header adds is the
-     size: a hair larger than the text the glyph sits beside. */
+     which the cards, the alerts and the footer share. */
   .text-icon :global(svg) {
     display: block;
-    width: 1.1em;
-    height: 1.1em;
   }
 
   /* The panel begins where the bar ends: its summary is its only close control,

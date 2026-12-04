@@ -339,7 +339,7 @@ a:active {
 /* --- Glyphs beside text ---
    A glyph from the extraction tool is a `1em` box standing on the text's
    baseline, so an inline one leaves a descender's worth of gap under it:
-   `inline-flex` blockifies it and takes the gap away, and `-0.125em` drops the
+   `inline-flex` blockifies it and takes the gap away, and `-0.1875em` drops the
    box onto the text's optical baseline. Both halves are the same wherever a
    glyph sits beside text - a card's metadata, an alert's title, the header's
    menus, the footer's feed link - so they are written once here.
@@ -349,7 +349,20 @@ a:active {
 
 .text-icon {
   display: inline-flex;
-  vertical-align: -0.125em;
+  vertical-align: -0.1875em;
+  font-size: 1.125em;
+}
+
+/* The icon is a ratio of the text it sits in, rounded up to an even number of
+   pixels: 12 px text draws 14, 14 draws 16, 16 draws 18, 18 draws 22.  A ratio
+   alone leaves fractional boxes, and a table of contexts cannot enumerate every
+   one; the rounding covers them.  An engine without `round()` (Chrome < 125 /
+   Firefox < 118 / Safari < 15.4) keeps the fractional size, so the icon is
+   still there and only its box is uneven. */
+@supports (font-size: round(up, 1em, 2px)) {
+  .text-icon {
+    font-size: round(up, 1.125em, 2px);
+  }
 }
 
 /* --- Link marks ---
@@ -361,9 +374,17 @@ a:active {
    rule. */
 
 .link-indicator {
-  font-size: 0.6rem;
+  font-size: 0.625em;
   line-height: 1;
-  vertical-align: top;
+  vertical-align: text-top;
+  margin-inline-start: 0.125em;
+}
+
+/* The mark joins the even-size rule: 10 px beside 16 px text, 10 beside 14. */
+@supports (font-size: round(up, 1em, 2px)) {
+  .link-indicator {
+    font-size: round(up, 0.625em, 2px);
+  }
 }
 
 /* --- Alerts ---
