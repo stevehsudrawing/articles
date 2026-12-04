@@ -278,7 +278,12 @@ const jsonLd = serializeGraph(graph);
 
           // Runs before the body exists when it is called from the head, so it
           // finds nothing then and is called again once the markup is there.
-          for (const item of document.querySelectorAll("[data-theme-option]")) {
+          // Only a button chooses a theme: the trigger's labels carry the same
+          // attribute to name the option they show, and they are marks, not
+          // controls.
+          for (const item of document.querySelectorAll(
+            "button[data-theme-option]",
+          )) {
             const selected = item.dataset.themeOption === choice;
             item.classList.toggle("active", selected);
             if (selected) {
@@ -292,7 +297,7 @@ const jsonLd = serializeGraph(graph);
         document.addEventListener("DOMContentLoaded", apply);
         system.addEventListener("change", apply);
         document.addEventListener("click", (event) => {
-          const chosen = event.target.closest("[data-theme-option]");
+          const chosen = event.target.closest("button[data-theme-option]");
           if (!chosen) return;
 
           localStorage.setItem("theme", chosen.dataset.themeOption);

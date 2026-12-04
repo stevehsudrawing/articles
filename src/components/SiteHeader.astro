@@ -250,7 +250,10 @@ const currentLanguage =
           <details class="site-menu">
             <summary class="nav-link">
               {themes.map((option) => (
-                <span class="site-theme-option" data-for={option.value}>
+                <span
+                  class="site-theme-option"
+                  data-theme-option={option.value}
+                >
                   <span class="text-icon me-1" aria-hidden="true">
                     <Icon name={option.icon} />
                   </span>
@@ -919,10 +922,10 @@ const currentLanguage =
     align-items: center;
   }
 
-  html[data-theme-choice="light"] .site-theme-option[data-for="light"],
-  html[data-theme-choice="dark"] .site-theme-option[data-for="dark"],
+  html[data-theme-choice="light"] .site-theme-option[data-theme-option="light"],
+  html[data-theme-choice="dark"] .site-theme-option[data-theme-option="dark"],
   html:not([data-theme-choice="light"]):not([data-theme-choice="dark"])
-    .site-theme-option[data-for="auto"] {
+    .site-theme-option[data-theme-option="auto"] {
     display: inline-flex;
   }
 
