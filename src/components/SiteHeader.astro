@@ -664,14 +664,19 @@ const currentLanguage =
   }
 
   /* A `summary` is a control, so it takes the bar button's box rather than a
-     list item's: the marker goes, and the glyph and the label share a row. */
+     list item's: the marker goes, and the glyph and the label share a row. The
+     box is the target and the glyph the ink: the 14 px of empty space on the
+     cell's left is what keeps the 18 px glyph on the rail the brand and the
+     page text sit on. */
   .site-header-control {
-    display: flex;
+    display: grid;
+    justify-items: end;
     align-items: center;
+    width: 2rem;
     height: 2rem;
-    width: 1.1rem;
     padding: 0;
     border: 0;
+    font-size: 1.125rem;
     line-height: 1;
     color: rgba(var(--bs-body-color-rgb), 0.8);
     background-color: transparent;
@@ -683,13 +688,29 @@ const currentLanguage =
     display: none;
   }
 
-  /* The two buttons travel together at the row's end; the settings button keeps
-     the outer edge and the menu button follows it, left to right, because the
-     markup puts the menu last. */
-  .site-menu-nav {
-    margin-inline-start: 0.5rem;
+  /* The ring belongs to the glyph, not the cell: the shared rule draws it on
+     whatever is focused, and a 2rem cell around a right-aligned glyph would put
+     the ring on the empty half. */
+  .site-header-control:focus-visible {
+    outline: none;
   }
 
+  .site-header-control:focus-visible > .text-icon {
+    outline: var(--shar-focus-ring-width) solid var(--bs-focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  /* A control's glyph is an icon, not a mark beside text: it keeps the `1em`
+     box the extraction tool writes, so the cell's font size alone decides it -
+     18 px here, the drawn size the hub's cell uses too. */
+  .site-header-control .text-icon :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+
+  /* The two buttons travel together at the row's end; the settings button keeps
+     the outer edge and the menu button follows it, left to right, because the
+     markup puts the menu last. The cells are adjacent — no gap. */
   .site-menu > summary.nav-link {
     display: flex;
     align-items: center;
