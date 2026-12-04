@@ -29,7 +29,7 @@ import report from "./assets/icons/report.svg?raw";
 import rssFeed from "./assets/icons/rss_feed.svg?raw";
 import serifFill from "./assets/icons/serif-fill.svg?raw";
 import serif from "./assets/icons/serif.svg?raw";
-import settings from "./assets/icons/settings.svg?raw";
+import settingsFill from "./assets/icons/settings-fill.svg?raw";
 import smsFailed from "./assets/icons/sms_failed.svg?raw";
 import textDecrease from "./assets/icons/text_decrease.svg?raw";
 import textIncrease from "./assets/icons/text_increase.svg?raw";
@@ -66,7 +66,7 @@ export const ICONS = {
   rssFeed,
   serifFill,
   serif,
-  settings,
+  settingsFill,
   smsFailed,
   textDecrease,
   textIncrease,
