@@ -10,6 +10,7 @@ import checkBox from "./assets/icons/check_box.svg?raw";
 import checkBoxOutlineBlank from "./assets/icons/check_box_outline_blank.svg?raw";
 import chevronLeft from "./assets/icons/chevron_left.svg?raw";
 import chevronRight from "./assets/icons/chevron_right.svg?raw";
+import close from "./assets/icons/close.svg?raw";
 import contentCopy from "./assets/icons/content_copy.svg?raw";
 import contrast from "./assets/icons/contrast.svg?raw";
 import darkMode from "./assets/icons/dark_mode.svg?raw";
@@ -47,6 +48,7 @@ export const ICONS = {
   checkBoxOutlineBlank,
   chevronLeft,
   chevronRight,
+  close,
   contentCopy,
   contrast,
   darkMode,

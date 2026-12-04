@@ -290,8 +290,13 @@ const currentLanguage =
           class="site-header-control"
           aria-label={t(locale, "text-action-settings")}
         >
-          <span class="text-icon" aria-hidden="true">
+          <!-- Two glyphs, one visible: the open state says what a second click
+               does, and CSS cannot restyle an inlined svg. -->
+          <span class="text-icon" data-closed-icon aria-hidden="true">
             <Icon name="settingsFill" />
+          </span>
+          <span class="text-icon" data-open-icon aria-hidden="true">
+            <Icon name="close" />
           </span>
         </summary>
         <div class="site-panel-scrim" data-menu-scrim aria-hidden="true"></div>
@@ -358,8 +363,11 @@ const currentLanguage =
           class="site-header-control"
           aria-label={t(locale, "text-action-menu")}
         >
-          <span class="text-icon" aria-hidden="true">
+          <span class="text-icon" data-closed-icon aria-hidden="true">
             <Icon name="menu" />
+          </span>
+          <span class="text-icon" data-open-icon aria-hidden="true">
+            <Icon name="close" />
           </span>
         </summary>
         <div class="site-panel-scrim" data-menu-scrim aria-hidden="true"></div>
@@ -682,6 +690,10 @@ const currentLanguage =
     background-color: transparent;
     list-style: none;
     cursor: pointer;
+    /* A trigger is not text: Bootstrap's `.btn` declares the same, and the
+       prefixed line covers Safari 14. */
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .site-header-control::-webkit-details-marker {
@@ -708,6 +720,8 @@ const currentLanguage =
     align-items: center;
     list-style: none;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .site-menu > summary.nav-link::-webkit-details-marker {
@@ -717,6 +731,23 @@ const currentLanguage =
   /* The open state is what Bootstrap's `.show` said, said by the element itself. */
   .site-menu[open] > summary {
     color: var(--bs-link-hover-color);
+  }
+
+  /* The pair swaps on the element's own state, so nothing has to keep two
+     sources in step. The hidden glyph is `none`, which leaves the visible one
+     the box it had closed; `block` matches the svg, which `.text-icon` draws
+     as a block. The open glyph is drawn in the open trigger's color, set just
+     above. */
+  .site-header-control [data-open-icon] {
+    display: none;
+  }
+
+  .site-menu[open] > summary [data-closed-icon] {
+    display: none;
+  }
+
+  .site-menu[open] > summary [data-open-icon] {
+    display: block;
   }
 
   /* The caret says what a wide trigger does. It turns while the menu is open -
