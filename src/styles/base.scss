@@ -67,6 +67,16 @@ html {
   --bs-link-underline-opacity: 0.5;
 }
 
+/* --- Page frame ---
+   The container's gutter is the page's outer rail. 2rem matches the main site,
+   whose content column is set the same way, so both sites inset their text by
+   the same amount. Only the container's variable moves: `.row` declares its own
+   1.5rem, so column gutters and every row's negative margin - the one that
+   cancels this padding - stay as they were. */
+.container {
+  --bs-gutter-x: 2rem;
+}
+
 /* --- Default (primary) links --- */
 
 a {
@@ -602,21 +612,17 @@ code.color-code::after {
 
    The link is out of flow, hung at the heading's left edge and as tall as the
    heading, so no heading box grows and no line wraps around it. Its width is the
-   gutter that exists at every width: the column's own 12px padding, with
-   `.container`'s auto margin beyond it. Below `sm` only those 12px exist, so the
-   box is 12px wide there and 1rem above it, where the margin absorbs the extra
-   4px (measured left of the container: 10.33px at 576, 16.33px at 768, 52.33px
-   at 1440, so the box starts at 6.33px on the narrowest of the three).
+   gutter that exists at every width: `.container`'s 16px padding, with its auto
+   margin beyond it. Measured from the viewport's left edge at 375 / 576 / 768 /
+   1440: the box starts at 0 / 18 / 24 / 60px and the text at 16 / 34 / 40 / 76,
+   so the box is one padding to the left of the column and 16px wide everywhere.
 
-   The glyph does not shrink with the box. A 12px render of a 1.3px stroke is the
-   smudge the favicon work measured at 16px, and it does not have to: `link_2`'s
-   ink spans x 3..21 of the 24-unit grid, which at a 1rem render is exactly the
-   12px the narrow gutter holds. So the box narrows and the glyph does not, and
-   what is left over is empty grid on both sides - the ink lands flush with the
-   box's left edge instead of 2px inside it, which is what `place-items`'
-   clamping would do (`center` puts an oversized item at the start edge, measured
-   at 375: 0..16 for the glyph against a 12px box, 2px of ink over the heading).
-   The half-difference below is zero as soon as the box is a glyph wide.
+   The glyph keeps its 1rem render, and `link_2`'s ink spans x 3..21 of the
+   24-unit grid, so at every width the ink sits 2px inside the box's left edge -
+   at 375 that is 2px from the viewport's edge, with the text starting at 16. A
+   12px box would need the glyph pulled out of place to stay flush; at 16px the
+   glyph simply sits inside it, and the target the gutter gives is the largest
+   the site's smallest control could have.
 
    `font-size` is stated rather than inherited: the reading scale sets the
    article body's size, and a control does not grow with the prose it sits
@@ -627,7 +633,7 @@ code.color-code::after {
 }
 
 .heading-anchor {
-  --heading-anchor-size: 12px;
+  --heading-anchor-size: 1rem;
   position: absolute;
   inset-block: 0;
   inset-inline-end: 100%;
@@ -638,19 +644,9 @@ code.color-code::after {
   color: var(--bs-secondary-color);
 }
 
-.heading-anchor > * {
-  margin-inline-start: calc((var(--heading-anchor-size) - 1rem) / 2);
-}
-
 .heading-anchor:hover,
 .heading-anchor:focus-visible {
   color: var(--bs-link-color);
-}
-
-@media (min-width: 576px) {
-  .heading-anchor {
-    --heading-anchor-size: 1rem;
-  }
 }
 
 /* Above `xl` the glyph is a hover affordance; below it there is no cursor to

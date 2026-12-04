@@ -106,6 +106,10 @@ $firefox-shortfall: 2 * $page-margin - 1in;
      owns the margins; the container owns only its gutters. */
   .container {
     max-width: none !important;
+
+    /* The paper keeps the gutter it was measured with: a wider one would move
+       the text column off the margin the sheet's geometry was checked against. */
+    --bs-gutter-x: 1.5rem;
   }
 
   /* ---- The header, stripped to its mark ----------------------------------
