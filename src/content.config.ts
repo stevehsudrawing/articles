@@ -20,6 +20,14 @@ import { localeIdentities, type Locale } from "./i18n/locales";
  * reuse is not granted; the article page renders its label as plain text.
  */
 export const LICENSES = {
+  "All-Rights-Reserved": {
+    label: "All rights reserved. No reuse without permission.",
+    url: undefined,
+  },
+  "CC0-1.0": {
+    label: "CC0 1.0 Universal",
+    url: "https://creativecommons.org/publicdomain/zero/1.0/",
+  },
   "CC-BY-4.0": {
     label: "Creative Commons Attribution 4.0",
     url: "https://creativecommons.org/licenses/by/4.0/",
@@ -28,6 +36,14 @@ export const LICENSES = {
     label: "Creative Commons Attribution-ShareAlike 4.0",
     url: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
+  "CC-BY-ND-4.0": {
+    label: "Creative Commons Attribution-NoDerivatives 4.0",
+    url: "https://creativecommons.org/licenses/by-nd/4.0/",
+  },
+  "CC-BY-NC-4.0": {
+    label: "Creative Commons Attribution-NonCommercial 4.0",
+    url: "https://creativecommons.org/licenses/by-nc/4.0/",
+  },
   "CC-BY-NC-SA-4.0": {
     label: "Creative Commons Attribution-NonCommercial-ShareAlike 4.0",
     url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
@@ -35,10 +51,6 @@ export const LICENSES = {
   "CC-BY-NC-ND-4.0": {
     label: "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0",
     url: "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-  },
-  "All-Rights-Reserved": {
-    label: "All rights reserved. No reuse without permission.",
-    url: undefined,
   },
 } as const;
 
