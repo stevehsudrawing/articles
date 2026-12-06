@@ -23,12 +23,14 @@
 //      `markdownFootnotes` below.
 //   7. A bar above every fenced block, naming the language its author wrote -
 //      see `markdownCodeBlocks` below.
-//   8. A square beside an inline code span whose whole text is a CSS color -
+//   8. A fenced block's lines split apart, so each can carry the number the
+//      gutter draws beside it - see `markdownCodeLineNumbers` below.
+//   9. A square beside an inline code span whose whole text is a CSS color -
 //      see `markdownColors` below.
-//   9. An arrow on a link that leaves the sub-site, an envelope on one that
+//  10. An arrow on a link that leaves the sub-site, an envelope on one that
 //      writes an email, and a new tab for a link that leaves the site - see
 //      `markdownLinks` below.
-//  10. The raw HTML those steps insert turned into elements, which is what an
+//  11. The raw HTML those steps insert turned into elements, which is what an
 //      MDX page can compile - see `markdownRawHtml` below.
 //
 // The Astro 7 processor is Sätteri, so the hook is a Sätteri hast visitor and
@@ -47,11 +49,18 @@ import { t } from "./i18n/messages";
 import { ICONS } from "./icons";
 import { linkKind, type LinkKind } from "./links";
 
-/** An element of the rendered tree, as much of it as this step reads. */
-interface HastElement {
+/** A node of the rendered tree, as much of it as the steps read. */
+interface HastChild {
   type: string;
-  tagName: string;
+  tagName?: string;
   properties?: Record<string, unknown>;
+  value?: string;
+  children?: readonly HastChild[];
+}
+
+/** An element of the rendered tree, as much of it as this step reads. */
+interface HastElement extends HastChild {
+  tagName: string;
 }
 
 /** The visitor's context, as much of it as this step uses. */
@@ -680,7 +689,9 @@ function codeBlockCopy(locale: Locale): unknown {
  * The bar is the `pre`'s **previous sibling**, not a wrapper: `wrapNode` makes
  * the wrapped node its parent's first child, which would put the bar below the
  * code. A sibling also keeps the block's own text intact, so a copy control can
- * hand out `pre.textContent` without the bar traveling with it.
+ * hand out `pre.textContent` without the bar traveling with it - and the line
+ * numbers below rewrite the `code`'s children, not the `pre`'s, so the bar stays
+ * where this step put it.
  *
  * A fence with no info string, and an indented block, arrive as
  * `data-language="plaintext"`; neither names a language, so both take the
@@ -719,6 +730,180 @@ export const markdownCodeBlocks = {
           },
           codeBlockCopy(locale),
         ],
+      });
+    },
+  },
+};
+
+/**
+ * The line's wrapper, the span its text sits in, and the newline it ends with.
+ */
+const CODE_LINE = "line";
+const CODE_LINE_TEXT = "line-text";
+const CODE_LINE_FEED = "line-feed";
+
+/** The line-number step's context, as much of it as the step uses. */
+interface CodeLineVisitorContext {
+  /**
+   * The text of one element's descendants, as a reader would read it.
+   *
+   * @param node - The element to read.
+   * @returns Its text without markup.
+   */
+  textContent(node: Readonly<HastElement>): string;
+  /**
+   * Swaps one node for another at the same position.
+   *
+   * @param node - The node to replace.
+   * @param newNode - What takes its place.
+   */
+  replaceNode(node: Readonly<HastElement>, newNode: unknown): void;
+}
+
+/**
+ * Splits one code block's children into the lines they draw.
+ *
+ * A text node breaks at each newline. An element that spans a break - a token
+ * highlighting a string that runs over two lines, say - is copied once per line
+ * so each line's markup stands on its own: a token's span cannot be split
+ * between two grid rows, and a line that kept the whole span would take the
+ * other line's text with it.
+ *
+ * @param children - The children of one `code` element.
+ * @returns One list of children per line, in the order they are drawn.
+ */
+function splitCodeLines(children: readonly HastChild[]): HastChild[][] {
+  const lines: HastChild[][] = [[]];
+
+  /** Places one node, opening a new line wherever it breaks. */
+  const append = (node: HastChild): void => {
+    if (node.type === "text") {
+      String(node.value ?? "")
+        .split("\n")
+        .forEach((part, index) => {
+          if (index > 0) {
+            lines.push([]);
+          }
+          if (part !== "") {
+            lines[lines.length - 1].push({ type: "text", value: part });
+          }
+        });
+      return;
+    }
+    if (node.type !== "element" || !Array.isArray(node.children)) {
+      lines[lines.length - 1].push({ ...node });
+      return;
+    }
+    splitCodeLines(node.children).forEach((part, index) => {
+      if (index > 0) {
+        lines.push([]);
+      }
+      if (part.length > 0) {
+        lines[lines.length - 1].push({
+          type: "element",
+          tagName: node.tagName,
+          properties: node.properties ? { ...node.properties } : {},
+          children: part,
+        });
+      }
+    });
+  };
+
+  children.forEach(append);
+  return lines;
+}
+
+/**
+ * Builds the wrapper one line draws in.
+ *
+ * The number is not in it: `syntax.css` counts the lines and draws the number
+ * before the wrapper, so the digits never enter the text a reader copies, the
+ * `.md` mirror of the page or an assistive technology's reading of the block.
+ *
+ * @param children - The line's own text and tokens.
+ * @param breakAfter - Whether a newline ends the line.
+ * @returns The `span` a reader sees as one line.
+ */
+function codeLine(children: HastChild[], breakAfter: boolean): HastChild {
+  const line: HastChild[] = [
+    {
+      type: "element",
+      tagName: "span",
+      properties: { className: [CODE_LINE_TEXT] },
+      children,
+    },
+  ];
+  if (breakAfter) {
+    line.push({
+      type: "element",
+      tagName: "span",
+      properties: { className: [CODE_LINE_FEED] },
+      children: [{ type: "text", value: "\n" }],
+    });
+  }
+  return {
+    type: "element",
+    tagName: "span",
+    properties: { className: [CODE_LINE] },
+    children: line,
+  };
+}
+
+/**
+ * Numbers the lines of every fenced code block, in a gutter to the left of the
+ * code.
+ *
+ * The split is the build's, because a line is a fact of the source: a page
+ * without a script can still select a line and a sheet can still break one.
+ * The number is the stylesheet's, counted by CSS - see the line rules in
+ * `syntax.css` - which keeps it out of the text and leaves the digits a
+ * decoration rather than content.
+ *
+ * The newline each line ends with stays in the tree as `.line-feed`, hidden by
+ * that sheet. Without it the breaks would be gone from `textContent`, and the
+ * copy control above the block hands out exactly that string - the lines would
+ * arrive in the clipboard run together.
+ *
+ * A line is a grid row with the number in a fixed column and the text in the
+ * other, so a line wrapped on paper continues under its own text instead of
+ * over the gutter.
+ */
+export const markdownCodeLineNumbers = {
+  name: "articles/code-line-numbers",
+  element: {
+    filter: ["pre"],
+    /**
+     * Replaces a code block's single `code` child with one wrapper per line.
+     *
+     * @param node - The `pre`.
+     * @param context - The visitor's context.
+     */
+    visit(node: Readonly<HastElement>, context: CodeLineVisitorContext): void {
+      const code = node.children?.find(
+        (child): child is HastElement =>
+          child.type === "element" && child.tagName === "code",
+      );
+      if (!code || !Array.isArray(code.children)) {
+        return;
+      }
+      const text = context.textContent(node);
+      if (text === "") {
+        return;
+      }
+      const lines = splitCodeLines(code.children);
+      const endsWithBreak = text.endsWith("\n");
+      if (endsWithBreak && lines[lines.length - 1].length === 0) {
+        // The newline a fence ends with opens no line: it is the break out of
+        // the last one, which carries it as its own feed.
+        lines.pop();
+      }
+      context.replaceNode(code, {
+        type: "element",
+        tagName: "code",
+        properties: code.properties ? { ...code.properties } : {},
+        children: lines.map((line, index) =>
+          codeLine(line, endsWithBreak || index < lines.length - 1),
+        ),
       });
     },
   },
@@ -997,6 +1182,7 @@ export const markdownPlugins = [
   markdownStep,
   markdownAlerts,
   markdownCodeBlocks,
+  markdownCodeLineNumbers,
   markdownColors,
   markdownLinks,
   markdownRawHtml,

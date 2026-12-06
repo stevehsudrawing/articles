@@ -13,7 +13,8 @@
  * the flat surfaces are ours. The inline variant, the legacy vendor prefixes and
  * the stylesheets of the code-toolbar, line-highlight, line-numbers,
  * diff-highlight, show-invisibles and previewer plugins are gone, since none of
- * them is installed. One rule the originals color with a hue of its own -
+ * them is installed; the gutter further down is drawn from the build's own
+ * split into lines, not from the line-numbers plugin. One rule the originals color with a hue of its own -
  * JavaScript template-string interpolation punctuation - is mapped onto the tag
  * role instead of adding an eleventh token, and several role values are shifted
  * in lightness in theme.css to keep every role at 4.5:1 on this surface
@@ -46,6 +47,49 @@ pre[class*="language-"] *::selection {
 pre[class*="language-"] {
   padding: 1em;
   overflow: auto;
+}
+
+/* ---- The line gutter ----------------------------------------------------
+   Every fenced block is numbered. The build splits the block's text into one
+   `.line` per line (`src/markdown.ts`); the number is drawn here, counted by the
+   block and shown before the line, so it is a decoration: it is not selected
+   with the code, not copied with it, and not read out by a screen reader.
+
+   The number column is a fixed `4ch` - three digits and the gap that keeps a
+   number off the pipe - so the pipe stands at the same place in every block of
+   the page; three digits hold a block of up to 999 lines. The text column is
+   the rest of the line. The pipe is that column's own border, so a line wrapped
+   on paper repeats it down its continuation. */
+
+pre > code {
+  display: block;
+  counter-reset: code-line;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 4ch 1fr;
+}
+
+.line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  padding-right: 1ch;
+  color: var(--shar-syntax-comment);
+  text-align: right;
+}
+
+.line-text {
+  padding-left: 1ch;
+  border-left: 1px solid var(--shar-hairline-color);
+}
+
+/* The newline each line ends with stays in the tree, so `pre.textContent` - what
+   the block's copy control hands out - keeps its breaks. The grid row is the
+   line, so the character itself is never drawn. */
+
+.line-feed {
+  display: none;
 }
 
 /* The roles a token resolves to. */

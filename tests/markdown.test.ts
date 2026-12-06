@@ -8,6 +8,7 @@ import { ICONS } from "../src/icons";
 import {
   markdownAlerts,
   markdownCodeBlocks,
+  markdownCodeLineNumbers,
   markdownColors,
   markdownFootnotes,
   markdownHeadings,
@@ -572,6 +573,149 @@ describe("markdownCodeBlocks", () => {
   });
 });
 
+/** A node of a code block, as the line step leaves it. */
+interface LineNode {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  value?: string;
+  children?: LineNode[];
+}
+
+/** A `pre` the line step is handed, as the test builds it. */
+type CodeBlock = Parameters<typeof markdownCodeLineNumbers.element.visit>[0];
+
+/**
+ * Runs the line-number step over one code block, the way the processor does.
+ *
+ * @param children - The `code`'s children, as Prism left them.
+ * @param text - The block's text, which the step reads to find its last break.
+ * @returns The `code` element the step put in its place, or `undefined`.
+ */
+function runCodeLines(children: unknown[], text: string) {
+  const code = {
+    type: "element",
+    tagName: "code",
+    properties: { className: ["language-js"] },
+    children,
+  };
+  const pre = {
+    type: "element",
+    tagName: "pre",
+    properties: { dataLanguage: "js" },
+    children: [code],
+  } as CodeBlock;
+  let replaced: unknown;
+
+  markdownCodeLineNumbers.element.visit(pre, {
+    textContent: () => text,
+    replaceNode: (_node, newNode) => {
+      replaced = newNode;
+    },
+  });
+
+  return replaced as LineNode | undefined;
+}
+
+/**
+ * Reads a node's text, the way `textContent` does.
+ *
+ * @param node - The node to read.
+ * @returns Its text, with the markup dropped.
+ */
+function textOf(node: LineNode): string {
+  if (node.type === "text") {
+    return node.value ?? "";
+  }
+  return (node.children ?? []).map(textOf).join("");
+}
+
+describe("markdownCodeLineNumbers", () => {
+  it("filters for the code blocks it numbers", () => {
+    expect(markdownCodeLineNumbers.element.filter).toEqual(["pre"]);
+    expect(markdownCodeLineNumbers.name).toBe("articles/code-line-numbers");
+  });
+
+  it("wraps each line, with the newline it ends with kept as text", () => {
+    const text = "const a = 1;\nconst b = 2;\n";
+    const code = runCodeLines([{ type: "text", value: text }], text);
+    const lines = code?.children as LineNode[];
+
+    expect(code?.properties).toEqual({ className: ["language-js"] });
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toEqual({
+      type: "element",
+      tagName: "span",
+      properties: { className: ["line"] },
+      children: [
+        {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["line-text"] },
+          children: [{ type: "text", value: "const a = 1;" }],
+        },
+        {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["line-feed"] },
+          children: [{ type: "text", value: "\n" }],
+        },
+      ],
+    });
+    // The character stays in the text, so a copy of the block reads the source
+    // back exactly; the sheet is what keeps it off the page.
+    expect(textOf(code as LineNode)).toBe(text);
+  });
+
+  it("numbers a blank line inside the block", () => {
+    const text = "a\n\nb\n";
+    const lines = runCodeLines([{ type: "text", value: text }], text)
+      ?.children as LineNode[];
+
+    expect(lines).toHaveLength(3);
+    expect(textOf(lines[1])).toBe("\n");
+  });
+
+  it("copies a token that spans a break onto both lines", () => {
+    const text = "/* a\nb */\n";
+    const code = runCodeLines(
+      [
+        {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["token", "comment"] },
+          children: [{ type: "text", value: "/* a\nb */" }],
+        },
+        { type: "text", value: "\n" },
+      ],
+      text,
+    );
+    const lines = code?.children as LineNode[];
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0].children?.[0]).toEqual({
+      type: "element",
+      tagName: "span",
+      properties: { className: ["line-text"] },
+      children: [
+        {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["token", "comment"] },
+          children: [{ type: "text", value: "/* a" }],
+        },
+      ],
+    });
+    expect(textOf(lines[0])).toBe("/* a\n");
+    expect(textOf(lines[1])).toBe("b */\n");
+    expect(textOf(code as LineNode)).toBe(text);
+  });
+
+  it("leaves a block with no text alone", () => {
+    expect(runCodeLines([], "")).toBeUndefined();
+  });
+});
+
 /**
  * Runs the color step over one inline code span, the way the processor does.
  *
@@ -748,6 +892,10 @@ describe("the rendered pipeline", () => {
    */
   async function render(source: string, locale: string) {
     const processor = await createSatteriMarkdownProcessor({
+      // The site highlights with Prism and leaves the colors to a sheet; the
+      // processor's default, Shiki, writes them into the markup as a style
+      // attribute and wraps every line in a span of its own.
+      syntaxHighlight: "prism",
       // Each step declares the part of the visitor context it reads, which is
       // narrower than the processor's own contract, so the list is cast where it
       // crosses into that contract.
@@ -791,6 +939,19 @@ describe("the rendered pipeline", () => {
     // `<svg>` tags are what proves the step ran before the parse.
     expect((barHtml.match(/<svg\b/g) ?? []).length).toBe(2);
     expect(html.slice(barEnd).trimStart().startsWith("<pre")).toBe(true);
+  });
+
+  it("splits a fenced block into numbered lines, keeping its text whole", async () => {
+    const html = await render("```js\nconst a = 1;\nconst b = 2;\n```\n", "en");
+
+    expect((html.match(/<span class="line">/g) ?? []).length).toBe(2);
+    expect((html.match(/<span class="line-text">/g) ?? []).length).toBe(2);
+    // One feed between the two lines: the break out of a line stays a text
+    // node of its own, so the block's text is the source's. The highlighter
+    // drops the fence's final break, so the last line ends without one.
+    expect(
+      (html.match(/<span class="line-feed">\n<\/span>/g) ?? []).length,
+    ).toBe(1);
   });
 
   it("draws a task item's box as a glyph and keeps the input", async () => {
@@ -887,15 +1048,16 @@ describe("the rendered pipeline", () => {
 
 describe("markdownPlugins", () => {
   it("runs the heading ids before the permalinks that point at them", () => {
-    expect(markdownPlugins).toHaveLength(9);
+    expect(markdownPlugins).toHaveLength(10);
     expect(typeof markdownPlugins[0]).toBe("function");
     expect(markdownPlugins[1]).toBe(markdownHeadings);
     expect(markdownPlugins[2]).toBe(markdownFootnotes);
     expect(markdownPlugins[3]).toBe(markdownStep);
     expect(markdownPlugins[4]).toBe(markdownAlerts);
     expect(markdownPlugins[5]).toBe(markdownCodeBlocks);
-    expect(markdownPlugins[6]).toBe(markdownColors);
-    expect(markdownPlugins[7]).toBe(markdownLinks);
+    expect(markdownPlugins[6]).toBe(markdownCodeLineNumbers);
+    expect(markdownPlugins[7]).toBe(markdownColors);
+    expect(markdownPlugins[8]).toBe(markdownLinks);
   });
 
   it("leaves the raw-html parse last, after every step that inserts one", () => {
