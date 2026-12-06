@@ -574,9 +574,10 @@ const currentLanguage =
       .site-brand {
         /* The row's free space: the brand takes it, so the two buttons stay at
            the trailing edge whatever the glyphs' widths are. */
-        flex: 1 1 auto;
+        flex: 1;
         min-width: 0;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1fr;
         align-items: center;
         height: 100%;
@@ -619,7 +620,7 @@ const currentLanguage =
       }
 
       .site-brand-name > span {
-        max-inline-size: 60vw;
+        inline-size: 100%;
         overflow: hidden;
         font-size: 1rem;
         font-weight: 500;
