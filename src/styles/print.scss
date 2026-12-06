@@ -292,10 +292,16 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     display: table-header-group;
   }
 
-  /* A clipped long line is lost, a wrapped one is read. */
-  pre {
+  /* A clipped long line is lost, a wrapped one is read. Prism puts the text in
+     a `code` inside the `pre`, and syntax.css gives both their own
+     `white-space`, so the child needs the declaration too: its own value beats
+     the one it would inherit. Paper has no scrollbar, so the block also stops
+     being a scroll container. */
+  pre,
+  pre code {
     white-space: pre-wrap !important;
     overflow-wrap: anywhere;
+    overflow: visible !important;
   }
 
   /* The tags are white on a filled secondary today; no browser prints the
