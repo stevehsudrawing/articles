@@ -161,7 +161,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     justify-content: flex-end !important;
     height: calc(100vh - var(--shar-header-height)) !important;
     min-height: 0 !important;
-    padding-bottom: 1.5rem !important;
+    padding-bottom: var(--shar-space-2xl) !important;
     break-after: page;
   }
 
@@ -201,7 +201,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     width: 45% !important;
     max-width: none !important;
     align-self: flex-start !important;
-    margin-bottom: 1.5rem !important;
+    margin-bottom: var(--shar-space-2xl) !important;
   }
 
   .page-hero-cover {

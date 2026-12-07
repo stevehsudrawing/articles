@@ -114,19 +114,19 @@ const timelineStyle = [
   /* Fully expanded and static on narrow screens: nothing is hidden behind a
      toggle, so every section stays reachable without JavaScript. */
   .table-of-contents {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    padding-top: var(--shar-space-xl);
+    padding-bottom: var(--shar-space-xl);
     border-bottom: var(--shar-border);
   }
 
   /* The label and the link on one line: the heading's own bottom margin becomes
-     the row's, so the gap above the list stays 0.6rem. */
+     the row's, so the gap above the list is the 8 px step. */
   .toc-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.6rem;
+    gap: var(--shar-space-xl);
+    margin-bottom: var(--shar-space-md);
   }
 
   /* Shown wherever the contents sits above the article - below `xl` and at every
@@ -153,12 +153,12 @@ const timelineStyle = [
      strip by 1px, and that pixel has to come out of padding rather than out of
      where the text sits. */
   .toc-item > a {
-    --toc-indent: 0.5rem;
+    --toc-indent: var(--shar-space-md);
     --toc-rest-color: rgba(var(--bs-secondary-rgb), var(--bs-link-opacity, 1));
     position: relative;
     display: block;
     width: fit-content;
-    padding-block: 0.2rem;
+    padding-block: var(--shar-space-xs);
     padding-inline-start: calc(var(--toc-indent) + 2px);
     color: var(--toc-rest-color);
     text-decoration-color: rgba(
@@ -200,7 +200,7 @@ const timelineStyle = [
   /* An `h3` entry's text is indented under the `h2` it belongs to; the rule is
      not, because a second column of rules would read as a second list. */
   .toc-depth-3 > a {
-    --toc-indent: calc(0.5rem + 1rem);
+    --toc-indent: calc(var(--shar-space-md) + var(--shar-space-xl));
   }
 
   /* Which entry is the current one, with no script and with no entry that knows
@@ -306,7 +306,7 @@ const timelineStyle = [
         100vh - var(--shar-header-height) - var(--shar-tools-height)
       );
       overflow-y: auto;
-      padding-top: 1rem;
+      padding-top: var(--shar-space-xl);
       padding-bottom: 0;
 
       /* A 1 px edge under the box, drawn only while the list really overflows.

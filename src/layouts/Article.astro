@@ -464,7 +464,7 @@ const alternates = languages.map((other) => ({
 
   @media (max-width: 1199.98px) {
     .article-wrapper {
-      margin-top: 1rem;
+      margin-top: var(--shar-space-xl);
     }
   }
 
@@ -519,6 +519,6 @@ const alternates = languages.map((other) => ({
      starts further left than the body. The `<hr>` between them is the seam that
      makes that read as a masthead. */
   :root[data-reading-view="comfort"] .article-wrapper {
-    margin-top: 1rem;
+    margin-top: var(--shar-space-xl);
   }
 </style>

@@ -759,7 +759,7 @@ const currentLanguage =
      touched - and it carries no transition, because the panel it opens
      appears instantly. */
   .site-menu-caret {
-    margin-inline-start: 0.25rem;
+    margin-inline-start: var(--shar-space-xs);
     opacity: var(--shar-decoration-opacity);
   }
 
@@ -860,9 +860,12 @@ const currentLanguage =
   .site-panel {
     /* Bootstrap's `--bs-offcanvas-padding-*` are declared inside `.offcanvas`,
        which no page renders any more - and a `var()` with no value makes the
-       whole `padding` shorthand invalid, which computes to 0. The panel owns
-       its own number, and its headings and rows read it. */
-    --site-panel-padding: 1rem;
+       whole `padding` shorthand invalid, which computes to 0. So the panel
+       names its own inset and defines it from the shared spacing step: the
+       step holds the size, the name holds what the size means here. The
+       headings and the rows inherit the name, so it is declared on the
+       element they sit in rather than on `:root`. */
+    --site-panel-padding: var(--shar-space-xl);
 
     z-index: 2;
     inline-size: min(320px, 85vw);

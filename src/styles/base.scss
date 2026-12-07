@@ -196,7 +196,7 @@ a:active {
   justify-items: center;
   text-align: center;
   width: 100%;
-  margin-block: 1rem;
+  margin-block: var(--shar-space-xl);
 }
 
 /* From `lg` the measure can spare the lines beside a figure, so a floated one
@@ -223,7 +223,7 @@ a:active {
       width: fit-content;
       max-width: 100%;
       min-width: var(--shar-figure-min-width);
-      margin-block-start: 0.25rem;
+      margin-block-start: var(--shar-space-xs);
     }
 
     .article-figure--float figcaption {
@@ -233,12 +233,12 @@ a:active {
 
     .article-figure--float.article-figure--left {
       float: left;
-      margin-inline: 0 1rem;
+      margin-inline: 0 var(--shar-space-xl);
     }
 
     .article-figure--float.article-figure--right {
       float: right;
-      margin-inline: 1rem 0;
+      margin-inline: var(--shar-space-xl) 0;
 
       /* In a truly floating state, if a right-aligned figure caption is also
          right-aligned in text, the left edge appears uneven, and there is no
@@ -252,7 +252,7 @@ a:active {
 
 .article-figure figcaption {
   justify-self: stretch;
-  margin-top: 0.5rem;
+  margin-top: var(--shar-space-md);
   font-size: 0.875em;
   color: var(--bs-secondary-color);
 }
@@ -332,7 +332,7 @@ a:active {
 
 .article-body blockquote:not(.alert) {
   opacity: 0.8;
-  padding-left: 1rem;
+  padding-left: var(--shar-space-xl);
   border-left: 2px solid rgba(var(--bs-body-color-rgb), 0.5);
 }
 
@@ -404,13 +404,13 @@ a:active {
    it. */
 
 .alert {
-  --bs-alert-padding-y: 0.8rem;
+  --bs-alert-padding-y: var(--shar-space-lg);
   border: 0;
   border-left: 2px solid var(--bs-alert-color);
 }
 
 .article-body .alert-title {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--shar-space-md);
   font-weight: 600;
 }
 
@@ -521,7 +521,8 @@ code.color-code::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.125rem 0.375rem 0.125rem 0.875em;
+  padding: var(--shar-space-2xs) var(--shar-space-sm) var(--shar-space-2xs)
+    0.875em;
   background-color: var(--shar-syntax-surface);
   border-bottom: 1px solid var(--shar-hairline-color);
 }
@@ -606,7 +607,7 @@ code.color-code::after {
    1.7 prose. The rule says `inherit`, not `1.7`, so the number keeps one home. */
 
 .article-body {
-  margin-top: 1rem;
+  margin-top: var(--shar-space-xl);
   line-height: 1.7;
 }
 
@@ -784,7 +785,7 @@ code.color-code::after {
    between paragraphs reads as a section break rather than as a paragraph. */
 
 .article-body p {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--shar-space-md);
 }
 
 /* A Markdown table arrives without a wrapper, and its natural width is set by
@@ -807,14 +808,14 @@ code.color-code::after {
 
 .footnotes {
   font-size: 0.875em;
-  margin-top: 1rem;
-  padding-top: 1rem;
+  margin-top: var(--shar-space-xl);
+  padding-top: var(--shar-space-xl);
   border-top: var(--shar-border);
   color: var(--bs-secondary-color);
 }
 
 .footnotes p {
-  margin-bottom: 0.3rem;
+  margin-bottom: var(--shar-space-xs);
 }
 
 /* The renderer's `↩` was text, so its link's underline ran beneath it. A glyph
