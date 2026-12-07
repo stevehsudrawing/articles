@@ -47,3 +47,47 @@ export interface ThemeImageProps {
   /** Whether this picture is the page's largest paint, which is fetched first. */
   priority?: boolean;
 }
+
+/**
+ * A ladder of widths from the width an image is drawn at to its file's own
+ * width, as `ThemeImageProps.widths` takes them.
+ *
+ * The rungs between the two ends are evenly spaced in whole pixels: `(8, 16,
+ * 3)` is `[8, 10, 12, 14, 16]`, and an 850 px drawing of a 2140 px file is
+ * `[850, 1173, 1495, 1818, 2140]`. When the span does not divide evenly, each
+ * rung is rounded, so the steps alternate between the two nearest integers.
+ *
+ * @param from - The width the image is drawn at, in CSS pixels.
+ * @param to - The file's own width: the build drops any rung wider than the
+ *   source and keeps the maximum.
+ * @param steps - How many rungs sit strictly between the two ends; the result
+ *   holds `steps + 2` widths.
+ * @returns The widths, ascending, with `from` first and `to` last.
+ * @throws Error when a width is not a whole positive pixel, when `to` does not
+ *   exceed `from`, when `steps` is not a non-negative integer, or when the
+ *   span holds fewer pixels than the ladder has rungs to fill.
+ */
+export function widthLadder(from: number, to: number, steps: number): number[] {
+  if (!Number.isInteger(from) || from <= 0 || !Number.isInteger(to)) {
+    throw new Error(
+      `A width ladder needs whole CSS pixels: got ${from} and ${to}.`,
+    );
+  }
+  if (to <= from) {
+    throw new Error(`A width ladder climbs: ${to} does not exceed ${from}.`);
+  }
+  if (!Number.isInteger(steps) || steps < 0) {
+    throw new Error(
+      `The rung count must be a non-negative integer: got ${steps}.`,
+    );
+  }
+  if (to - from < steps + 1) {
+    throw new Error(
+      `A ladder of ${steps + 2} rungs does not fit between ${from} and ${to}: ${to - from + 1} whole widths are available.`,
+    );
+  }
+
+  return Array.from({ length: steps + 2 }, (_, index) =>
+    Math.round(from + ((to - from) * index) / (steps + 1)),
+  );
+}
