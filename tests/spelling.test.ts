@@ -103,6 +103,31 @@ function isText(name: string): boolean {
 }
 
 /**
+ * Whether a path can carry Markdown, whose code spans and fences are data.
+ *
+ * @param file - The repository-relative path.
+ * @returns True for a `.md` or `.mdx` file.
+ */
+function isMarkdown(file: string): boolean {
+  return file.endsWith(".md") || file.endsWith(".mdx");
+}
+
+/** An open fence: its marker character and the length of the run. */
+type Fence = {
+  /** The marker, a backtick or a tilde. */
+  character: string;
+  /** The number of marks that opened the block. */
+  length: number;
+};
+
+/**
+ * The opening of a fenced block: a run of three or more marks, then the rest
+ * of the line, which carries the info string on an opener or the spaces after
+ * a closer.
+ */
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
+
+/**
  * Every text file under a directory, as sorted repository-relative paths.
  *
  * @param directory - Where to start; the repository root by default.
@@ -151,7 +176,8 @@ function rewrite(word: string, uk: string, us: string): string {
 /**
  * Every listed form in a text, in the order the text carries them. A word is
  * reported once, against the longest key it contains: `centred` is a row of its
- * own, and the `centre` row must not rewrite it to `centerd`.
+ * own, and the `centre` row must not rewrite it to `centerd`. A fenced block or
+ * an inline code span in a Markdown file is data, not usage, and is left alone.
  *
  * @param file - The path a report names.
  * @param text - The text to read.
@@ -159,9 +185,29 @@ function rewrite(word: string, uk: string, us: string): string {
  */
 function findVariants(file: string, text: string): Hit[] {
   const hits: Hit[] = [];
-  const lines = text.split(/\r?\n/);
-  lines.forEach((line, index) => {
-    for (const match of line.matchAll(/\w+/g)) {
+  const markdown = isMarkdown(file);
+  let fence: Fence | null = null;
+  text.split(/\r?\n/).forEach((line, index) => {
+    const marker = markdown ? FENCE.exec(line) : null;
+    if (fence) {
+      if (
+        marker &&
+        marker[1][0] === fence.character &&
+        marker[1].length >= fence.length &&
+        marker[2].trim() === ""
+      ) {
+        fence = null;
+      }
+      return;
+    }
+    if (marker) {
+      fence = { character: marker[1][0], length: marker[1].length };
+      return;
+    }
+    const prose = markdown
+      ? line.replace(/(`+)[\s\S]*?\1/g, (span) => " ".repeat(span.length))
+      : line;
+    for (const match of prose.matchAll(/\w+/g)) {
       const word = match[0];
       const lower = word.toLowerCase();
       if (KEEP.has(lower)) {
@@ -249,6 +295,59 @@ describe("findVariants", () => {
     const found = findVariants("sample.md", "clean\nbehaviour\nclean");
 
     expect(found.map((hit) => hit.line)).toEqual([2]);
+  });
+});
+
+describe("findVariants in Markdown", () => {
+  it("leaves a fenced block alone and resumes after it", () => {
+    const text =
+      "prose\n\n```plaintext\ncolour from contrast\n```\n\nthe colour of the page";
+
+    expect(findVariants("sample.md", text).map((hit) => hit.line)).toEqual([7]);
+  });
+
+  it("leaves a tilde fence alone", () => {
+    expect(findVariants("sample.mdx", "~~~\ncolour\n~~~\n")).toEqual([]);
+  });
+
+  it("keeps a different marker inside a fence", () => {
+    const text = "```\ncolour\n~~~\ncolour\n```\n";
+
+    expect(findVariants("sample.md", text)).toEqual([]);
+  });
+
+  it("keeps a shorter run inside a longer fence", () => {
+    const text = "````\n```\ncolour\n```\n````\n";
+
+    expect(findVariants("sample.md", text)).toEqual([]);
+  });
+
+  it("does not close on a run with trailing text", () => {
+    const text = "```\ncolour\n``` x\ncolour\n```\n";
+
+    expect(findVariants("sample.md", text)).toEqual([]);
+  });
+
+  it("leaves an inline code span alone", () => {
+    const text = "the commit `03-header-colour-from-contrast` landed";
+
+    expect(findVariants("sample.mdx", text)).toEqual([]);
+  });
+
+  it("reads a double-backtick span as one span", () => {
+    expect(findVariants("sample.md", "``a `colour` b``")).toEqual([]);
+  });
+
+  it("still reports prose beside a code span", () => {
+    const found = findVariants("sample.md", "the colour of `color`");
+
+    expect(found.map((hit) => hit.word)).toEqual(["colour"]);
+  });
+
+  it("reads a code file's backtick as a template literal", () => {
+    const found = findVariants("sample.ts", "const label = `the colour`;");
+
+    expect(found.map((hit) => hit.word)).toEqual(["colour"]);
   });
 });
 
