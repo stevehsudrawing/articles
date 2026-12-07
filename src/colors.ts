@@ -30,7 +30,8 @@ import { tokenize } from "@csstools/css-tokenizer";
  *   another color, so the text does not name the color it draws.
  * - `ContrastColor` - no browser has shipped `contrast-color()`.
  * - `Experimental` - the grammar marks the syntax unstable.
- * - `HasVariableAlpha` - `var(--a)` never resolves in prose.
+ * - `HasVariableAlpha` - a value is read from a `var()`, so the text names no
+ *   color.
  */
 const REFUSED_FLAGS: readonly SyntaxFlag[] = [
   SyntaxFlag.NamedColor,

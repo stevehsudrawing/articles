@@ -34,9 +34,9 @@ function timelineName(index: number): string {
 /**
  * The timeline names one entry's two animations read, as inline data.
  *
- * `--toc-off` aims at the next heading at the entry's own depth or shallower,
- * so a chapter stays marked while one of its sections is read, and the last
- * chapter has nothing to turn it off.
+ * `--shar-toc-off` aims at the next heading at the entry's own depth or
+ * shallower, so a chapter stays marked while one of its sections is read, and
+ * the last chapter has nothing to turn it off.
  *
  * @param index - The entry's position in `entries`.
  * @returns Declarations for the entry's `style` attribute.
@@ -46,8 +46,8 @@ function entryNames(index: number): string {
   const off = entries.findIndex(
     (heading, next) => next > index && heading.depth <= depth,
   );
-  const own = `--toc-own: ${timelineName(index)}`;
-  return off === -1 ? own : `${own}; --toc-off: ${timelineName(off)}`;
+  const own = `--shar-toc-own: ${timelineName(index)}`;
+  return off === -1 ? own : `${own}; --shar-toc-off: ${timelineName(off)}`;
 }
 
 // One rule per heading, plus the scope that lets the rail use the names from its
@@ -153,14 +153,17 @@ const timelineStyle = [
      strip by 1px, and that pixel has to come out of padding rather than out of
      where the text sits. */
   .toc-item > a {
-    --toc-indent: var(--shar-space-md);
-    --toc-rest-color: rgba(var(--bs-secondary-rgb), var(--bs-link-opacity, 1));
+    --shar-toc-indent: var(--shar-space-md);
+    --shar-toc-rest-color: rgba(
+      var(--bs-secondary-rgb),
+      var(--bs-link-opacity, 1)
+    );
     position: relative;
     display: block;
     width: fit-content;
     padding-block: var(--shar-space-xs);
-    padding-inline-start: calc(var(--toc-indent) + 2px);
-    color: var(--toc-rest-color);
+    padding-inline-start: calc(var(--shar-toc-indent) + 2px);
+    color: var(--shar-toc-rest-color);
     text-decoration-color: rgba(
       var(--bs-secondary-rgb),
       var(--bs-link-underline-opacity)
@@ -200,7 +203,7 @@ const timelineStyle = [
   /* An `h3` entry's text is indented under the `h2` it belongs to; the rule is
      not, because a second column of rules would read as a second list. */
   .toc-depth-3 > a {
-    --toc-indent: calc(var(--shar-space-md) + var(--shar-space-xl));
+    --shar-toc-indent: calc(var(--shar-space-md) + var(--shar-space-xl));
   }
 
   /* Which entry is the current one, with no script and with no entry that knows
@@ -231,7 +234,7 @@ const timelineStyle = [
       :root:not([data-reading-view="comfort"]) .toc-item > a,
       :root:not([data-reading-view="comfort"]) .toc-item > a::before {
         animation-fill-mode: forwards;
-        animation-timeline: var(--toc-own), var(--toc-off);
+        animation-timeline: var(--shar-toc-own), var(--shar-toc-off);
         animation-range: exit-crossing 0px exit-crossing 2px;
       }
 
@@ -249,18 +252,18 @@ const timelineStyle = [
       }
 
       /* The last section has no successor to turn it off, so it carries one
-         animation. An empty `--toc-off` would make the whole declaration
+         animation. An empty `--shar-toc-off` would make the whole declaration
          invalid and hand both animations the document timeline. */
       :root:not([data-reading-view="comfort"]) .toc-item:last-child > a {
         animation-name: toc-current-on;
-        animation-timeline: var(--toc-own);
+        animation-timeline: var(--shar-toc-own);
       }
 
       :root:not([data-reading-view="comfort"])
         .toc-item:last-child
         > a::before {
         animation-name: toc-rule-current-on;
-        animation-timeline: var(--toc-own);
+        animation-timeline: var(--shar-toc-own);
       }
     }
   }
@@ -275,7 +278,7 @@ const timelineStyle = [
 
   @keyframes toc-current-off {
     to {
-      color: var(--toc-rest-color);
+      color: var(--shar-toc-rest-color);
     }
   }
 

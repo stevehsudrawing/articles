@@ -655,13 +655,13 @@ code.color-code::after {
 }
 
 .heading-anchor {
-  --heading-anchor-size: 1rem;
+  --shar-heading-anchor-size: 1rem;
   position: absolute;
   inset-block: 0;
   inset-inline-end: 100%;
   display: grid;
   place-items: center start;
-  inline-size: var(--heading-anchor-size);
+  inline-size: var(--shar-heading-anchor-size);
   font-size: 1rem;
   color: var(--bs-secondary-color);
 }

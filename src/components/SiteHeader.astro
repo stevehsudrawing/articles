@@ -865,12 +865,12 @@ const currentLanguage =
        step holds the size, the name holds what the size means here. The
        headings and the rows inherit the name, so it is declared on the
        element they sit in rather than on `:root`. */
-    --site-panel-padding: var(--shar-space-xl);
+    --shar-site-panel-padding: var(--shar-space-xl);
 
     z-index: 2;
     inline-size: min(320px, 85vw);
     overflow-y: auto;
-    padding: var(--site-panel-padding) 0;
+    padding: var(--shar-site-panel-padding) 0;
     background-color: var(--bs-body-bg);
   }
 
@@ -885,14 +885,14 @@ const currentLanguage =
   }
 
   .site-panel .site-panel-group {
-    padding: 0 var(--site-panel-padding);
+    padding: 0 var(--shar-site-panel-padding);
   }
 
   .site-panel .nav-link {
     display: flex;
     align-items: center;
     width: 100%;
-    padding: var(--bs-nav-link-padding-y) var(--site-panel-padding);
+    padding: var(--bs-nav-link-padding-y) var(--shar-site-panel-padding);
   }
 
   .site-panel .nav-link.active {
