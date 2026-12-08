@@ -69,6 +69,8 @@
   "text-label-update": "Updated on",
 
   "text-tag-ai": "AI",
+  "text-tag-aigc": "AIGC",
+  "text-tag-comment": "Comment",
   "text-tag-design": "Design",
   "text-tag-essay": "Essay",
   "text-tag-psychology": "Psychology",
