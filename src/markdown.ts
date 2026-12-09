@@ -620,7 +620,7 @@ export const markdownFootnotes = {
 const CODE_BLOCK_BAR = "code-block-bar";
 const CODE_BLOCK_LANGUAGE = "code-block-language";
 const CODE_BLOCK_COPY = "code-block-copy";
-const UNNAMED_LANGUAGE = "plaintext";
+const UNNAMED_LANGUAGES = ["plaintext", "text"];
 
 /** The bar step's context, as much of it as the step uses. */
 interface CodeBlockVisitorContext {
@@ -713,7 +713,7 @@ export const markdownCodeBlocks = {
       const written = node.properties?.dataLanguage;
       const marker = typeof written === "string" ? written.trim() : "";
       const label =
-        marker === "" || marker === UNNAMED_LANGUAGE
+        marker === "" || UNNAMED_LANGUAGES.includes(marker)
           ? t(locale, "text-label-code-block")
           : marker;
 
