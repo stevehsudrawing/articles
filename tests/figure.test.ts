@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   FIGURE_CLASS,
+  figureLicenseKind,
   figurePlacement,
+  type FigureLicense,
   type FigurePlacement,
 } from "../src/figure";
 
@@ -44,5 +46,38 @@ describe("figurePlacement", () => {
     expect(() => figurePlacement({ float: true })).toThrow(
       'align defaults to "center"',
     );
+  });
+});
+
+describe("figureLicenseKind", () => {
+  it("returns the one source the author wrote", () => {
+    expect(figureLicenseKind({ id: "CC-BY-4.0" })).toBe("id");
+    expect(figureLicenseKind({ document: "restricted-artworks" })).toBe(
+      "document",
+    );
+    expect(figureLicenseKind({ label: "All rights reserved" })).toBe("label");
+    expect(
+      figureLicenseKind({
+        label: "All rights reserved",
+        url: "https://example.com/rights",
+      }),
+    ).toBe("label");
+  });
+
+  it("refuses a license with no source, naming the figure", () => {
+    expect(() =>
+      figureLicenseKind({} as FigureLicense, "The meme figure"),
+    ).toThrow(
+      "The meme figure needs exactly one license source: id, document or label; received none.",
+    );
+  });
+
+  it("refuses two sources", () => {
+    expect(() =>
+      figureLicenseKind({
+        id: "CC-BY-4.0",
+        label: "All rights reserved",
+      } as unknown as FigureLicense),
+    ).toThrow("id and label");
   });
 });

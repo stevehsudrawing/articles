@@ -282,6 +282,29 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     max-width: 100% !important;
   }
 
+  /* The credit panel prints expanded: the sheet has room for what the screen
+     keeps behind the info icon. The summary is the screen's control and has no
+     place on paper; the panel becomes a block under the caption. */
+  .article-figure figcaption {
+    display: block !important;
+  }
+
+  .figure-credit > summary {
+    display: none !important;
+  }
+
+  .figure-credit-panel {
+    position: static !important;
+    display: block !important;
+    max-block-size: none !important;
+    overflow: visible !important;
+    margin-block-start: var(--shar-space-2xs) !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
   .article-body table {
     display: table !important;
     overflow: visible !important;

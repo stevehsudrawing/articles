@@ -68,6 +68,11 @@
   "text-label-publish": "發表於",
   "text-label-update": "更新於",
 
+  "text-figure-holder": "權利人",
+  "text-figure-info": "版權資訊",
+  "text-figure-license": "授權協議",
+  "text-figure-source": "來源",
+
   "text-tag-ai": "AI",
   "text-tag-aigc": "AIGC",
   "text-tag-comment": "評論",

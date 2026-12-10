@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { linkKind } from "../src/links";
+import { ICONS } from "../src/icons";
+import { LINK_GLYPHS, linkKind } from "../src/links";
 
 describe("linkKind", () => {
   it("classifies the sub-site's own pages as internal", () => {
@@ -66,5 +67,18 @@ describe("linkKind", () => {
     for (const href of ["http://[", "%zz", ":", "//", "\\\\"]) {
       expect(kinds).toContain(linkKind(href));
     }
+  });
+});
+
+describe("LINK_GLYPHS", () => {
+  it("marks the destinations a reader leaves the page for", () => {
+    expect(LINK_GLYPHS.static).toBe(ICONS.arrowOutward);
+    expect(LINK_GLYPHS.external).toBe(ICONS.arrowOutward);
+    expect(LINK_GLYPHS.email).toBe(ICONS.mail);
+  });
+
+  it("leaves the site's own pages unmarked", () => {
+    expect(LINK_GLYPHS.internal).toBeUndefined();
+    expect(LINK_GLYPHS.other).toBeUndefined();
   });
 });

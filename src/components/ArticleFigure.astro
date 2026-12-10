@@ -1,6 +1,16 @@
 ---
+import FigureCreditPanel from "./FigureCreditPanel.astro";
+import Icon from "./Icon.astro";
 import ThemeImage from "./ThemeImage.astro";
-import { figurePlacement, type FigureAlign } from "../figure";
+import {
+  figurePlacement,
+  type FigureAlign,
+  type FigureCredit,
+  type FigureLicense,
+} from "../figure";
+import { resolveFigureLicense } from "../figure-license";
+import { localeFromPath } from "../i18n/locales";
+import { t } from "../i18n/messages";
 import type { ThemeImageProps } from "../theme-image";
 
 interface Props {
@@ -14,6 +24,10 @@ interface Props {
   image: ThemeImageProps & { alt: string };
   /** Information the image does not carry, rendered under it. */
   caption?: string;
+  /** Who made the picture, where it came from, and anything else it says. */
+  credit?: FigureCredit;
+  /** What may be done with the picture: exactly one of id, document or label. */
+  license?: FigureLicense;
   /**
    * Whether the following prose wraps beside the figure, from `lg` up in the
    * standard view. A float needs a side.
@@ -35,6 +49,8 @@ interface Props {
 const {
   image,
   caption,
+  credit,
+  license,
   float = false,
   align = "center",
   class: className,
@@ -42,9 +58,49 @@ const {
 const classes = [...figurePlacement({ float, align }), className]
   .filter(Boolean)
   .join(" ");
+
+// MDX renders the figure inside `<Content />`, so the layout's `locale` prop is
+// not reachable here; the page's URL is.
+const locale = localeFromPath(Astro.url.pathname);
+const figure = caption ?? image.alt;
+const resolvedLicense =
+  license === undefined
+    ? undefined
+    : await resolveFigureLicense(license, locale, figure);
+const attributed = credit !== undefined || license !== undefined;
 ---
 
 <figure class={classes}>
   <ThemeImage {...image} />
-  {caption && <figcaption>{caption}</figcaption>}
+  {(caption || attributed) && (
+    <figcaption>
+      {caption && (
+        <span
+          class:list={[
+            "article-figure-caption",
+            { "article-figure-caption--credit": attributed },
+          ]}
+        >
+          {caption}
+        </span>
+      )}
+      {attributed && (
+        <details class="figure-credit">
+          <summary
+            class="figure-credit-summary"
+            aria-label={t(locale, "text-figure-info")}
+          >
+            <span class="figure-credit-icon" aria-hidden="true">
+              <Icon name="info" />
+            </span>
+          </summary>
+          <FigureCreditPanel
+            credit={credit}
+            license={resolvedLicense}
+            locale={locale}
+          />
+        </details>
+      )}
+    </figcaption>
+  )}
 </figure>

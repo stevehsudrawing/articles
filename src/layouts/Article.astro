@@ -451,6 +451,45 @@ const alternates = languages.map((other) => ({
         apply(next);
       });
     })();
+
+    // The figure's info popover is a native `<details>`, so it opens without
+    // this script; Esc and a click outside close it, the way the header's menus
+    // do. A print engine may not reveal a closed `<details>` from the print
+    // sheet alone, so the print handlers open every one first.
+    (() => {
+      const panels = () =>
+        document.querySelectorAll(".article-body .figure-credit");
+      let openedForPrint = [];
+
+      document.addEventListener("click", (event) => {
+        const target = event.target instanceof Node ? event.target : null;
+        if (!target) return;
+        for (const panel of panels()) {
+          if (panel.open && !panel.contains(target)) panel.open = false;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        for (const panel of panels()) {
+          if (panel.open) panel.open = false;
+        }
+      });
+
+      addEventListener("beforeprint", () => {
+        openedForPrint = [];
+        for (const panel of panels()) {
+          if (panel.open) continue;
+          panel.open = true;
+          openedForPrint.push(panel);
+        }
+      });
+
+      addEventListener("afterprint", () => {
+        for (const panel of openedForPrint) panel.open = false;
+        openedForPrint = [];
+      });
+    })();
   </script>
 </Base>
 

@@ -12,6 +12,18 @@ import {
 import { localeIdentities, type Locale } from "./i18n/locales";
 
 /**
+ * One row of the license vocabulary: the label a page shows and the URL it
+ * points at. A figure's license resolves to this shape, so the byline and a
+ * figure's credit panel render from one kind of value.
+ */
+export interface LicenseEntry {
+  /** The name the page shows. */
+  label: string;
+  /** Where it goes; a license with nothing to link to omits it. */
+  url?: string;
+}
+
+/**
  * The license vocabulary: the only values `license` accepts, each with the
  * label a page shows and the URL it points at. A new value is added here first,
  * and every document that lists the licenses follows in the same commit.
@@ -52,7 +64,7 @@ export const LICENSES = {
     label: "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0",
     url: "https://creativecommons.org/licenses/by-nc-nd/4.0/",
   },
-} as const;
+} as const satisfies Record<string, LicenseEntry>;
 
 /** One value of the vocabulary. */
 export type LicenseId = keyof typeof LICENSES;

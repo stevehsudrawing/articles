@@ -1,0 +1,132 @@
+---
+import type { FigureCredit } from "../figure";
+import type { ResolvedFigureLicense } from "../figure-license";
+import type { Locale } from "../i18n/locales";
+import { t } from "../i18n/messages";
+import { LINK_GLYPHS, LINK_INDICATOR, linkKind } from "../links";
+
+interface Props {
+  /** Who made the picture, where it came from, and anything else it says. */
+  credit?: FigureCredit;
+  /** The license, resolved to its label, URL, language and notes. */
+  license?: ResolvedFigureLicense;
+  /** The reader's locale, for the row labels. */
+  locale: Locale;
+}
+
+const { credit, license, locale } = Astro.props;
+
+// A link is marked and opened the way the Markdown pipeline marks its own: the
+// outward arrow comes from the same table, and only another host opens a tab.
+const source = credit?.source;
+const sourceKind = source?.url === undefined ? undefined : linkKind(source.url);
+const licenseKind =
+  license?.entry.url === undefined ? undefined : linkKind(license.entry.url);
+const sourceGlyph = sourceKind ? LINK_GLYPHS[sourceKind] : undefined;
+const licenseGlyph = licenseKind ? LINK_GLYPHS[licenseKind] : undefined;
+
+// The divider appears only when the panel is saturated: both groups are there
+// and together they hold at least three blocks of information - a row or the
+// note under one.
+const creditBlocks = [credit?.author, source, credit?.note].filter(
+  (block) => block !== undefined,
+).length;
+const licenseBlocks = [license?.holder, license?.entry, license?.note].filter(
+  (block) => block !== undefined,
+).length;
+const divided =
+  creditBlocks > 0 && licenseBlocks > 0 && creditBlocks + licenseBlocks >= 3;
+---
+
+<div class="figure-credit-panel">
+  <table class="figure-credit-table">
+    <tbody>
+      {credit?.author && (
+        <tr>
+          <th scope="row">{t(locale, "text-label-author")}</th>
+          <td>
+            {credit.author}
+            {!source && credit?.note && (
+              <span class="figure-credit-note">{credit.note}</span>
+            )}
+          </td>
+        </tr>
+      )}
+      {source && (
+        <tr>
+          <th scope="row">{t(locale, "text-figure-source")}</th>
+          <td>
+            {source.url ? (
+              <a
+                href={source.url}
+                target={sourceKind === "external" ? "_blank" : undefined}
+                rel={sourceKind === "external" ? "noopener" : undefined}
+              >
+                {source.label}
+                {sourceGlyph && (
+                  <span
+                    class={LINK_INDICATOR}
+                    aria-hidden="true"
+                    set:html={sourceGlyph}
+                  />
+                )}
+              </a>
+            ) : (
+              source.label
+            )}
+            {credit?.note && (
+              <span class="figure-credit-note">{credit.note}</span>
+            )}
+          </td>
+        </tr>
+      )}
+      {!credit?.author && !source && credit?.note && (
+        <tr>
+          <td />
+          <td class="figure-credit-note">{credit.note}</td>
+        </tr>
+      )}
+      {license?.holder && (
+        <tr class:list={[{ "figure-credit-row--divided": divided }]}>
+          <th scope="row">{t(locale, "text-figure-holder")}</th>
+          <td>{license.holder}</td>
+        </tr>
+      )}
+      {license?.entry && (
+        <tr
+          class:list={[
+            { "figure-credit-row--divided": divided && !license?.holder },
+          ]}
+        >
+          <th scope="row">{t(locale, "text-figure-license")}</th>
+          <td>
+            {license.entry.url ? (
+              <a
+                href={license.entry.url}
+                rel={
+                  licenseKind === "external" ? "license noopener" : "license"
+                }
+                target={licenseKind === "external" ? "_blank" : undefined}
+                lang={license.lang}
+              >
+                {license.entry.label}
+                {licenseGlyph && (
+                  <span
+                    class={LINK_INDICATOR}
+                    aria-hidden="true"
+                    set:html={licenseGlyph}
+                  />
+                )}
+              </a>
+            ) : (
+              <span lang={license.lang}>{license.entry.label}</span>
+            )}
+            {license.note && (
+              <span class="figure-credit-note">{license.note}</span>
+            )}
+          </td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+</div>

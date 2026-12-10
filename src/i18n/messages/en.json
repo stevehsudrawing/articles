@@ -68,6 +68,11 @@
   "text-label-publish": "Published on",
   "text-label-update": "Updated on",
 
+  "text-figure-holder": "Rights holder",
+  "text-figure-info": "Image information",
+  "text-figure-license": "License",
+  "text-figure-source": "Source",
+
   "text-tag-ai": "AI",
   "text-tag-aigc": "AIGC",
   "text-tag-comment": "Comment",

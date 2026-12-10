@@ -47,7 +47,7 @@ import { isColorCode } from "./colors";
 import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
 import { t } from "./i18n/messages";
 import { ICONS } from "./icons";
-import { linkKind, type LinkKind } from "./links";
+import { LINK_GLYPHS, LINK_INDICATOR, linkKind } from "./links";
 
 /** A node of the rendered tree, as much of it as the steps read. */
 interface HastChild {
@@ -980,16 +980,6 @@ export const markdownColors = {
       context.setProperty(node, "style", `--shar-color-code: ${text}`);
     },
   },
-};
-
-/** The class the outward-link and email glyphs wear. */
-const LINK_INDICATOR = "link-indicator";
-
-/** The glyph each kind wears beside the text it follows. */
-const LINK_GLYPHS: Partial<Record<LinkKind, string>> = {
-  static: ICONS.arrowOutward,
-  external: ICONS.arrowOutward,
-  email: ICONS.mail,
 };
 
 /** The link step's context, as much of the processor's as it uses. */

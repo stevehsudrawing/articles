@@ -70,6 +70,11 @@
   "text-label-publish": "发表于",
   "text-label-update": "更新于",
 
+  "text-figure-holder": "版权人",
+  "text-figure-info": "版权信息",
+  "text-figure-license": "授权协议",
+  "text-figure-source": "来源",
+
   "text-tag-ai": "AI",
   "text-tag-aigc": "AIGC",
   "text-tag-comment": "评论",

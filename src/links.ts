@@ -6,6 +6,7 @@
 // absolute address is written.
 
 import { BASE, SITE } from "../site.config.mjs";
+import { ICONS } from "./icons";
 
 /** What a link's `href` says about where the click goes. */
 export type LinkKind = "internal" | "static" | "external" | "email" | "other";
@@ -97,3 +98,13 @@ export function linkKind(href: string): LinkKind {
   }
   return "internal";
 }
+
+/** The class the outward-link and email glyphs wear. */
+export const LINK_INDICATOR = "link-indicator";
+
+/** The glyph each kind wears beside the text it follows. */
+export const LINK_GLYPHS: Partial<Record<LinkKind, string>> = {
+  static: ICONS.arrowOutward,
+  external: ICONS.arrowOutward,
+  email: ICONS.mail,
+};

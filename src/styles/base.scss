@@ -247,13 +247,153 @@ a:active {
          be flush. */
       text-align: start;
     }
+
+    /* Sideways and floated captions align to their edge, not the middle, so
+       the mirror padding does not apply to them. */
+    .article-figure--left .article-figure-caption--credit,
+    .article-figure--right .article-figure-caption--credit,
+    .article-figure--float .article-figure-caption--credit {
+      padding-inline-start: 0;
+    }
+
+    /* A left float sits at the column's left edge, so its panel grows right,
+       into the text, instead of left off the page. */
+    .article-figure--float.article-figure--left .figure-credit-panel {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+    }
   }
 }
 
 .article-figure figcaption {
+  --shar-figure-flex-gap: var(--shar-space-xs);
+  --shar-figure-credit-size: 1.25em;
+
+  display: flex;
+  align-items: flex-start;
   justify-self: stretch;
+  gap: var(--shar-figure-flex-gap);
   margin-top: var(--shar-space-md);
   font-size: 0.875em;
+  color: var(--bs-secondary-color);
+}
+
+/* The icon is a whole number of pixels so it renders at one size on every
+   display; the caption's mirror padding reads the same value. */
+@supports (font-size: round(up, 1em, 2px)) {
+  .article-figure figcaption {
+    --shar-figure-credit-size: round(up, 1.25em, 2px);
+  }
+}
+
+/* The caption takes the row; the info summary sits at its end. */
+.article-figure-caption {
+  flex: 1;
+}
+
+/* The summary keeps its width at the row's end, so a centred caption would
+   centre in the space that is left; the same width on the start side puts the
+   text's centre back on the figure's centre. */
+.article-figure-caption--credit {
+  padding-inline-start: calc(
+    var(--shar-figure-credit-size) + var(--shar-figure-flex-gap)
+  );
+}
+
+/* A figure's credit hangs from a summary in the caption: `<details>` opens
+   without a script, and the summary is the icon a reader presses. The panel is
+   a card over the prose below, so it is positioned and lifted above the figures
+   that follow. Its box is one caption line tall, so the icon centres on the
+   first line whatever the caption's length; the start margin parks it at the
+   row's end when there is no caption to fill the row. */
+.figure-credit {
+  position: relative;
+  flex: none;
+  block-size: calc(1em * var(--shar-line-height));
+  margin-inline-start: auto;
+}
+
+.figure-credit-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+  cursor: pointer;
+  list-style: none;
+  margin: 0;
+}
+
+.figure-credit-summary::-webkit-details-marker {
+  display: none;
+}
+
+.figure-credit-icon {
+  display: flex;
+  font-size: var(--shar-figure-credit-size);
+}
+
+.figure-credit-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: block;
+  inline-size: max-content;
+  min-inline-size: 14rem;
+  max-inline-size: min(22rem, calc(100vw - 2 * var(--shar-space-lg)));
+  max-block-size: min(60vh, 22rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--shar-space-md) var(--shar-space-lg);
+  border: var(--shar-border);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+  box-shadow: var(--bs-box-shadow);
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+/* The card is a table: one set of columns for every row, so a label and its
+   value line up whatever the label is, and a note sits in the value cell it
+   belongs to. Cell padding replaces the row gap a grid would need. */
+
+.figure-credit-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: inherit;
+  text-align: start;
+}
+
+.figure-credit-table th,
+.figure-credit-table td {
+  padding-block: var(--shar-space-2xs);
+  text-align: start;
+  vertical-align: top;
+}
+
+.figure-credit-table th {
+  padding-inline-end: var(--shar-space-sm);
+  font-weight: calc(var(--bs-body-font-weight) + 100);
+  white-space: nowrap;
+}
+
+.figure-credit-table tr:first-child > * {
+  padding-block-start: 0;
+}
+
+.figure-credit-table tr:last-child > * {
+  padding-block-end: 0;
+}
+
+.figure-credit-row--divided > * {
+  border-block-start: var(--shar-border);
+  padding-block-start: var(--shar-space-sm);
+}
+
+.figure-credit-note {
+  display: block;
+  font-size: 0.75rem;
   color: var(--bs-secondary-color);
 }
 
@@ -606,8 +746,10 @@ code.color-code::after {
    1.7 prose. The rule says `inherit`, not `1.7`, so the number keeps one home. */
 
 .article-body {
+  --shar-line-height: 1.7;
+
   margin-top: var(--shar-space-xl);
-  line-height: 1.7;
+  line-height: var(--shar-line-height);
 }
 
 .article-body :is(h1, h2, h3, h4, h5, h6) {

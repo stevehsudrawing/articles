@@ -35,3 +35,21 @@ export function getLocale(identity: Locale): LocaleEntry {
   // Every `Locale` comes from the table, so the lookup cannot fail.
   return locales.find((locale) => locale.identity === identity)!;
 }
+
+/**
+ * The locale a page's URL is written in.
+ *
+ * The locale is the first segment that names one, so every route shape -
+ * `/articles/<locale>/...` - is read without knowing how deep it goes. A path
+ * that names no locale is the default locale's.
+ *
+ * @param pathname - `Astro.url.pathname`, base path included.
+ * @returns The locale identity.
+ */
+export function localeFromPath(pathname: string): Locale {
+  for (const segment of pathname.split("/")) {
+    const locale = locales.find((entry) => entry.identity === segment);
+    if (locale) return locale.identity;
+  }
+  return defaultLocale;
+}
