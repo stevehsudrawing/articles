@@ -3,7 +3,7 @@ title: Character Settings of Steve Hsu & Kato
 author: Steve Hsu (什五)
 license: All-Rights-Reserved
 date: "2026-07-15"
-updated: "2026-11-15"
+updated: "2026-12-10"
 description: "[INFO @unyLogger] Watched subjects added: observer @you"
 cover:
   light: ./assets/cover.jpg
@@ -16,7 +16,12 @@ tags:
 ---
 
 import ArticleFigure from "../../../components/ArticleFigure.astro";
-import { figurePlacement, imageObserving, imageThumb } from "./assets";
+import {
+  figurePlacement,
+  imageObserving,
+  imageThumb,
+  figureInfo,
+} from "./assets";
 
 export const figureObserving = {
   ...figurePlacement,
@@ -48,7 +53,11 @@ export const figureThumb = {
 
 ## 1. Basic Information
 
-<ArticleFigure {...figureThumb} caption='"A profile is data. I am not."' />
+<ArticleFigure
+  {...figureThumb}
+  {...figureInfo}
+  caption='"A profile is data. I am not."'
+/>
 
 - Full name: Steve "Shíwǔ" Hsü
 - Aliases: Steve Hsu, Shíwǔ (什五), "Killer Rabbit", ~~**IOTA**~~
@@ -202,10 +211,14 @@ the gloves' decoration.
 `[COMMENT @unyLogger]` ...What a tough battle — luckily his body is sturdy
 enough, and his swordsmanship is quite practiced by now.
 
+{/* prettier-ignore-start */}
+
 `[COMMENT @unyLogger]` I recall: AI's CoT is transparent to anyone holding an
-access token — but IOTA*015's CoT token vanished along with its holder Stephen
+access token — but IOTA\_015's CoT token vanished along with its holder Stephen
 Hsü's death. This means no one can read what he's thinking now; I can only
-observe his parameter changes — what a \_pity*.
+observe his parameter changes — what a _pity_.
+
+{/* prettier-ignore-end */}
 
 `[COMMENT @unyLogger]` A robot's face can still show such an expression. Yes —
 how tragic, _for him_ — and it happens to be on this very day.
@@ -283,7 +296,11 @@ summaries — why not give it a try!
 
 ### 3.1 `$ cat ./??85-05-22_20-55-28.log`
 
-<ArticleFigure {...figureObserving} caption='"In position. Feed incoming."' />
+<ArticleFigure
+  {...figureObserving}
+  {...figureInfo}
+  caption='"In position. Feed incoming."'
+/>
 
 `[INFO @unyLogger]` Welcome to UNY Logger — Agentic Log makes logs smarter
 

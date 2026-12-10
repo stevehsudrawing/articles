@@ -3,6 +3,7 @@ title: 我的个人标识以及本站 Logo
 author: Steve Hsu (什五)
 description: 关于我所使用的现行个人标识，以及本站的 Logo——它们背后的故事。
 date: "2026-12-01"
+updated: "2026-12-10"
 license: All-Rights-Reserved
 cover:
   light: ./assets/cover-light.png
@@ -14,6 +15,7 @@ tags:
 
 import ArticleFigure from "../../../components/ArticleFigure.astro";
 import {
+  figureInfo,
   figurePlacement,
   imageHandwrite,
   imageMark,
@@ -23,6 +25,7 @@ import {
 
 export const figureHandwrite = {
   ...figurePlacement,
+  ...figureInfo,
   image: {
     ...imageHandwrite,
     alt: "Steve Hsu (什五) 的手写签名标准几何形状：「什」和「五」两字的结合。",
@@ -31,6 +34,7 @@ export const figureHandwrite = {
 
 export const figurePixelized = {
   ...figurePlacement,
+  ...figureInfo,
   image: {
     ...imagePixelized,
     alt: "Steve Hsu (什五) 的像素化手写签名标准几何形状：「什」和「五」两字的结合。",
@@ -39,6 +43,7 @@ export const figurePixelized = {
 
 export const figureMark = {
   ...figurePlacement,
+  ...figureInfo,
   image: {
     ...imageMark,
     alt: "Steve Hsu (什五) 的像素星座标识标准几何形状：SH 这两个字母的二进制表示。",
@@ -47,6 +52,7 @@ export const figureMark = {
 
 export const figureShar = {
   ...figurePlacement,
+  ...figureInfo,
   image: {
     ...imageShar,
     alt: "Steve Hsu (什五) 的文章 Logo 标准几何形状：一支斜置的笔与一条横线。",

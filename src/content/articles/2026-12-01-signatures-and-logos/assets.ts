@@ -3,7 +3,11 @@
  * image, how wide it is drawn, which widths the build emits for it, and how
  * its figures start out placed in the prose.
  */
-import type { FigurePlacement } from "../../../figure";
+import type {
+  FigureCredit,
+  FigureLicense,
+  FigurePlacement,
+} from "../../../figure";
 import type { ThemeImageProps } from "../../../theme-image";
 
 import handwriteDarkSrc from "./assets/handwrite-dark.png";
@@ -67,3 +71,8 @@ export const imageShar = {
   light: sharLightSrc,
   dark: sharDarkSrc,
 } as const satisfies ThemeImageProps;
+
+export const figureInfo = {
+  credit: { author: "Steve Hsu (什五)" } satisfies FigureCredit,
+  license: { document: "restricted-artworks" } satisfies FigureLicense,
+} as const;
