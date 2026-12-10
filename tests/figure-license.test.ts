@@ -1,7 +1,31 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { resolveFigureLicense } from "../src/figure-license";
-import { licenseEntry, licenseUrl } from "../src/licenses";
 import type { Locale } from "../src/i18n/locales";
+
+// Vitest resolves the content store to an empty map: the data store lives in
+// `.astro/`, which a fresh clone does not have, so a read of the collection
+// proves nothing there. These are the reader's documents, shaped as the
+// collection's entries are, and the collection read still runs.
+const { documents } = vi.hoisted(() => ({
+  documents: [
+    { id: "restricted-artworks/en", data: { title: "Restricted artworks" } },
+    {
+      id: "restricted-artworks/zh-hans",
+      data: { title: "Restricted artworks (zh-hans)" },
+    },
+  ],
+}));
+
+vi.mock("astro:content", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("astro:content")>()),
+  getCollection: async (
+    collection: string,
+    filter?: (entry: { id: string }) => boolean,
+  ) => {
+    if (collection !== "licenses") return [];
+    return filter ? documents.filter((entry) => filter(entry)) : documents;
+  },
+}));
 
 describe("resolveFigureLicense", () => {
   it("reads the vocabulary's row for an id", async () => {
@@ -22,29 +46,26 @@ describe("resolveFigureLicense", () => {
   });
 
   it("reads a published document's title and its own locale's URL", async () => {
-    const resolved = await resolveFigureLicense(
-      { document: "restricted-artworks" },
-      "en",
-    );
-    const document = await licenseEntry("en", "restricted-artworks");
-
-    expect(resolved.entry.label).toBe(document?.data.title);
-    expect(resolved.entry.url).toBe(licenseUrl("en", "restricted-artworks"));
-    expect(resolved.lang).toBeUndefined();
+    await expect(
+      resolveFigureLicense({ document: "restricted-artworks" }, "en"),
+    ).resolves.toEqual({
+      entry: {
+        label: "Restricted artworks",
+        url: "/en/licenses/restricted-artworks/",
+      },
+    });
   });
 
   it("falls back to the default locale's text and marks its language", async () => {
-    const resolved = await resolveFigureLicense(
-      { document: "restricted-artworks" },
-      "fr" as Locale,
-    );
-    const document = await licenseEntry("zh-hans", "restricted-artworks");
-
-    expect(resolved.entry.label).toBe(document?.data.title);
-    expect(resolved.entry.url).toBe(
-      licenseUrl("zh-hans", "restricted-artworks"),
-    );
-    expect(resolved.lang).toBe("zh-Hans");
+    await expect(
+      resolveFigureLicense({ document: "restricted-artworks" }, "fr" as Locale),
+    ).resolves.toEqual({
+      entry: {
+        label: "Restricted artworks (zh-hans)",
+        url: "/zh-hans/licenses/restricted-artworks/",
+      },
+      lang: "zh-Hans",
+    });
   });
 
   it("refuses a document that exists in no locale", async () => {
