@@ -210,12 +210,12 @@ const readingDefault = String(DEFAULT_READING_SCALE);
     /* The rule comes from Bootstrap's `.border-top` utility, which paints with
        `--bs-border-color` and marks the declaration `!important`; restating the
        variable is what reaches it. */
-    --bs-border-color: var(--shar-hairline-color);
+    --bs-border-color: var(--shar-color-hairline);
     background-color: var(--shar-band-background);
     background-image: linear-gradient(
       to top,
-      rgba(var(--bs-body-bg-rgb), 1),
-      rgba(var(--bs-body-bg-rgb), var(--shar-decoration-opacity))
+      rgba(var(--shar-color-scrim-rgb), 1),
+      rgba(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim))
     );
     backdrop-filter: var(--shar-backdrop-filter);
   }

@@ -353,7 +353,7 @@ a:active {
   border-radius: var(--bs-border-radius);
   background: var(--bs-body-bg);
   box-shadow: var(--bs-box-shadow);
-  font-size: 0.875rem;
+  font-size: var(--shar-font-size-sm);
   text-align: start;
 }
 
@@ -397,7 +397,7 @@ a:active {
 
 .figure-credit-note {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--shar-font-size-xs);
   color: var(--bs-secondary-color);
 }
 
@@ -416,7 +416,7 @@ a:active {
   padding: 0;
   border: 0;
   font-size: 1.5rem;
-  color: rgba(var(--bs-body-color-rgb), 0.8);
+  color: rgba(var(--bs-body-color-rgb), var(--shar-opacity-button));
   text-decoration: none;
   background-color: transparent;
 }
@@ -487,7 +487,7 @@ html:has(.figure-lightbox[open]) {
 }
 
 .figure-lightbox::backdrop {
-  background: rgb(var(--bs-body-bg-rgb), var(--shar-decoration-opacity));
+  background: rgb(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim));
   backdrop-filter: var(--shar-backdrop-filter);
 }
 
@@ -540,7 +540,7 @@ html:has(.figure-lightbox[open]) {
 .figure-lightbox-toolbar .figure-credit-summary {
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  color: rgba(var(--bs-body-color-rgb), 0.8);
+  color: rgba(var(--bs-body-color-rgb), var(--shar-opacity-button));
 }
 
 .figure-lightbox-toolbar .figure-credit-summary:hover {
@@ -763,7 +763,7 @@ code {
   word-break: break-all;
   color: inherit;
   background-color: var(--bs-tertiary-bg);
-  outline: 1px solid var(--shar-hairline-color);
+  outline: 1px solid var(--shar-color-hairline);
 }
 
 /* A fenced block is not a chip. Bootstrap's `pre code` resets only `font-size`,
@@ -804,7 +804,7 @@ code.color-code::after {
   block-size: 0.8em;
   margin-inline: 0.2em 0.1em;
   background-color: var(--shar-color-code);
-  box-shadow: inset 0 0 0 1px var(--shar-hairline-color);
+  box-shadow: inset 0 0 0 1px var(--shar-color-hairline);
 }
 
 /* --- The code block's bar ---
@@ -830,7 +830,7 @@ code.color-code::after {
   padding: var(--shar-space-2xs) var(--shar-space-sm) var(--shar-space-2xs)
     0.875em;
   background-color: var(--shar-syntax-surface);
-  border-bottom: 1px solid var(--shar-hairline-color);
+  border-bottom: 1px solid var(--shar-color-hairline);
 }
 
 .code-block-language {

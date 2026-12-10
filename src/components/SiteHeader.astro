@@ -491,8 +491,8 @@ const currentLanguage =
     background-color: var(--shar-band-background);
     background-image: linear-gradient(
       to bottom,
-      rgba(var(--bs-body-bg-rgb), 1),
-      rgba(var(--bs-body-bg-rgb), var(--shar-decoration-opacity))
+      rgba(var(--shar-color-scrim-rgb), 1),
+      rgba(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim))
     );
     background-clip: padding-box;
     backdrop-filter: var(--shar-backdrop-filter);
@@ -636,7 +636,7 @@ const currentLanguage =
     }
 
     to {
-      border-bottom-color: var(--shar-hairline-color);
+      border-bottom-color: var(--shar-color-hairline);
     }
   }
 
@@ -760,7 +760,7 @@ const currentLanguage =
      appears instantly. */
   .site-menu-caret {
     margin-inline-start: var(--shar-space-xs);
-    opacity: var(--shar-decoration-opacity);
+    opacity: var(--shar-opacity-button);
   }
 
   .site-menu[open] > summary .site-menu-caret {
@@ -851,8 +851,8 @@ const currentLanguage =
     inset-inline: 0;
     z-index: 1;
     background-color: rgba(
-      var(--bs-body-bg-rgb),
-      var(--shar-decoration-opacity)
+      var(--shar-color-scrim-rgb),
+      var(--shar-opacity-scrim)
     );
     backdrop-filter: var(--shar-backdrop-filter);
   }

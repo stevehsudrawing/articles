@@ -81,7 +81,7 @@ pre > code {
 
 .line-text {
   padding-left: 1ch;
-  border-left: 1px solid var(--shar-hairline-color);
+  border-left: 1px solid var(--shar-color-hairline);
 }
 
 /* The newline each line ends with stays in the tree, so `pre.textContent` - what

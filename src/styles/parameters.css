@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Parameters - cross-cutting values that are not colors
+   Parameters - cross-cutting values that are not a palette
 
    A value lives here once its consumers exist; the rest arrive with the
    component that needs them. The spacing steps below are the exception: the
@@ -8,10 +8,16 @@
    ========================================================================== */
 
 :root {
-  /* The opacity of a translucent decoration, matching the main site's surface
-     value. Read by the header's band, the dock's band, the panel scrim and the
-     menu caret; the preference query below makes it 1. */
-  --shar-decoration-opacity: 0.8;
+  /* A scrim's opacity: the translucent surface behind the header's band, the
+     dock's band, the panel scrim and the lightbox's backdrop. The preference
+     query below makes it 1. */
+  --shar-opacity-scrim: 0.8;
+
+  /* A control's resting dim: the tools bar's glyphs, the lightbox toolbar's
+     info control and the menu caret at 80% of their hover color. Unlike the
+     scrim it is a state, not a transparency, so the preference query leaves it
+     alone. */
+  --shar-opacity-button: 0.8;
 
   /* The backdrop filter that blurs a translucent decoration, matching the main
      site's small blur step. Read by the same four consumers; `none` in the same
@@ -73,6 +79,18 @@
   --shar-space-xl: 1rem;
   --shar-space-2xl: 1.5rem;
 
+  /* The two small text sizes, the main site's `--shlh-font-size-*` steps. At
+     the 16 px root:
+
+        xs  0.75rem   12px
+        sm  0.875rem  14px
+
+     A label or a note in the site's chrome reads one of these. Prose does not:
+     a size that has to follow `--shar-reading-scale` stays an `em` beside its
+     rule. */
+  --shar-font-size-xs: 0.75rem;
+  --shar-font-size-sm: 0.875rem;
+
   /* The header's layer, the one value that has to sit above the page and below
      nothing that matters. */
   --shar-z-header: 1030;
@@ -106,7 +124,14 @@
      row it paints takes the color of whatever passes beneath it. `--shar-border`
      is the other role: a divider on an opaque surface, which must not follow
      the backdrop. */
-  --shar-hairline-color: rgba(var(--bs-body-color-rgb), 0.2);
+  --shar-color-hairline: rgba(var(--bs-body-color-rgb), 0.2);
+
+  /* The shared surface color, written as an `-rgb` triple so `rgb()` and
+     `rgba()` pair it with `--shar-opacity-scrim`. It references Bootstrap's
+     body background rather than copying a value, so the theme flip moves the
+     header's band, the dock's band, the panel scrim and the lightbox backdrop
+     together. */
+  --shar-color-scrim-rgb: var(--bs-body-bg-rgb);
 }
 
 /* --- Accessibility preferences --- */
@@ -118,9 +143,9 @@
 
 @media (prefers-contrast: more) or (prefers-reduced-transparency: reduce) {
   :root {
-    --shar-decoration-opacity: 1;
+    --shar-opacity-scrim: 1;
     --shar-backdrop-filter: none;
-    --shar-hairline-color: var(--bs-body-color);
+    --shar-color-hairline: var(--bs-body-color);
   }
 }
 
