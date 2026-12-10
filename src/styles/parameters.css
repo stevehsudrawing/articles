@@ -132,6 +132,20 @@
      header's band, the dock's band, the panel scrim and the lightbox backdrop
      together. */
   --shar-color-scrim-rgb: var(--bs-body-bg-rgb);
+
+  /* The scrollbar's two color roles: the track is the tertiary surface and the
+     thumb is the tertiary ink, which the theme flips in one place. The thumb
+     keeps the `-rgb` suffix so `rgba()` pairs it with the opacities; the dark
+     theme restates nothing because both names resolve against Bootstrap's
+     variables. */
+  --shar-color-scrollbar-track: var(--bs-tertiary-bg);
+  --shar-color-scrollbar-thumb-rgb: var(--bs-tertiary-color-rgb);
+
+  /* The thumb's resting, hover and active opacity; the contrast query below
+     raises all three. */
+  --shar-opacity-scrollbar: 0.5;
+  --shar-opacity-scrollbar-hover: 0.6;
+  --shar-opacity-scrollbar-active: 0.7;
 }
 
 /* --- Accessibility preferences --- */
@@ -146,6 +160,9 @@
     --shar-opacity-scrim: 1;
     --shar-backdrop-filter: none;
     --shar-color-hairline: var(--bs-body-color);
+    --shar-opacity-scrollbar: 0.8;
+    --shar-opacity-scrollbar-hover: 0.9;
+    --shar-opacity-scrollbar-active: 1;
   }
 }
 
