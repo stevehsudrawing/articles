@@ -953,15 +953,16 @@ code.color-code::after {
 
 /* --- Article body ---
    `line-height` is set on the container rather than on `*`: the main site's
-   `.article * { line-height: 1.7 }` outranks `h2 { line-height: 1.2 }`, so its
-   headings inherit 1.7 along with the paragraphs. Inheritance gives us the
+   `.article * { line-height: 1.75 }` outranks `h2 { line-height: 1.2 }`, so its
+   headings inherit 1.75 along with the paragraphs. Inheritance gives us the
    paragraphs, and the headings are brought back to the same rhythm explicitly,
    because Bootstrap writes a `line-height` on every heading - which a
    container's inheritance cannot reach - and 1.2 measured too tight against
-   1.7 prose. The rule says `inherit`, not `1.7`, so the number keeps one home. */
+   1.75 prose. The rule says `inherit`, not `1.75`, so the number keeps one
+   home. */
 
 .article-body {
-  --shar-line-height: 1.7;
+  --shar-line-height: 1.75;
 
   margin-top: var(--shar-space-xl);
   line-height: var(--shar-line-height);
