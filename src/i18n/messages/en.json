@@ -68,10 +68,13 @@
   "text-label-publish": "Published on",
   "text-label-update": "Updated on",
 
+  "text-figure-close": "Close",
   "text-figure-holder": "Rights holder",
   "text-figure-info": "Image information",
   "text-figure-license": "License",
+  "text-figure-open": "Open in a new tab",
   "text-figure-source": "Source",
+  "text-figure-view": "View full size",
 
   "text-tag-ai": "AI",
   "text-tag-aigc": "AIGC",

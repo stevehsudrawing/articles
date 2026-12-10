@@ -471,9 +471,15 @@ const alternates = languages.map((other) => ({
 
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
+        let closed = false;
         for (const panel of panels()) {
-          if (panel.open) panel.open = false;
+          if (!panel.open) continue;
+          panel.open = false;
+          closed = true;
         }
+        // The lightbox's own Esc closes the dialog; when the press only closed
+        // the panel, cancel the default so the dialog stays open.
+        if (closed) event.preventDefault();
       });
 
       addEventListener("beforeprint", () => {
@@ -489,6 +495,55 @@ const alternates = languages.map((other) => ({
         for (const panel of openedForPrint) panel.open = false;
         openedForPrint = [];
       });
+    })();
+
+    // The lightbox is a native `<dialog>`: `showModal()` gives the top layer,
+    // the backdrop and Esc, and the trigger ships hidden, so a reader without
+    // this script keeps the picture's own cursor and no dead control. The
+    // stage's empty area - not the picture - is the press that closes it.
+    (() => {
+      for (const trigger of document.querySelectorAll(
+        ".figure-lightbox-trigger",
+      )) {
+        const dialog = trigger
+          .closest(".article-figure")
+          ?.querySelector("dialog.figure-lightbox");
+        if (!(dialog instanceof HTMLDialogElement)) continue;
+
+        const stage = dialog.querySelector(".figure-lightbox-stage");
+        const image = stage?.querySelector("img");
+        const openLink = dialog.querySelector(".figure-lightbox-open");
+        const closeButton = dialog.querySelector(
+          "[data-figure-lightbox-close]",
+        );
+        if (!image) continue;
+
+        // The stage's image is lazy, so `currentSrc` is empty until it starts;
+        // the open link follows it on `load` as well as on open.
+        const useImage = () => {
+          if (openLink instanceof HTMLAnchorElement) {
+            openLink.href = image.currentSrc || image.src;
+          }
+        };
+
+        const showDialog = () => {
+          // A second press while the modal is open would throw.
+          if (dialog.open) return;
+          dialog.showModal();
+          useImage();
+        };
+
+        const closeDialog = () => {
+          dialog.close();
+        };
+
+        trigger.addEventListener("click", showDialog);
+        image.addEventListener("load", useImage);
+        closeButton?.addEventListener("click", closeDialog);
+        stage?.addEventListener("click", (event) => {
+          if (event.target === stage) closeDialog();
+        });
+      }
     })();
   </script>
 </Base>

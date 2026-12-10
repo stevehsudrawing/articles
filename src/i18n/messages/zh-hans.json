@@ -70,10 +70,13 @@
   "text-label-publish": "发表于",
   "text-label-update": "更新于",
 
+  "text-figure-close": "关闭",
   "text-figure-holder": "版权人",
   "text-figure-info": "版权信息",
   "text-figure-license": "授权协议",
+  "text-figure-open": "在新标签页打开",
   "text-figure-source": "来源",
+  "text-figure-view": "查看大图",
 
   "text-tag-ai": "AI",
   "text-tag-aigc": "AIGC",

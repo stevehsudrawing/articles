@@ -25,6 +25,7 @@ import lightbulb from "./assets/icons/lightbulb.svg?raw";
 import link2 from "./assets/icons/link_2.svg?raw";
 import mail from "./assets/icons/mail.svg?raw";
 import menu from "./assets/icons/menu.svg?raw";
+import openInNew from "./assets/icons/open_in_new.svg?raw";
 import person from "./assets/icons/person.svg?raw";
 import report from "./assets/icons/report.svg?raw";
 import rssFeed from "./assets/icons/rss_feed.svg?raw";
@@ -63,6 +64,7 @@ export const ICONS = {
   link2,
   mail,
   menu,
+  openInNew,
   person,
   report,
   rssFeed,

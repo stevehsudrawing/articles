@@ -28,6 +28,10 @@
 html {
   scroll-padding-top: var(--shar-header-height);
   scroll-behavior: smooth;
+  /* A dialog's lock removes the root's scrollbar; without the reservation the
+     page behind would jump sideways by its width. Safari below 18.2 has no
+     such property and keeps the jump. */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -395,6 +399,168 @@ a:active {
   display: block;
   font-size: 0.75rem;
   color: var(--bs-secondary-color);
+}
+
+/* The control box is shared by the article tools bar and the figure's lightbox
+   toolbar. `Icon.astro` renders through `set:html`, so the glyph is sized as a
+   `font-size` on the wrapper, and the underline is canceled because the page
+   gives every anchor one. The class serves anchors and buttons, so the UA
+   chrome a `<button>` carries is removed here rather than restated per
+   element. */
+.article-tools-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.5rem;
+  color: rgba(var(--bs-body-color-rgb), 0.8);
+  text-decoration: none;
+  background-color: transparent;
+}
+
+.article-tools-control:hover {
+  color: var(--bs-body-color);
+}
+
+/* The end of the range. `aria-disabled` rather than `disabled`, so the control
+   keeps focus instead of dropping it under a keyboard reader's fingers;
+   `pointer-events` is what makes it unclickable, and the handler still guards
+   the range because a keyboard activation dispatches a click regardless. */
+.article-tools-control[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.article-tools-icon {
+  display: inline-flex;
+}
+
+/* A previewable figure wraps its picture in this box so the trigger covers the
+   picture and not the column; the trigger ships hidden and the script shows it,
+   so a reader without JavaScript keeps the image's own cursor. */
+.figure-lightbox-media {
+  position: relative;
+  width: fit-content;
+}
+
+.figure-lightbox-trigger:not(:disabled) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+/* The dialog is the top layer and paints nothing: the stage's empty area is
+   the backdrop the reader sees, and a click whose target is the stage closes
+   it. */
+.figure-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.figure-lightbox[open] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+/* The dialog's lock, declarative like the narrow panel's above: the root stops
+   scrolling while a lightbox is open, and the attribute's removal on any close
+   path - the button, a stage press, Esc - lifts it with it. */
+html:has(.figure-lightbox[open]) {
+  overflow: hidden;
+}
+
+.figure-lightbox::backdrop {
+  background: rgb(var(--bs-body-bg-rgb), var(--shar-decoration-opacity));
+  backdrop-filter: var(--shar-backdrop-filter);
+}
+
+.figure-lightbox-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* `Picture` wraps the `<img>` in a `<picture>`; `display: contents` makes the
+   image the flex item, so the stage's size is what its `max-*` caps measure. */
+.figure-lightbox-stage picture {
+  display: contents;
+}
+
+.figure-lightbox-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.figure-lightbox-toolbar {
+  background: var(--bs-body-bg);
+  border-block-start: var(--shar-border);
+}
+
+.figure-lightbox-toolbar > .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--shar-tools-height);
+}
+
+.figure-lightbox-secondary {
+  display: flex;
+  align-items: center;
+  gap: var(--shar-space-2xs);
+}
+
+/* The caption's one-line box and auto start margin belong to the figure; the
+   toolbar's summary is a control box of its own and its panel opens upward. */
+.figure-lightbox-toolbar .figure-credit {
+  block-size: auto;
+  margin-inline-start: 0;
+}
+
+.figure-lightbox-toolbar .figure-credit-summary {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: rgba(var(--bs-body-color-rgb), 0.8);
+}
+
+.figure-lightbox-toolbar .figure-credit-summary:hover {
+  color: var(--bs-body-color);
+}
+
+.figure-lightbox-toolbar .figure-credit-icon {
+  font-size: 1.5rem;
+}
+
+/* The toolbar's summary is at the left edge, so its panel grows right, into the
+   bar, rather than left off the viewport. */
+.figure-lightbox-toolbar .figure-credit-panel {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
+.figure-credit--up .figure-credit-panel {
+  inset-block-start: auto;
+  inset-block-end: 100%;
 }
 
 /* --- Focus ---

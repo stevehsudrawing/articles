@@ -305,6 +305,10 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     box-shadow: none !important;
   }
 
+  .figure-lightbox {
+    display: none !important;
+  }
+
   .article-body table {
     display: table !important;
     overflow: visible !important;

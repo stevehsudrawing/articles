@@ -29,6 +29,12 @@ interface Props {
   /** What may be done with the picture: exactly one of id, document or label. */
   license?: FigureLicense;
   /**
+   * Whether the picture opens in a lightbox. Its trigger is a button over the
+   * picture that the article's script reveals, so a reader without JavaScript
+   * never sees a dead control.
+   */
+  previewable?: boolean;
+  /**
    * Whether the following prose wraps beside the figure, from `lg` up in the
    * standard view. A float needs a side.
    */
@@ -51,6 +57,7 @@ const {
   caption,
   credit,
   license,
+  previewable = false,
   float = false,
   align = "center",
   class: className,
@@ -68,10 +75,28 @@ const resolvedLicense =
     ? undefined
     : await resolveFigureLicense(license, locale, figure);
 const attributed = credit !== undefined || license !== undefined;
+
+// Labels
+const figureInfo = t(locale, "text-figure-info");
+const figureOpen = t(locale, "text-figure-open");
+const figureClose = t(locale, "text-figure-close");
+const figureView = t(locale, "text-figure-view");
 ---
 
 <figure class={classes}>
-  <ThemeImage {...image} />
+  <div class="figure-lightbox-media">
+    <ThemeImage {...image} />
+    {previewable && (
+      <button
+        class="figure-lightbox-trigger"
+        type="button"
+        hidden
+        data-needs-script
+        aria-label={figureView}
+      ></button>
+    )}
+  </div>
+
   {(caption || attributed) && (
     <figcaption>
       {caption && (
@@ -86,10 +111,7 @@ const attributed = credit !== undefined || license !== undefined;
       )}
       {attributed && (
         <details class="figure-credit">
-          <summary
-            class="figure-credit-summary"
-            aria-label={t(locale, "text-figure-info")}
-          >
+          <summary class="figure-credit-summary" aria-label={figureInfo}>
             <span class="figure-credit-icon" aria-hidden="true">
               <Icon name="info" />
             </span>
@@ -102,5 +124,60 @@ const attributed = credit !== undefined || license !== undefined;
         </details>
       )}
     </figcaption>
+  )}
+
+  {previewable && (
+    <dialog class="figure-lightbox" aria-label={figureView}>
+      <div class="figure-lightbox-stage">
+        <ThemeImage {...image} sizes="100vw" loading="lazy" priority={false} />
+      </div>
+      <div class="figure-lightbox-toolbar">
+        <div class="container">
+          <div class="figure-lightbox-secondary">
+            {attributed && (
+              <details class="figure-credit figure-credit--up">
+                <summary
+                  class="figure-credit-summary"
+                  title={figureInfo}
+                  aria-label={figureInfo}
+                >
+                  <span class="figure-credit-icon" aria-hidden="true">
+                    <Icon name="info" />
+                  </span>
+                </summary>
+                <FigureCreditPanel
+                  credit={credit}
+                  license={resolvedLicense}
+                  locale={locale}
+                />
+              </details>
+            )}
+            <a
+              class="article-tools-control figure-lightbox-open"
+              target="_blank"
+              rel="noopener"
+              title={figureOpen}
+              aria-label={figureOpen}
+            >
+              <span class="article-tools-icon" aria-hidden="true">
+                <Icon name="openInNew" />
+              </span>
+            </a>
+          </div>
+          <button
+            class="article-tools-control"
+            type="button"
+            autofocus
+            data-figure-lightbox-close
+            title={figureClose}
+            aria-label={figureClose}
+          >
+            <span class="article-tools-icon" aria-hidden="true">
+              <Icon name="close" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </dialog>
   )}
 </figure>

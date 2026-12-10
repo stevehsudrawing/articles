@@ -26,6 +26,13 @@ export interface ThemeImageProps {
   /** How wide that box is at each breakpoint, so the browser picks a variant. */
   sizes?: string;
   /**
+   * Whether the browser may defer the fetch until the image nears the viewport.
+   *
+   * The lightbox passes `lazy` so a closed dialog fetches nothing; the figure's
+   * own image leaves it to the page.
+   */
+  loading?: "eager" | "lazy";
+  /**
    * The ladder of widths to render, as `Picture`'s own `widths`.
    *
    * The consumer owns it, because the box is the consumer's: a cover box passes
