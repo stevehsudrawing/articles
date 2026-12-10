@@ -379,6 +379,14 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     break-inside: avoid-page;
   }
 
+  /* `:target` still matches a fragment on paper, but the mark is the screen's:
+     `animation: none` alone would leave the declaration's width painted. */
+  .footnotes li:target,
+  .article-body a[data-footnote-ref]:target {
+    outline: none;
+    animation: none;
+  }
+
   /* ---- The reader's state ------------------------------------------------
      Browser zoom does not print either, so the reading scale resets; the
      serif face is a typographic choice, not a size, and stays. */

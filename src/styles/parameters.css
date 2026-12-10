@@ -112,6 +112,10 @@
   --shar-duration-fast: 0.1s;
   --shar-duration-base: 0.2s;
 
+  /* The footnote target's ring: long enough for a smooth scroll to finish,
+     then the thinning away of a reading mark. */
+  --shar-duration-target-ring: 2.5s;
+
   /* Bootstrap's border, composed from the three parts it writes inline in its
      `.border-*` utilities and never defines together. Ours, hence the prefix: a
      `--bs-*` name would sit in Bootstrap's namespace and a later release that

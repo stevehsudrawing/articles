@@ -1193,6 +1193,41 @@ code.color-code::after {
   border-bottom-color: currentColor;
 }
 
+/* The jump mark. `:target` names whichever end of a footnote jump was just
+   navigated to, so the ring needs neither a script nor a new attribute. It
+   reuses the focus ring's outline; what animates is the width, because a
+   forced-colors block forces `outline-color` and would keep a
+   fade-to-transparent ring painted, while a width reaches zero in any palette.
+   The width holds for the first 70% so the ring is complete when the smooth
+   scroll lands. `scroll-margin-top` parks the target's box below the header,
+   which `scroll-padding-top` cannot do: it aligns the box's edge with the
+   header's and the ring is painted outside that edge. */
+
+.footnotes li:target,
+.article-body a[data-footnote-ref]:target {
+  scroll-margin-top: var(--shar-space-md);
+}
+
+/* Tabbing to the marker must keep the focus ring's own state, so the mark
+   stands aside while the marker is focus-visible. */
+.footnotes li:target,
+.article-body a[data-footnote-ref]:target:not(:focus-visible) {
+  outline: var(--shar-focus-ring-width) solid var(--bs-focus-ring-color);
+  outline-offset: 2px;
+  animation: shar-target-ring var(--shar-duration-target-ring) linear forwards;
+}
+
+@keyframes shar-target-ring {
+  0%,
+  95% {
+    outline-width: var(--shar-focus-ring-width);
+  }
+
+  100% {
+    outline-width: 0;
+  }
+}
+
 /* --- Buttons ---
    Flat surfaces: Bootstrap's decorative button shadows are removed. */
 
