@@ -1,6 +1,6 @@
 import type { PaginateFunction } from "astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { PER_PAGE, published, type Article } from "./articles";
+import { PER_PAGE, visibleArticles, type Article } from "./articles";
 import { defaultLocale, type Locale } from "./i18n/locales";
 import { messagesOf } from "./i18n/messages";
 
@@ -11,8 +11,9 @@ import { messagesOf } from "./i18n/messages";
  * `text-tag-<slug>`, so the vocabulary and the message file are one mechanism.
  * The set belongs to the site rather than to a locale: every locale's index
  * lists every tag, because a published article in any locale always has a
- * default-locale version, and because the header's language switcher assumes
- * every locale serves the same page shapes.
+ * default-locale version. The counts and the tag pages read the locale's
+ * visible list, which is that same set, so a tag page always holds its
+ * articles.
  */
 
 /**
@@ -56,15 +57,18 @@ export function tagLabelMismatch(
 }
 
 /**
- * How many of one locale's published articles carry each tag.
+ * How many articles one locale's list shows carry each tag.
  *
- * @param locale - The locale whose articles to count.
- * @returns A tag-to-count map, holding only the tags that locale uses.
+ * The list is the site's set, so every locale counts the same articles and the
+ * tag index's badges agree with the pages they link to.
+ *
+ * @param locale - The locale whose list to count.
+ * @returns A tag-to-count map, holding every tag the site uses.
  */
 export async function tagCounts(locale: Locale): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
 
-  for (const article of await published(locale)) {
+  for (const article of await visibleArticles(locale)) {
     for (const tag of article.data.tags ?? []) {
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
@@ -83,9 +87,9 @@ export async function siteTags(): Promise<string[]> {
 }
 
 /**
- * One locale's published articles that carry a tag.
+ * The articles one locale's tag page shows that carry a tag.
  *
- * @param locale - The locale whose articles to read.
+ * @param locale - The locale whose list to read.
  * @param tag - The tag to keep.
  * @returns Those articles, newest first.
  */
@@ -93,7 +97,7 @@ export async function articlesWithTag(
   locale: Locale,
   tag: string,
 ): Promise<Article[]> {
-  return (await published(locale)).filter(({ data }) =>
+  return (await visibleArticles(locale)).filter(({ data }) =>
     data.tags?.includes(tag),
   );
 }
@@ -164,7 +168,7 @@ export function tagIndexPages() {
 }
 
 /**
- * One tag's `getStaticPaths`, paginated over that locale's articles.
+ * One tag's `getStaticPaths`, paginated over that locale's visible list.
  *
  * The locale is passed rather than read, because `getStaticPaths` is hoisted to
  * module scope and cannot see a frontmatter constant (measured on the article

@@ -40,6 +40,51 @@ export async function published(locale: Locale): Promise<Article[]> {
 }
 
 /**
+ * The articles one locale's list shows.
+ *
+ * The site's set is the default locale's published set: every article has a
+ * default-locale version. The locale's own files replace their default
+ * counterparts and come first, newest first; the remaining default entries
+ * follow in the same order. A locale with no translation therefore still shows
+ * the article, after the ones it translated.
+ *
+ * @param locale - The locale whose list to read.
+ * @returns The visible articles, the locale's own first.
+ */
+export async function visibleArticles(locale: Locale): Promise<Article[]> {
+  const site = await published(defaultLocale);
+  if (locale === defaultLocale) {
+    return site;
+  }
+  return visibleOrder(locale, site, await published(locale));
+}
+
+/**
+ * The merge rule behind {@link visibleArticles}, pure so a test can drive it.
+ *
+ * The site order is the default locale's newest-first order, and both filters
+ * preserve it, so each group is newest first. `collection` names the text's
+ * locale, which is what the card's direct link and language marker read.
+ *
+ * @param locale - The locale whose list is being built.
+ * @param site - The default locale's published set, newest first.
+ * @param own - The locale's published set, newest first.
+ * @returns The visible articles, the locale's own first.
+ */
+export function visibleOrder(
+  locale: Locale,
+  site: readonly Article[],
+  own: readonly Article[],
+): Article[] {
+  const translated = new Map(own.map((article) => [article.id, article]));
+  const merged = site.map((article) => translated.get(article.id) ?? article);
+  return [
+    ...merged.filter((article) => article.collection === locale),
+    ...merged.filter((article) => article.collection !== locale),
+  ];
+}
+
+/**
  * The URL of an article in one locale.
  *
  * @param locale - The locale the reader is in.
@@ -148,7 +193,7 @@ export const PER_PAGE = 12;
  */
 export function articlePages(locale: Locale) {
   return async ({ paginate }: { paginate: PaginateFunction }) =>
-    paginate(await published(locale), { pageSize: PER_PAGE });
+    paginate(await visibleArticles(locale), { pageSize: PER_PAGE });
 }
 
 /**

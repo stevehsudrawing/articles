@@ -59,14 +59,17 @@ function paths(pages: readonly PublicPage[]): string[] {
 }
 
 describe("pagesOf", () => {
+  const ARTICLES = [
+    article("2026-10-11-new", "2026-10-11", {
+      updated: "2026-10-24",
+      tags: ["design"],
+    }),
+    article("2026-07-15-old", "2026-07-15", { tags: ["sci-fi"] }),
+  ];
+
   const content: LocaleContent = {
-    articles: [
-      article("2026-10-11-new", "2026-10-11", {
-        updated: "2026-10-24",
-        tags: ["design"],
-      }),
-      article("2026-07-15-old", "2026-07-15", { tags: ["sci-fi"] }),
-    ],
+    articles: ARTICLES,
+    listing: ARTICLES,
     tags: TAGS,
   };
 
@@ -119,20 +122,51 @@ describe("pagesOf", () => {
     ).toBe("2026-10-11");
   });
 
-  it("keeps a locale with nothing published, and marks its tag pages as previews", () => {
-    const pages = pagesOf("en", { articles: [], tags: TAGS });
+  it("serves a locale with nothing published the site's list without article pages", () => {
+    const fallback = article("2026-10-11-new", "2026-10-11", {
+      tags: ["design"],
+    });
+    const pages = pagesOf("en", {
+      articles: [],
+      listing: [fallback],
+      tags: ["design"],
+    });
 
     expect(paths(pages)).toEqual([
       "",
       "page/1/",
       "tags/page/1/",
       "tags/design/page/1/",
-      "tags/sci-fi/page/1/",
+    ]);
+    expect(pages[0].lastmod).toBe("2026-10-11");
+    expect(
+      pages
+        .filter((page) => page.kind === "tag")
+        .every((page) => page.indexable),
+    ).toBe(true);
+  });
+
+  it("counts the list on the tag pages, but keeps article pages for the locale's own set", () => {
+    const own = article("2026-07-15-own", "2026-07-15", { tags: ["design"] });
+    const fallback = article("2026-10-11-fallback", "2026-10-11", {
+      tags: ["design"],
+    });
+    const pages = pagesOf("en", {
+      articles: [own],
+      listing: [fallback, own],
+      tags: ["design"],
+    });
+
+    expect(paths(pages)).toEqual([
+      "",
+      "page/1/",
+      "tags/page/1/",
+      "tags/design/page/1/",
+      "2026-07-15-own/",
     ]);
     expect(
-      pages.filter((page) => page.kind === "tag").every((p) => !p.indexable),
-    ).toBe(true);
-    expect(pages[0].lastmod).toBeUndefined();
+      pages.find((page) => page.path === "tags/design/page/1/")?.lastmod,
+    ).toBe("2026-10-11");
   });
 
   it("leaves every tag page indexable where the locale carries the tag", () => {
@@ -148,6 +182,7 @@ describe("pagesOf", () => {
   it("marks a draft article as a preview", () => {
     const pages = pagesOf("en", {
       articles: [article("2026-10-11-draft", "2026-10-11", { draft: true })],
+      listing: [],
       tags: [],
     });
 
@@ -191,9 +226,11 @@ describe("pagesOf", () => {
       }),
     );
 
-    const lists = pagesOf("zh-hans", { articles: many, tags: TAGS }).filter(
-      (page) => page.kind === "list",
-    );
+    const lists = pagesOf("zh-hans", {
+      articles: many,
+      listing: many,
+      tags: TAGS,
+    }).filter((page) => page.kind === "list");
 
     expect(lists.map((page) => page.path)).toEqual(["page/1/", "page/2/"]);
     expect(lists[1].lastmod).toBe("2026-01-01");

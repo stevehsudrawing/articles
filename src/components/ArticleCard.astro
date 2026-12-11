@@ -1,22 +1,25 @@
 ---
 import { articleUrl, coverPair, type Article } from "../articles";
-import type { Locale } from "../i18n/locales";
+import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { COVER_WIDTHS } from "../site-assets";
 import Icon from "./Icon.astro";
 import ThemeImage from "./ThemeImage.astro";
 
 interface Props {
-  /** The locale whose URLs the card links to. */
+  /** The locale whose page shows the card. */
   locale: Locale;
   /** The article to show. */
   article: Article;
 }
 
-// The card links to the current locale and lets the redirect happen: the rule
-// that decides which URLs a locale lacks then keeps one home.
+// The card links to the language its text is in: the list shows fallback
+// articles, and for one of those the URL under `locale` is a redirect.
 const { locale, article } = Astro.props;
-const href = articleUrl(locale, article.id);
+const textLocale = article.collection;
+const href = articleUrl(textLocale, article.id);
+const lang = getLocale(textLocale).tag;
+const language = textLocale === locale ? undefined : getLocale(textLocale).name;
 const { light, dark } = coverPair(article);
 const date = article.data.date;
 const updated = article.data.updated;
@@ -39,7 +42,7 @@ const COVER_SIZES =
 ---
 
 <div class="col-md-6 col-xl-4">
-  <article class="card h-100">
+  <article class="card h-100" lang={lang}>
     <a href={href} tabindex="-1" aria-hidden="true">
       <ThemeImage
         light={light}
@@ -50,31 +53,21 @@ const COVER_SIZES =
         widths={COVER_WIDTHS}
       />
     </a>
-    <div class="card-body d-flex flex-column">
-      <h2 class="card-title h5">
+    <div class="card-body d-flex flex-column gap-2">
+      <h2 class="card-title h5 mb-0">
         <a href={href}>{article.data.title}</a>
       </h2>
-      <p class="card-text text-body-secondary mb-auto">
+      <div class="card-text text-body-secondary mb-auto">
         {article.data.description}
-      </p>
-      <p class="card-text text-body-secondary mt-1 mb-0 small font-tnum d-flex gap-2 flex-wrap">
+      </div>
+      <div class="article-label-container">
         <span>
-          {updated ? (
-            <>
-              <span class="text-icon card-icon">
-                <Icon name="update" />
-              </span>
-              <span>{updated}</span>
-            </>
-          ) : (
-            <>
-              <span class="text-icon card-icon">
-                <Icon name="calendarToday" />
-              </span>
-              <span>{date}</span>
-            </>
-          )}
+          <span class="text-icon card-icon">
+            <Icon name={updated ? "update" : "calendarToday"} />
+          </span>
+          <span>{updated ?? date}</span>
         </span>
+
         {author && author !== t(locale, "text-site-author") && (
           <span>
             <span class="text-icon card-icon">
@@ -83,7 +76,16 @@ const COVER_SIZES =
             <span>{author}</span>
           </span>
         )}
-      </p>
+
+        {language && (
+          <span>
+            <span class="text-icon card-icon" aria-hidden="true">
+              <Icon name="language" />
+            </span>
+            <span>{language}</span>
+          </span>
+        )}
+      </div>
     </div>
   </article>
 </div>
@@ -113,5 +115,16 @@ const COVER_SIZES =
      does not survive the template compiler. */
   .card-icon {
     margin-right: 0.125em;
+  }
+
+  .article-label-container {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--bs-secondary-color);
+    font-size: var(--shar-font-size-sm);
+    font-feature-settings: "tnum" 1;
+    gap: var(--shar-space-md);
+    margin-bottom: 0;
+    line-height: 1;
   }
 </style>

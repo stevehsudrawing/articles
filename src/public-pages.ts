@@ -1,17 +1,18 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { PER_PAGE, published, type Article } from "./articles";
-import { localeIdentities, type Locale } from "./i18n/locales";
+import { PER_PAGE, published, visibleOrder, type Article } from "./articles";
+import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
 import { licenseCatalog, licenseRows, type LicenseRow } from "./licenses";
 import { absoluteUrl } from "./site-assets";
-import { articlesWithTag, siteTags } from "./tags";
+import { siteTags } from "./tags";
 
 /**
  * The inventory: what the site publishes, page by page.
  *
  * Every output that has to speak about "the public site" - the sitemap, the
  * feed, `llms.txt`, the audit - asks this module rather than re-deriving the
- * rules, because five copies of "a locale holds this article when its file
- * exists" is five places for them to drift apart.
+ * rules, because every copy of "a locale's article pages are the ones whose
+ * file exists" and "its list shows the site's set" is one more place for them
+ * to drift apart.
  *
  * The questions it answers are: does this page exist, is it a page or a
  * redirect, may a crawler index it, which translations does it really have, and
@@ -76,8 +77,14 @@ export interface PublicPage {
 
 /** What one locale publishes, as the collections report it. */
 export interface LocaleContent {
-  /** The locale's published articles, newest first. */
+  /** The locale's own published articles, newest first: the pages it serves. */
   articles: Article[];
+  /**
+   * The articles its home, list and tag pages show: the site's set with this
+   * locale's translations first and the default locale's text for the rest.
+   * Its tags are the `tags` below, so every tag page holds at least one card.
+   */
+  listing: Article[];
   /** The site's tag set, in the order the tag index lists it. */
   tags: readonly string[];
   /** The locale's license documents, by slug; absent means none. */
@@ -145,15 +152,16 @@ function newestDate(articles: readonly Article[]): string | undefined {
  * and a rendered file does not move.
  *
  * The home, the list and the tag index are indexable by construction: they
- * exist in every locale and are the site's own sections. Only the previews of
- * `isIndexable()` and an empty license catalog can answer no.
+ * exist in every locale and are the site's own sections. A tag page holds at
+ * least one card because the tag set is the listing's set, so only a draft
+ * article record and an empty license catalog can answer no.
  *
  * @param locale - The locale these pages belong to.
  * @param content - What that locale publishes.
  * @returns Its pages.
  */
 export function pagesOf(locale: Locale, content: LocaleContent): PublicPage[] {
-  const { articles, tags, licenses, licenseCatalog } = content;
+  const { articles, listing, tags, licenses, licenseCatalog } = content;
   const page = (
     kind: PageKind,
     path: string,
@@ -168,47 +176,43 @@ export function pagesOf(locale: Locale, content: LocaleContent): PublicPage[] {
     lastmod,
   });
 
-  const pages: PublicPage[] = [page("home", "", true, newestDate(articles))];
+  const pages: PublicPage[] = [page("home", "", true, newestDate(listing))];
 
-  const lists = pageCount(articles.length);
+  const lists = pageCount(listing.length);
   for (let number = 1; number <= lists; number += 1) {
     pages.push(
       page(
         "list",
         `page/${number}/`,
         true,
-        newestDate(shownOn(articles, number)),
+        newestDate(shownOn(listing, number)),
       ),
     );
   }
 
-  // The tag index's numbers are counts of this locale's articles, so they move
+  // The tag index's numbers are counts of the list's articles, so they move
   // exactly when that set does.
   const indexes = pageCount(tags.length);
   for (let number = 1; number <= indexes; number += 1) {
     pages.push(
-      page("tag-index", `tags/page/${number}/`, true, newestDate(articles)),
+      page("tag-index", `tags/page/${number}/`, true, newestDate(listing)),
     );
   }
 
-  // Every locale serves a page for every tag, because the tag set is the
-  // site's; a locale that carries none of the articles is the preview commit 2
-  // made it.
+  // The tag set is the listing's set, so every tag page holds at least one
+  // card in every locale; the empty preview the count used to describe is gone.
   for (const tag of tags) {
-    const tagged = articles.filter(({ data }) => data.tags?.includes(tag));
+    const tagged = listing.filter(({ data }) => data.tags?.includes(tag));
     for (let number = 1; number <= pageCount(tagged.length); number += 1) {
       const shown = shownOn(tagged, number);
       pages.push(
-        page(
-          "tag",
-          `tags/${tag}/page/${number}/`,
-          isIndexable({ articles: shown.length }),
-          newestDate(shown),
-        ),
+        page("tag", `tags/${tag}/page/${number}/`, true, newestDate(shown)),
       );
     }
   }
 
+  // A fallback is not a page here: `articles` is the locale's own set, so a
+  // redirect never enters the sitemap or a hreflang group.
   for (const article of articles) {
     pages.push(
       page(
@@ -255,13 +259,16 @@ export function pagesOf(locale: Locale, content: LocaleContent): PublicPage[] {
  * @returns Every page, in the order of {@link pagesOf } for each locale.
  */
 export async function publicPages(): Promise<PublicPage[]> {
+  const site = await published(defaultLocale);
   const tags = await siteTags();
   const pages: PublicPage[] = [];
 
   for (const locale of localeIdentities) {
+    const own = await published(locale);
     pages.push(
       ...pagesOf(locale, {
-        articles: await published(locale),
+        articles: own,
+        listing: visibleOrder(locale, site, own),
         tags,
         licenses: await licenseRows(locale),
         licenseCatalog: await licenseCatalog(locale),
@@ -270,31 +277,4 @@ export async function publicPages(): Promise<PublicPage[]> {
   }
 
   return pages;
-}
-
-/**
- * The locales whose page for one tag holds an article.
- *
- * The tag set is the site's, so every locale serves a page per tag and only
- * some of them fill it. This is what `hreflang` advertises for a tag page: an
- * empty page is `noindex`, and a page outside the index is not a translation of
- * anything. It asks `isIndexable()` rather than testing the count itself, so
- * "this page is indexable" and "this page is a translation" cannot disagree.
- *
- * It lives here rather than in `src/tags.ts` because it answers an inventory
- * question, and because `src/tags.ts` reads `isIndexable()`: importing it back
- * the other way would close a cycle between the two modules.
- *
- * @param tag - The tag's slug.
- * @returns The locales holding an article with that tag, in table order.
- */
-export async function localesTagged(tag: string): Promise<Locale[]> {
-  const held = await Promise.all(
-    localeIdentities.map(async (locale) =>
-      isIndexable({ articles: (await articlesWithTag(locale, tag)).length })
-        ? locale
-        : undefined,
-    ),
-  );
-  return held.filter((locale): locale is Locale => locale !== undefined);
 }

@@ -4,8 +4,7 @@ import Pagination from "../../../../../components/Pagination.astro";
 import Page from "../../../../../layouts/Page.astro";
 import { tagTrail } from "../../../../../breadcrumbs";
 import { t } from "../../../../../i18n/messages";
-import { getLocale, type Locale } from "../../../../../i18n/locales";
-import { isIndexable, localesTagged } from "../../../../../public-pages";
+import { locales, type Locale } from "../../../../../i18n/locales";
 import { tagPageUrl, tagPages } from "../../../../../tags";
 
 const locale: Locale = "zh-hant";
@@ -18,11 +17,11 @@ const { page } = Astro.props;
 const tag = Astro.params.tag!;
 const label = t(locale, `text-tag-${tag}`);
 
-// The tag set is the site's, so this page exists in every locale; only the
-// locales that hold an article carrying the tag are its translations.
-const alternates = (await localesTagged(tag)).map((other) => ({
-  tag: getLocale(other).tag,
-  href: tagPageUrl(other, tag, page.currentPage),
+// The tag set is the listing's set, so this page holds its cards in every
+// locale; every locale is a translation of it.
+const alternates = locales.map((other) => ({
+  tag: other.tag,
+  href: tagPageUrl(other.identity, tag, page.currentPage),
 }));
 ---
 
@@ -34,7 +33,6 @@ const alternates = (await localesTagged(tag)).map((other) => ({
   title={label}
   pageNumber={page.currentPage === 1 ? undefined : page.currentPage}
   path={`tags/${tag}/page/${page.currentPage}/`}
-  noindex={!isIndexable({ articles: page.data.length })}
   trail={tagTrail(locale, tag)}
   alternates={alternates}
 >
