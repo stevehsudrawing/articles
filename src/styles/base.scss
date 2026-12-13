@@ -733,6 +733,7 @@ html:has(.figure-lightbox[open]) {
   line-height: 1;
   vertical-align: text-top;
   margin-inline-start: 0.125em;
+  user-select: none;
 }
 
 /* The mark joins the even-size rule: 10 px beside 16 px text, 10 beside 14. */
@@ -1192,6 +1193,10 @@ code.color-code::after {
 .footnotes a[data-footnote-backref]:hover > .text-icon,
 .footnotes a[data-footnote-backref]:active > .text-icon {
   border-bottom-color: currentColor;
+}
+
+.article-body a[data-footnote-ref] {
+  user-select: none;
 }
 
 /* The jump mark. `:target` names whichever end of a footnote jump was just
