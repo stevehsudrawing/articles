@@ -289,6 +289,14 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     display: block !important;
   }
 
+  .article-figure-caption--credit {
+    padding-inline-start: 0 !important;
+  }
+
+  .figure-credit {
+    block-size: auto !important;
+  }
+
   .figure-credit > summary {
     display: none !important;
   }
