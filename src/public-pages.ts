@@ -2,6 +2,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { PER_PAGE, published, visibleOrder, type Article } from "./articles";
 import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
 import { licenseCatalog, licenseRows, type LicenseRow } from "./licenses";
+import { policyRows, type PolicyRow } from "./policies";
 import { absoluteUrl } from "./site-assets";
 import { siteTags } from "./tags";
 
@@ -53,7 +54,8 @@ export type PageKind =
   | "tag"
   | "article"
   | "license-index"
-  | "license";
+  | "license"
+  | "policy";
 
 /** One real page: where it is, whether it may be indexed, and how fresh it is. */
 export interface PublicPage {
@@ -95,6 +97,8 @@ export interface LocaleContent {
    * even where the text is in another language.
    */
   licenseCatalog?: readonly LicenseRow[];
+  /** The locale's policy documents, by slug; absent means none. */
+  policies?: readonly PolicyRow[];
 }
 
 /**
@@ -148,8 +152,8 @@ function newestDate(articles: readonly Article[]): string | undefined {
  *
  * The order is fixed - home, then the list's pages, then the tag index's, then
  * the site's tag pages, then the articles newest first, then the license
- * catalog and its documents - so the same content always produces the same list
- * and a rendered file does not move.
+ * catalog and its documents, then the policy documents - so the same content
+ * always produces the same list and a rendered file does not move.
  *
  * The home, the list and the tag index are indexable by construction: they
  * exist in every locale and are the site's own sections. A tag page holds at
@@ -161,7 +165,8 @@ function newestDate(articles: readonly Article[]): string | undefined {
  * @returns Its pages.
  */
 export function pagesOf(locale: Locale, content: LocaleContent): PublicPage[] {
-  const { articles, listing, tags, licenses, licenseCatalog } = content;
+  const { articles, listing, tags, licenses, licenseCatalog, policies } =
+    content;
   const page = (
     kind: PageKind,
     path: string,
@@ -246,6 +251,14 @@ export function pagesOf(locale: Locale, content: LocaleContent): PublicPage[] {
     );
   }
 
+  // A policy is a standalone document too, with no catalog to open a section,
+  // so its pages close the locale's list.
+  for (const policy of policies ?? []) {
+    pages.push(
+      page("policy", `policies/${policy.slug}/`, true, policy.lastmod),
+    );
+  }
+
   return pages;
 }
 
@@ -272,6 +285,7 @@ export async function publicPages(): Promise<PublicPage[]> {
         tags,
         licenses: await licenseRows(locale),
         licenseCatalog: await licenseCatalog(locale),
+        policies: await policyRows(locale),
       }),
     );
   }

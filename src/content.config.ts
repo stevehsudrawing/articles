@@ -7,7 +7,7 @@ import {
   assertContentLayout,
   EXTENSION,
   isArticleFolder,
-  isLicenseSlug,
+  isDocumentSlug,
 } from "./content-layout";
 import { localeIdentities, type Locale } from "./i18n/locales";
 
@@ -199,58 +199,66 @@ export function articleId(locale: Locale) {
   };
 }
 
+/** One kind of legal document, whose collection and messages share a name. */
+type LegalKind = "license" | "policy";
+
 /**
- * Derives a license document's id from its path: `<slug>/<locale>`.
+ * Derives a legal document's id from its path: `<slug>/<locale>`.
  *
  * The folder is the slug and the file name is the locale, so both are in the
- * id and `src/licenses.ts` can answer "this locale's documents" and "this
- * document's locales" from the id alone - no `lang` field to keep in step and
- * no second look at the path. The guard in `content-layout.ts` fails the build
- * first, but these checks run inside the loader, where a wrong id would
- * otherwise be a URL.
+ * id and the collection's readers can answer "this locale's documents" and
+ * "this document's locales" from the id alone - no `lang` field to keep in
+ * step and no second look at the path. The guard in `content-layout.ts` fails
+ * the build first, but these checks run inside the loader, where a wrong id
+ * would otherwise be a URL.
  *
- * @param options - The loader's callback argument, as `articleId()` declares it.
- * @returns The id, `<slug>/<locale>`.
- * @throws If the entry is not one folder plus one file, if the file is not
- *   named after a locale, or if the folder is not a slug.
+ * @param kind - The document kind, which the messages and the example name.
+ * @returns The loader's `generateId` function.
  */
-export function licenseId({
-  entry,
-}: {
-  entry: string;
-  base: URL;
-  data: Record<string, unknown>;
-}): string {
-  const segments = entry.split("/");
-  const file = segments.pop();
-  const folder = segments.pop();
+function documentId(kind: LegalKind) {
+  const noun = kind === "license" ? "license" : "policy";
+  const label = kind === "license" ? "License" : "Policy";
+  const folderName = kind === "license" ? "licenses" : "policies";
+  const example =
+    kind === "license" ? "restricted-artworks" : "shar-comment-terms";
+  return ({
+    entry,
+  }: {
+    entry: string;
+    base: URL;
+    data: Record<string, unknown>;
+  }): string => {
+    const segments = entry.split("/");
+    const file = segments.pop();
+    const folder = segments.pop();
 
-  if (!file || !folder || segments.length > 0) {
-    throw new Error(
-      `A license is one folder plus one file: ${entry} must be src/content/licenses/<slug>/<locale>${EXTENSION}.`,
-    );
-  }
+    if (!file || !folder || segments.length > 0) {
+      throw new Error(
+        `A ${noun} is one folder plus one file: ${entry} must be src/content/${folderName}/<slug>/<locale>${EXTENSION}.`,
+      );
+    }
 
-  const locale = file.endsWith(EXTENSION)
-    ? file.slice(0, -EXTENSION.length)
-    : file;
+    const locale = file.endsWith(EXTENSION)
+      ? file.slice(0, -EXTENSION.length)
+      : file;
 
-  if (
-    file !== `${locale}${EXTENSION}` ||
-    !localeIdentities.some((identity) => identity === locale)
-  ) {
-    throw new Error(
-      `A license's file is named after a locale, one of ${localeIdentities.join(", ")}: ${entry} must be src/content/licenses/${folder}/<locale>${EXTENSION}.`,
-    );
-  }
+    if (
+      file !== `${locale}${EXTENSION}` ||
+      !localeIdentities.some((identity) => identity === locale)
+    ) {
+      throw new Error(
+        `A ${noun}'s file is named after a locale, one of ${localeIdentities.join(", ")}: ${entry} must be src/content/${folderName}/${folder}/<locale>${EXTENSION}.`,
+      );
+    }
 
-  if (!isLicenseSlug(folder)) {
-    throw new Error(
-      `License folder must be a lowercase hyphenated slug, for example restricted-artworks: "${folder}" in ${entry}.`,
-    );
-  }
+    if (!isDocumentSlug(folder)) {
+      throw new Error(
+        `${label} folder must be a lowercase hyphenated slug, for example ${example}: "${folder}" in ${entry}.`,
+      );
+    }
 
-  return `${folder}/${locale}`;
+    return `${folder}/${locale}`;
+  };
 }
 
 /**
@@ -318,25 +326,26 @@ export function articleSchema(locale: Locale) {
 }
 
 /**
- * The schema every license document is validated against.
+ * Builds the schema every legal document of one kind is validated against.
  *
- * One collection serves every locale, because a license's language is its file
- * name; `sourceLocale` names the language the text was written in, which the
- * file name cannot tell. There is no `date`: a license is not a dated post, and
- * `effectiveDate` is the field that carries that meaning. There is
- * no `draft` either - a published file is a published license, and an
- * unpublished one would put a catalog row in front of a page that does not
- * exist.
+ * One collection per kind serves every locale, because a document's language
+ * is its file name; `sourceLocale` names the language the text was written
+ * in, which the file name cannot tell. There is no `date`: a document is not a
+ * dated post, and `effectiveDate` is the field that carries that meaning.
+ * There is no `draft` either - a published file is a published document, and
+ * an unpublished one would put a row in front of a page that does not exist.
  *
+ * @param kind - The document kind, which the messages name.
  * @returns The function Astro calls with its schema context.
  */
-export function licenseSchema() {
+function documentSchema(kind: LegalKind) {
+  const noun = kind === "license" ? "license" : "policy";
   return () =>
     z.object({
-      title: z.string().min(1, "A license needs a title: it is the page's H1."),
+      title: z.string().min(1, `A ${noun} needs a title: it is the page's H1.`),
       description: z
         .string()
-        .min(1, "A license needs a description: it is the lede."),
+        .min(1, `A ${noun} needs a description: it is the lede.`),
       version: z
         .string()
         .regex(VERSION, 'Write the version as digits and dots, as "1.0".')
@@ -393,9 +402,22 @@ const licenseCollection = defineCollection({
   loader: glob({
     pattern: `**/*${EXTENSION}`,
     base: "./src/content/licenses",
-    generateId: licenseId,
+    generateId: documentId("license"),
   }),
-  schema: licenseSchema(),
+  schema: documentSchema("license"),
+});
+
+/**
+ * The policies collection: the same shape as the licenses, in its own
+ * directory, with the comments terms of use as its first document.
+ */
+const policyCollection = defineCollection({
+  loader: glob({
+    pattern: `**/*${EXTENSION}`,
+    base: "./src/content/policies",
+    generateId: documentId("policy"),
+  }),
+  schema: documentSchema("policy"),
 });
 
 /**
@@ -407,4 +429,5 @@ const licenseCollection = defineCollection({
  */
 export const collections = Object.assign({}, articleCollections, {
   licenses: licenseCollection,
+  policies: policyCollection,
 });

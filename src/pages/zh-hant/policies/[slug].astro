@@ -1,0 +1,39 @@
+---
+import { render } from "astro:content";
+import Document from "../../../layouts/Document.astro";
+import { defaultLocale, type Locale } from "../../../i18n/locales";
+import {
+  policyEntry,
+  policyLocales,
+  policySlugs,
+  policyUrl,
+} from "../../../policies";
+
+const locale: Locale = "zh-hant";
+
+// Every locale generates a route for every policy the default locale has, so a
+// missing translation has a URL that redirects rather than no URL at all - the
+// rule the license and article routes follow.
+
+export async function getStaticPaths() {
+  const slugs = await policySlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug!;
+
+const entry = await policyEntry(locale, slug);
+if (!entry) {
+  return Astro.redirect(policyUrl(defaultLocale, slug));
+}
+
+const rendered = await render(entry);
+const holding = await policyLocales(slug);
+---
+
+<Document
+  locale={locale}
+  document={entry}
+  rendered={rendered}
+  languages={holding}
+/>

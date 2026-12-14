@@ -31,20 +31,21 @@ export function isArticleFolder(name: string): boolean {
   return ARTICLE_FOLDER.test(name);
 }
 
-/** The slug a license document's folder carries: lowercase and hyphenated. */
-export const LICENSE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** The slug a legal document's folder carries: lowercase and hyphenated. */
+export const DOCUMENT_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Whether a directory name is a license document's slug.
+ * Whether a directory name is a legal document's slug.
  *
- * The loader and the guard both ask this, so a license's slug has one
+ * The loader and the guard both ask this, so a document's slug has one
  * definition rather than two that can drift.
  *
- * @param name - A directory name, relative to `src/content/licenses/`.
+ * @param name - A directory name, relative to `src/content/licenses/` or
+ *   `src/content/policies/`.
  * @returns Whether the name is lowercase and hyphenated.
  */
-export function isLicenseSlug(name: string): boolean {
-  return LICENSE_SLUG.test(name);
+export function isDocumentSlug(name: string): boolean {
+  return DOCUMENT_SLUG.test(name);
 }
 
 /**
@@ -95,7 +96,13 @@ const KINDS: readonly ContentKind[] = [
     name: "licenses",
     shape: "src/content/licenses/<slug>/<locale>.mdx",
     folderShape: "a lowercase hyphenated slug, for example restricted-artworks",
-    isFolder: isLicenseSlug,
+    isFolder: isDocumentSlug,
+  },
+  {
+    name: "policies",
+    shape: "src/content/policies/<slug>/<locale>.mdx",
+    folderShape: "a lowercase hyphenated slug, for example shar-comment-terms",
+    isFolder: isDocumentSlug,
   },
 ];
 
@@ -113,8 +120,8 @@ function shapes(): string {
  *
  * Pure, so a test can drive it without a repository. The path's first segment
  * after `src/content/` names its kind, and the kind decides the rest:
- * `articles` wants `<YYYY-MM-DD>-<id>/<locale>.mdx` and `licenses` wants
- * `<slug>/<locale>.mdx`, and a path with fewer, deeper or unknown segments is
+ * `articles` wants `<YYYY-MM-DD>-<id>/<locale>.mdx` while `licenses` and
+ * `policies` want `<slug>/<locale>.mdx`, and a path with fewer, deeper or unknown segments is
  * reported against the shape that should have held it. The file name is a
  * locale identity character for character (so `zh-Hans.md` is rejected rather
  * than read as a spelling of `zh-hans`).

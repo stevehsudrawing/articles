@@ -208,6 +208,28 @@ describe("pagesOf", () => {
     expect(pages[pages.length - 1].lastmod).toBe("2026-11-22");
   });
 
+  it("appends the policy documents after the license pages", () => {
+    const row = licenseRow("restricted-artworks", "2026-11-22");
+    const pages = pagesOf("zh-hans", {
+      ...content,
+      licenses: [row],
+      licenseCatalog: [row],
+      policies: [{ slug: "shar-comment-terms", lastmod: "2026-12-14" }],
+    });
+    const policy = pages[pages.length - 1];
+
+    expect(policy.kind).toBe("policy");
+    expect(policy.path).toBe("policies/shar-comment-terms/");
+    expect(policy.indexable).toBe(true);
+    expect(policy.lastmod).toBe("2026-12-14");
+  });
+
+  it("lists no policy page when the locale has no policies", () => {
+    const pages = pagesOf("zh-hans", content);
+
+    expect(pages.some((page) => page.kind === "policy")).toBe(false);
+  });
+
   it("serves the catalog as a preview when it lists nothing", () => {
     const pages = pagesOf("zh-hans", {
       ...content,

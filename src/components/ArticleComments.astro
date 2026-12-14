@@ -10,6 +10,7 @@ import {
 } from "../comments";
 import type { Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
+import { policyUrl, SHAR_COMMENT_TERMS } from "../policies";
 
 interface Props {
   /** The article's id, its folder's name: half of the discussion term. */
@@ -37,7 +38,12 @@ const { articleId, locale } = Astro.props;
   data-theme-dark={GISCUS_THEMES.dark}
   hidden
 >
-  <h2>{t(locale, "text-heading-comments")}</h2>
+  <div class="d-flex flex-row flex-wrap justify-content-between align-items-baseline">
+    <h2>{t(locale, "text-heading-comments")}</h2>
+    <a href={policyUrl(locale, SHAR_COMMENT_TERMS)}>
+      {t(locale, "text-label-comment-terms")}
+    </a>
+  </div>
   <div class="giscus mt-3"></div>
 </section>
 

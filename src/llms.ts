@@ -2,11 +2,11 @@ import { articleUrl, mirrorUrl, type Article } from "./articles";
 import { LICENSES } from "./content.config";
 import { defaultLocale, getLocale, type Locale } from "./i18n/locales";
 import { t } from "./i18n/messages";
+import { documentStamp } from "./documents";
 import {
   licenseIndexUrl,
   licenseMirrorUrl,
   licenseSlug,
-  licenseStamp,
   licenseUrl,
   type License,
 } from "./licenses";
@@ -136,7 +136,7 @@ export function llmsTxt(facts: LlmsFacts): string {
   const licenseItems = facts.licenses.flatMap(({ locale, licenses }) =>
     licenses.map(
       (license) =>
-        `- [${license.data.title}](${absoluteUrl(licenseMirrorUrl(locale, licenseSlug(license)))}) (${licenseStamp(license.data)})`,
+        `- [${license.data.title}](${absoluteUrl(licenseMirrorUrl(locale, licenseSlug(license)))}) (${documentStamp(license.data)})`,
     ),
   );
   const licenseSection = [

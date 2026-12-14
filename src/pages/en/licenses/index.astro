@@ -3,7 +3,8 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getLocale, locales, type Locale } from "../../../i18n/locales";
 import { t } from "../../../i18n/messages";
 import Page from "../../../layouts/Page.astro";
-import { licenseCatalog, licenseStamp } from "../../../licenses";
+import { documentStamp } from "../../../documents";
+import { licenseCatalog } from "../../../licenses";
 
 const locale: Locale = "en";
 
@@ -38,7 +39,7 @@ const alternates = locales.map((other) => ({
           </a>
           <p class="text-body-secondary my-1">{row.description}</p>
           <p class="text-body-secondary font-tnum mb-0 small">
-            {licenseStamp(row)}
+            {documentStamp(row)}
             {row.locale !== row.sourceLocale && (
               <>
                 {" · "}
