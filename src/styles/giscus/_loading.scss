@@ -1,0 +1,13 @@
+// giscus paints its loading placeholders with background images rather than
+// variables; without these two rules the placeholders show no art. The URLs are
+// giscus's own assets, hotlinked from its asset host, so nothing is
+// redistributed here.
+@mixin giscus-loading($progressive, $mona) {
+  main .pagination-loader-container {
+    background-image: url(#{$progressive});
+  }
+
+  main .gsc-loading-image {
+    background-image: url(#{$mona});
+  }
+}

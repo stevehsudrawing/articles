@@ -4,6 +4,7 @@ import {
   COMMENTS_PREFERENCE_KEY,
   discussionTerm,
   giscusLang,
+  giscusThemeUrl,
 } from "../src/comments";
 import { localeIdentities } from "../src/i18n/locales";
 import { messagesOf } from "../src/i18n/messages";
@@ -27,6 +28,23 @@ describe("giscusLang", () => {
     expect(giscusLang("zh-hans")).toBe("zh-CN");
     expect(giscusLang("zh-hant")).toBe("zh-TW");
     expect(giscusLang("en")).toBe("en");
+  });
+});
+
+describe("giscusThemeUrl", () => {
+  it("builds the deployed theme URLs under the site base", () => {
+    expect(giscusThemeUrl("https://stevehsu.link", "light")).toBe(
+      "https://stevehsu.link/articles/giscus/light.css",
+    );
+    expect(giscusThemeUrl("https://stevehsu.link", "dark")).toBe(
+      "https://stevehsu.link/articles/giscus/dark.css",
+    );
+  });
+
+  it("builds the dev theme URLs from the dev origin", () => {
+    expect(giscusThemeUrl("http://localhost:4321", "light")).toBe(
+      "http://localhost:4321/articles/giscus/light.css",
+    );
   });
 });
 

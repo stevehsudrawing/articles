@@ -10,6 +10,7 @@
    sheet calls no global function. A `@use` rule has to come before the
    `@import`s below. */
 @use "sass:map";
+@import "./syntax.scss";
 
 /* The accent values and the two dark surfaces live in the palette partial. */
 @import "palette";
@@ -116,16 +117,9 @@
   /* The same ten roles, from the One Dark theme, with two of them lifted in
      lightness for the same 4.5:1 reason. Only the values differ, so
      `syntax.css` maps its selectors to these ten names once for both themes. */
-  --shar-syntax-surface: var(--bs-tertiary-bg);
-  --shar-syntax-selection: hsl(220, 13%, 28%);
-  --shar-syntax-comment: hsl(220, 10%, 61%);
-  --shar-syntax-text: hsl(220, 14%, 71%);
-  --shar-syntax-string: hsl(95, 38%, 62%);
-  --shar-syntax-constant: hsl(29, 54%, 61%);
-  --shar-syntax-tag: hsl(355, 65%, 68%);
-  --shar-syntax-function: hsl(207, 82%, 66%);
-  --shar-syntax-keyword: hsl(286, 60%, 67%);
-  --shar-syntax-url: hsl(187, 47%, 55%);
+  @each $role, $value in $shar-syntax-dark {
+    --shar-syntax-#{$role}: #{$value};
+  }
 }
 
 /* ==========================================================================

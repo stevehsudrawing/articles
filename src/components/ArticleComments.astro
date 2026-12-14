@@ -6,9 +6,9 @@ import {
   GISCUS_CATEGORY_ID,
   GISCUS_REPO,
   GISCUS_REPO_ID,
-  GISCUS_THEMES,
   discussionTerm,
   giscusLang,
+  giscusThemeUrl,
 } from "../comments";
 import type { Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
@@ -39,8 +39,8 @@ const { articleId, locale } = Astro.props;
   data-category-id={GISCUS_CATEGORY_ID}
   data-term={discussionTerm(articleId, locale)}
   data-lang={giscusLang(locale)}
-  data-theme-light={GISCUS_THEMES.light}
-  data-theme-dark={GISCUS_THEMES.dark}
+  data-theme-light={giscusThemeUrl(Astro.url.origin, "light")}
+  data-theme-dark={giscusThemeUrl(Astro.url.origin, "dark")}
   hidden
 >
   <div class="d-flex flex-row flex-wrap justify-content-between align-items-baseline">

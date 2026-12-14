@@ -1,0 +1,8 @@
+@import "tokens";
+@import "loading";
+
+@include giscus-theme($giscus-dark);
+@include giscus-loading(
+  "https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg",
+  "https://github.githubassets.com/images/mona-loading-dark.gif"
+);

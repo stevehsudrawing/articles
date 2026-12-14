@@ -2,6 +2,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import { defineConfig } from "astro/config";
 import { BASE, SITE } from "./site.config.mjs";
+import { giscusThemePlugin } from "./build/giscus-theme-plugin.ts";
 import { defaultLocale, localeIdentities } from "./src/i18n/locales.ts";
 import { markdownPlugins } from "./src/markdown.ts";
 
@@ -48,6 +49,7 @@ export default defineConfig({
     processor: satteri({ hastPlugins: markdownPlugins }),
   },
   vite: {
+    plugins: [giscusThemePlugin()],
     css: {
       preprocessorOptions: {
         scss: {

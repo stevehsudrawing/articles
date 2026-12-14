@@ -1,3 +1,4 @@
+import { BASE } from "../site.config.mjs";
 import type { Locale } from "./i18n/locales";
 
 /** The repository whose Discussions hold every article's thread. */
@@ -31,16 +32,30 @@ export const COMMENTS_PREFERENCE_KEY = "sharComments";
 export const COMMENTS_PREFERENCE_EVENT = "shar:comments-change";
 
 /**
- * The theme giscus renders for each side of the site's own theme.
+ * The site paths of the two giscus theme stylesheets.
  *
- * Commit 1 asks for the built-in pair. A later custom theme replaces the two
- * values with the stylesheets' URLs, which is why the widget reads them from
- * here rather than naming giscus's themes in the component.
+ * The compiled files are emitted to `dist/giscus/` and served under the site's
+ * base. giscus resolves a custom theme URL against its own origin, so the
+ * widget needs an absolute URL: `giscusThemeUrl()` adds the page origin.
  */
-export const GISCUS_THEMES = {
-  light: "light",
-  dark: "dark",
+export const GISCUS_THEME_PATHS = {
+  light: "giscus/light.css",
+  dark: "giscus/dark.css",
 } as const;
+
+/**
+ * The absolute stylesheet URL for one side of the site's theme.
+ *
+ * @param origin - The page's origin (`Astro.url.origin`), production or dev.
+ * @param theme - The site theme the widget is showing.
+ * @returns The theme stylesheet URL on that origin, under the site base.
+ */
+export function giscusThemeUrl(
+  origin: string,
+  theme: "light" | "dark",
+): string {
+  return `${origin}${BASE}/${GISCUS_THEME_PATHS[theme]}`;
+}
 
 /** giscus's language code for each site locale. */
 const GISCUS_LANGUAGES: Record<Locale, string> = {

@@ -1,0 +1,242 @@
+@use "sass:map";
+@import "../palette";
+@import "../syntax";
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+
+// The giscus theme's variables, mapped once per theme from the palette, the
+// syntax maps and Bootstrap's semantic colors. The iframe is a separate document
+// with its own origin, so it cannot read the page's custom properties: every
+// value here is resolved at build time. The keys deliberately omit the leading
+// `--`; the mixin adds it, which keeps the variable list out of the site's own
+// custom-property namespace in the source.
+
+// The semantic foregrounds, one step darker on the light surfaces and one step
+// lighter on the dark ones, so each clears 4.5:1 on its page.
+$giscus-success-light: shade-color($green, 20%);
+$giscus-success-dark: tint-color($green, 25%);
+$giscus-attention-light: shade-color($yellow, 45%);
+$giscus-attention-dark: $yellow;
+$giscus-danger-light: shade-color($red, 20%);
+$giscus-danger-dark: tint-color($red, 30%);
+$giscus-error-bg: shade-color($red, 25%);
+
+// The share of the page's outer background across the syntax role map: the
+// headings borrow the function blue, lists the constant orange, and markup
+// states read the same semantic three the page's alerts use.
+$giscus-light: (
+  // syntax roles
+  color-prettylights-syntax-comment: map.get($shar-syntax-light, comment),
+  color-prettylights-syntax-constant: map.get($shar-syntax-light, constant),
+  color-prettylights-syntax-entity: map.get($shar-syntax-light, function),
+  color-prettylights-syntax-storage-modifier-import: map.get(
+      $shar-syntax-light,
+      text
+    ),
+  color-prettylights-syntax-entity-tag: map.get($shar-syntax-light, tag),
+  color-prettylights-syntax-keyword: map.get($shar-syntax-light, keyword),
+  color-prettylights-syntax-string: map.get($shar-syntax-light, string),
+  color-prettylights-syntax-variable: map.get($shar-syntax-light, function),
+  color-prettylights-syntax-brackethighlighter-unmatched: map.get(
+      $shar-syntax-light,
+      tag
+    ),
+  color-prettylights-syntax-invalid-illegal-text: map.get($shar-gray, 0),
+  color-prettylights-syntax-invalid-illegal-bg: $giscus-error-bg,
+  color-prettylights-syntax-carriage-return-text: map.get($shar-gray, 0),
+  color-prettylights-syntax-carriage-return-bg: $giscus-error-bg,
+  color-prettylights-syntax-string-regexp: map.get($shar-syntax-light, string),
+  color-prettylights-syntax-markup-list: map.get($shar-syntax-light, constant),
+  color-prettylights-syntax-markup-heading: map.get(
+      $shar-syntax-light,
+      function
+    ),
+  color-prettylights-syntax-markup-italic: map.get($shar-syntax-light, text),
+  color-prettylights-syntax-markup-bold: map.get($shar-syntax-light, text),
+  color-prettylights-syntax-markup-deleted-text: $giscus-danger-light,
+  color-prettylights-syntax-markup-deleted-bg: rgba($red, 0.1),
+  color-prettylights-syntax-markup-inserted-text: $giscus-success-light,
+  color-prettylights-syntax-markup-inserted-bg: rgba($green, 0.1),
+  color-prettylights-syntax-markup-changed-text: $giscus-attention-light,
+  color-prettylights-syntax-markup-changed-bg: rgba($yellow, 0.25),
+  color-prettylights-syntax-markup-ignored-text: map.get($shar-gray, 0),
+  color-prettylights-syntax-markup-ignored-bg: map.get($shar-accent, 600),
+  color-prettylights-syntax-meta-diff-range: map.get(
+      $shar-syntax-light,
+      keyword
+    ),
+  color-prettylights-syntax-brackethighlighter-angle: map.get(
+      $shar-syntax-light,
+      comment
+    ),
+  color-prettylights-syntax-sublimelinter-gutter-mark: map.get($shar-gray, 600),
+  color-prettylights-syntax-constant-other-reference-link: map.get(
+      $shar-syntax-light,
+      url
+    ),
+  // buttons
+  color-btn-text: map.get($shar-gray, 900),
+  color-btn-bg: map.get($shar-gray, 100),
+  color-btn-border: rgba(map.get($shar-gray, 900), 0.15),
+  color-btn-shadow: 0 1px 0 rgba(map.get($shar-gray, 900), 0.04),
+  color-btn-inset-shadow: inset 0 1px 0 rgba(map.get($shar-gray, 0), 0.25),
+  color-btn-hover-bg: map.get($shar-gray, 200),
+  color-btn-hover-border: rgba(map.get($shar-gray, 900), 0.15),
+  color-btn-active-bg: map.get($shar-gray, 300),
+  color-btn-active-border: rgba(map.get($shar-gray, 900), 0.15),
+  color-btn-selected-bg: map.get($shar-gray, 200),
+  color-btn-primary-text: map.get($shar-gray, 0),
+  color-btn-primary-bg: map.get($shar-accent, 600),
+  color-btn-primary-border: rgba(map.get($shar-gray, 900), 0.15),
+  color-btn-primary-shadow: 0 1px 0 rgba(map.get($shar-gray, 900), 0.1),
+  color-btn-primary-inset-shadow: inset 0 1px 0
+    rgba(map.get($shar-gray, 0), 0.03),
+  color-btn-primary-hover-bg: map.get($shar-accent, 700),
+  color-btn-primary-hover-border: rgba(map.get($shar-gray, 900), 0.15),
+  color-btn-primary-selected-bg: map.get($shar-accent, 800),
+  color-btn-primary-selected-shadow: inset 0 1px 0
+    rgba(map.get($shar-gray, 1000), 0.2),
+  color-btn-primary-disabled-text: rgba(map.get($shar-gray, 0), 0.8),
+  color-btn-primary-disabled-bg: rgba(map.get($shar-accent, 600), 0.6),
+  color-btn-primary-disabled-border: rgba(map.get($shar-gray, 900), 0.15),
+  // surfaces, text, borders and accent states
+  color-action-list-item-default-hover-bg: rgba(map.get($shar-gray, 500), 0.3),
+  color-segmented-control-bg: map.get($shar-gray, 200),
+  color-segmented-control-button-bg: map.get($shar-gray, 0),
+  color-segmented-control-button-selected-border: map.get($shar-gray, 500),
+  color-fg-default: map.get($shar-gray, 900),
+  color-fg-muted: map.get($shar-gray, 600),
+  color-fg-subtle: map.get($shar-gray, 600),
+  color-canvas-default: map.get($shar-gray, 0),
+  color-canvas-overlay: map.get($shar-gray, 0),
+  color-canvas-inset: map.get($shar-gray, 100),
+  color-canvas-subtle: map.get($shar-gray, 100),
+  color-border-default: map.get($shar-gray, 300),
+  color-border-muted: map.get($shar-gray, 200),
+  color-neutral-muted: rgba(map.get($shar-gray, 500), 0.2),
+  color-accent-fg: map.get($shar-accent, 600),
+  color-accent-emphasis: map.get($shar-accent, 600),
+  color-accent-muted: rgba(map.get($shar-accent, 600), 0.4),
+  color-accent-subtle: map.get($shar-accent, 100),
+  color-success-fg: $giscus-success-light,
+  color-attention-fg: $giscus-attention-light,
+  color-attention-muted: rgba($giscus-attention-light, 0.4),
+  color-attention-subtle: rgba($yellow, 0.2),
+  color-danger-fg: $giscus-danger-light,
+  color-danger-muted: rgba($giscus-danger-light, 0.4),
+  color-danger-subtle: rgba($red, 0.1),
+  color-primer-shadow-inset: inset 0 1px 0 rgba(map.get($shar-gray, 300), 0.2),
+  color-scale-gray-1: map.get($shar-gray, 200),
+  color-scale-blue-1: map.get($shar-accent, 100),
+  color-social-reaction-bg-hover: map.get($shar-gray, 200),
+  color-social-reaction-bg-reacted-hover: map.get($shar-accent, 100)
+);
+
+$giscus-dark: (
+  // syntax roles
+  color-prettylights-syntax-comment: map.get($shar-syntax-dark, comment),
+  color-prettylights-syntax-constant: map.get($shar-syntax-dark, constant),
+  color-prettylights-syntax-entity: map.get($shar-syntax-dark, function),
+  color-prettylights-syntax-storage-modifier-import: map.get(
+      $shar-syntax-dark,
+      text
+    ),
+  color-prettylights-syntax-entity-tag: map.get($shar-syntax-dark, tag),
+  color-prettylights-syntax-keyword: map.get($shar-syntax-dark, keyword),
+  color-prettylights-syntax-string: map.get($shar-syntax-dark, string),
+  color-prettylights-syntax-variable: map.get($shar-syntax-dark, function),
+  color-prettylights-syntax-brackethighlighter-unmatched: map.get(
+      $shar-syntax-dark,
+      tag
+    ),
+  color-prettylights-syntax-invalid-illegal-text: map.get($shar-gray, 0),
+  color-prettylights-syntax-invalid-illegal-bg: $giscus-error-bg,
+  color-prettylights-syntax-carriage-return-text: map.get($shar-gray, 0),
+  color-prettylights-syntax-carriage-return-bg: $giscus-error-bg,
+  color-prettylights-syntax-string-regexp: map.get($shar-syntax-dark, string),
+  color-prettylights-syntax-markup-list: map.get($shar-syntax-dark, constant),
+  color-prettylights-syntax-markup-heading: map.get($shar-syntax-dark, function),
+  color-prettylights-syntax-markup-italic: map.get($shar-syntax-dark, text),
+  color-prettylights-syntax-markup-bold: map.get($shar-syntax-dark, text),
+  color-prettylights-syntax-markup-deleted-text: $giscus-danger-dark,
+  color-prettylights-syntax-markup-deleted-bg: rgba($red, 0.2),
+  color-prettylights-syntax-markup-inserted-text: $giscus-success-dark,
+  color-prettylights-syntax-markup-inserted-bg: rgba($green, 0.2),
+  color-prettylights-syntax-markup-changed-text: $giscus-attention-dark,
+  color-prettylights-syntax-markup-changed-bg: rgba($yellow, 0.15),
+  color-prettylights-syntax-markup-ignored-text: map.get($shar-gray, 1000),
+  color-prettylights-syntax-markup-ignored-bg: map.get($shar-accent, 400),
+  color-prettylights-syntax-meta-diff-range: map.get($shar-syntax-dark, keyword),
+  color-prettylights-syntax-brackethighlighter-angle: map.get(
+      $shar-syntax-dark,
+      comment
+    ),
+  color-prettylights-syntax-sublimelinter-gutter-mark: map.get($shar-gray, 500),
+  color-prettylights-syntax-constant-other-reference-link: map.get(
+      $shar-syntax-dark,
+      url
+    ),
+  // buttons
+  color-btn-text: map.get($shar-gray, 200),
+  color-btn-bg: $shar-raised-dark,
+  color-btn-border: rgba(map.get($shar-gray, 200), 0.1),
+  color-btn-shadow: 0 0 transparent,
+  color-btn-inset-shadow: 0 0 transparent,
+  color-btn-hover-bg: map.get($shar-gray, 800),
+  color-btn-hover-border: map.get($shar-gray, 500),
+  color-btn-active-bg: map.get($shar-gray, 800),
+  color-btn-active-border: map.get($shar-gray, 500),
+  color-btn-selected-bg: map.get($shar-gray, 900),
+  color-btn-primary-text: map.get($shar-gray, 1000),
+  color-btn-primary-bg: map.get($shar-accent, 400),
+  color-btn-primary-border: rgba(map.get($shar-gray, 200), 0.1),
+  color-btn-primary-shadow: 0 0 transparent,
+  color-btn-primary-inset-shadow: 0 0 transparent,
+  color-btn-primary-hover-bg: map.get($shar-accent, 300),
+  color-btn-primary-hover-border: rgba(map.get($shar-gray, 200), 0.1),
+  color-btn-primary-selected-bg: map.get($shar-accent, 500),
+  color-btn-primary-selected-shadow: 0 0 transparent,
+  color-btn-primary-disabled-text: rgba(map.get($shar-gray, 200), 0.5),
+  color-btn-primary-disabled-bg: rgba(map.get($shar-accent, 400), 0.6),
+  color-btn-primary-disabled-border: rgba(map.get($shar-gray, 200), 0.1),
+  // surfaces, text, borders and accent states
+  color-action-list-item-default-hover-bg: rgba(map.get($shar-gray, 500), 0.12),
+  color-segmented-control-bg: rgba(map.get($shar-gray, 500), 0.1),
+  color-segmented-control-button-bg: $shar-surface-dark,
+  color-segmented-control-button-selected-border: map.get($shar-gray, 600),
+  color-fg-default: map.get($shar-gray, 200),
+  color-fg-muted: map.get($shar-gray, 400),
+  color-fg-subtle: map.get($shar-gray, 500),
+  color-canvas-default: $shar-surface-dark,
+  color-canvas-overlay: $shar-raised-dark,
+  color-canvas-inset: mix(map.get($shar-gray, 1000), $shar-surface-dark, 50%),
+  color-canvas-subtle: $shar-raised-dark,
+  color-border-default: map.get($shar-gray, 700),
+  color-border-muted: map.get($shar-gray, 800),
+  color-neutral-muted: rgba(map.get($shar-gray, 500), 0.4),
+  color-accent-fg: map.get($shar-accent, 400),
+  color-accent-emphasis: map.get($shar-accent, 400),
+  color-accent-muted: rgba(map.get($shar-accent, 400), 0.4),
+  color-accent-subtle: map.get($shar-accent, 900),
+  color-success-fg: $giscus-success-dark,
+  color-attention-fg: $giscus-attention-dark,
+  color-attention-muted: rgba($yellow, 0.4),
+  color-attention-subtle: rgba($yellow, 0.15),
+  color-danger-fg: $giscus-danger-dark,
+  color-danger-muted: rgba($giscus-danger-dark, 0.4),
+  color-danger-subtle: rgba($giscus-danger-dark, 0.1),
+  color-primer-shadow-inset: 0 0 transparent,
+  color-scale-gray-7: map.get($shar-gray, 800),
+  color-scale-blue-8: map.get($shar-accent, 900),
+  color-social-reaction-bg-hover: map.get($shar-gray, 800),
+  color-social-reaction-bg-reacted-hover: map.get($shar-accent, 900)
+);
+
+// Writes one theme as the `main` rule giscus's own theme files use.
+@mixin giscus-theme($tokens) {
+  main {
+    @each $name, $value in $tokens {
+      --#{$name}: #{$value};
+    }
+  }
+}

@@ -10,6 +10,8 @@
    `-500` is 3.26:1 on white, so light-theme text starts at `-600` (4.57:1).
    ========================================================================== */
 
+@import "./syntax.scss";
+
 @mixin light-roles {
   /* The text color on a filled accent: the light steps are dark, so a fill
      takes white text. */
@@ -41,14 +43,7 @@
      role was measured against that surface and the six that fell below 4.5:1
      were moved to the nearest lightness that meets it. `selection` is a
      background, so it is deliberately close to the surface instead. */
-  --shar-syntax-surface: var(--bs-tertiary-bg);
-  --shar-syntax-selection: hsl(230, 1%, 90%);
-  --shar-syntax-comment: hsl(230, 4%, 46%);
-  --shar-syntax-text: hsl(230, 8%, 24%);
-  --shar-syntax-string: hsl(119, 34%, 37%);
-  --shar-syntax-constant: hsl(35, 99%, 33%);
-  --shar-syntax-tag: hsl(5, 74%, 49%);
-  --shar-syntax-function: hsl(221, 87%, 55%);
-  --shar-syntax-keyword: hsl(301, 63%, 40%);
-  --shar-syntax-url: hsl(198, 99%, 34%);
+  @each $role, $value in $shar-syntax-light {
+    --shar-syntax-#{$role}: #{$value};
+  }
 }

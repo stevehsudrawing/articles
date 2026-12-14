@@ -1,0 +1,38 @@
+/* ==========================================================================
+   The syntax role palette
+
+   One definition of the ten syntax roles for each theme, shared by the screen
+   (`theme.scss`), paper (`_roles.scss`) and the giscus theme, so a code block
+   in a comment cannot drift from the page's own blocks.
+
+   The light hues are One Light's and the dark ones One Dark's. `selection` is a
+   background, so it is deliberately close to its surface; the six light roles
+   that fell below 4.5:1 on Bootstrap's surface were moved to the nearest
+   lightness that meets it.
+   ========================================================================== */
+
+$shar-syntax-light: (
+  surface: var(--bs-tertiary-bg),
+  selection: hsl(230, 1%, 90%),
+  comment: hsl(230, 4%, 46%),
+  text: hsl(230, 8%, 24%),
+  string: hsl(119, 34%, 37%),
+  constant: hsl(35, 99%, 33%),
+  tag: hsl(5, 74%, 49%),
+  function: hsl(221, 87%, 55%),
+  keyword: hsl(301, 63%, 40%),
+  url: hsl(198, 99%, 34%),
+);
+
+$shar-syntax-dark: (
+  surface: var(--bs-tertiary-bg),
+  selection: hsl(220, 13%, 28%),
+  comment: hsl(220, 10%, 61%),
+  text: hsl(220, 14%, 71%),
+  string: hsl(95, 38%, 62%),
+  constant: hsl(29, 54%, 61%),
+  tag: hsl(355, 65%, 68%),
+  function: hsl(207, 82%, 66%),
+  keyword: hsl(286, 60%, 67%),
+  url: hsl(187, 47%, 55%),
+);
