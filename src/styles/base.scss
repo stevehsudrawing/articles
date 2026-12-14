@@ -629,6 +629,13 @@ html:has(.figure-lightbox[open]) {
   outline-offset: 2px;
 }
 
+/* The frame is the parent document's active element while focus is inside the
+   widget, so the global ring would box the whole comment block. The controls
+   inside the frame draw their own ring. */
+.giscus-frame:focus-visible {
+  outline: none;
+}
+
 /* --- Task list checkboxes ---
    GFM emits a bare `<input type="checkbox" disabled>`, which no stylesheet
    draws: a browser's own checkbox keeps its shape and its accent, ignoring both

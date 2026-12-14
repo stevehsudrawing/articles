@@ -198,6 +198,11 @@ const jsonLd = serializeGraph(graph);
         <meta name="robots" content="max-image-preview:large" />
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
+        {/* A new discussion's body links back to this page, not to whatever
+            URL the reader loaded the widget from. */}
+        {ogType === "article" && (
+          <meta name="giscus:backlink" content={canonical} />
+        )}
         {/* The feed this page belongs to, named for the software that looks for
             one. It sits in this branch because it is an advertisement like the
             rest: a page outside the index offers no subscription. */}

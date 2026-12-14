@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { articleUrl, coverPair, mirrorUrl } from "../articles";
 import { articleTrail } from "../breadcrumbs";
+import ArticleComments from "../components/ArticleComments.astro";
 import ArticleTools from "../components/ArticleTools.astro";
 import PageHero from "../components/PageHero.astro";
 import TableOfContents from "../components/TableOfContents.astro";
@@ -131,6 +132,10 @@ const alternates = languages.map((other) => ({
   tag: getLocale(other).tag,
   href: articleUrl(other, article.id),
 }));
+
+// One value decides both the page's `noindex` and whether it shows comments: a
+// draft is not a published article.
+const indexable = isIndexable({ draft: article.data.draft });
 ---
 
 <Base
@@ -143,7 +148,7 @@ const alternates = languages.map((other) => ({
   ogType="article"
   alternates={alternates}
   languages={languages}
-  noindex={!isIndexable({ draft: article.data.draft })}
+  noindex={!indexable}
   structuredData={structuredData}
   markdown={mirrorUrl(locale, article.id)}
   trail={trail}
@@ -212,6 +217,9 @@ const alternates = languages.map((other) => ({
             </li>
           </ul>
         </footer>
+        {indexable && (
+          <ArticleComments articleId={article.id} locale={locale} />
+        )}
       </div>
     </div>
   </div>

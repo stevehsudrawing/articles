@@ -1,0 +1,116 @@
+---
+import {
+  GISCUS_CATEGORY,
+  GISCUS_CATEGORY_ID,
+  GISCUS_REPO,
+  GISCUS_REPO_ID,
+  GISCUS_THEMES,
+  discussionTerm,
+  giscusLang,
+} from "../comments";
+import type { Locale } from "../i18n/locales";
+import { t } from "../i18n/messages";
+
+interface Props {
+  /** The article's id, its folder's name: half of the discussion term. */
+  articleId: string;
+  /** The locale whose text the page shows: the term's other half. */
+  locale: Locale;
+}
+
+const { articleId, locale } = Astro.props;
+---
+
+{/* The section ships hidden so a reader without a script sees no heading and
+    no empty box. The inline script below removes `hidden` before it creates the
+    widget; giscus then mounts its iframe in `.giscus`. */}
+<section
+  class="article-comments mt-4 border-top pt-3"
+  data-article-comments
+  data-repo={GISCUS_REPO}
+  data-repo-id={GISCUS_REPO_ID}
+  data-category={GISCUS_CATEGORY}
+  data-category-id={GISCUS_CATEGORY_ID}
+  data-term={discussionTerm(articleId, locale)}
+  data-lang={giscusLang(locale)}
+  data-theme-light={GISCUS_THEMES.light}
+  data-theme-dark={GISCUS_THEMES.dark}
+  hidden
+>
+  <h2>{t(locale, "text-heading-comments")}</h2>
+  <div class="giscus mt-3"></div>
+</section>
+
+{/* Inline because the theme is a document fact rather than a build fact: the
+    client script has to carry the value the page is in right now. The observer
+    attaches the frame's `load` listener when the lazy iframe appears; the first
+    theme message is sent then, because a frame still on `about:blank` belongs
+    to this origin and rejects a message addressed to giscus. */}
+<script is:inline>
+  (() => {
+    const section = document.querySelector("[data-article-comments]");
+    if (!section) return;
+    const container = section.querySelector(".giscus");
+    if (!container) return;
+
+    const theme = () =>
+      document.documentElement.dataset.bsTheme === "dark"
+        ? section.dataset.themeDark
+        : section.dataset.themeLight;
+
+    const bound = new WeakSet();
+    const loaded = new WeakSet();
+
+    const postTheme = () => {
+      container.querySelectorAll("iframe.giscus-frame").forEach((frame) => {
+        if (!loaded.has(frame)) return;
+        frame.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } },
+          "https://giscus.app",
+        );
+      });
+    };
+
+    const syncTheme = () => {
+      container.querySelectorAll("iframe.giscus-frame").forEach((frame) => {
+        if (bound.has(frame)) return;
+        bound.add(frame);
+        frame.addEventListener("load", () => {
+          loaded.add(frame);
+          postTheme();
+        });
+      });
+      postTheme();
+    };
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-bs-theme"],
+    });
+    observer.observe(container, { childList: true, subtree: true });
+
+    section.hidden = false;
+
+    const client = document.createElement("script");
+    client.src = "https://giscus.app/client.js";
+    client.async = true;
+    client.crossOrigin = "anonymous";
+    Object.assign(client.dataset, {
+      repo: section.dataset.repo,
+      repoId: section.dataset.repoId,
+      category: section.dataset.category,
+      categoryId: section.dataset.categoryId,
+      mapping: "specific",
+      term: section.dataset.term,
+      strict: "1",
+      reactionsEnabled: "1",
+      emitMetadata: "0",
+      inputPosition: "top",
+      theme: theme(),
+      lang: section.dataset.lang,
+      loading: "lazy",
+    });
+    container.append(client);
+  })();
+</script>

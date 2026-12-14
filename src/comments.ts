@@ -1,0 +1,62 @@
+import type { Locale } from "./i18n/locales";
+
+/** The repository whose Discussions hold every article's thread. */
+export const GISCUS_REPO = "stevehsudrawing/stevehsudrawing";
+
+/** The repository's node id, which giscus asks for beside its name. */
+export const GISCUS_REPO_ID = "R_kgDOSllRAw";
+
+/** The category a new thread is filed under. */
+export const GISCUS_CATEGORY = "Article Comments";
+
+/** The category's node id. */
+export const GISCUS_CATEGORY_ID = "DIC_kwDOSllRA84DNbDJ";
+
+/**
+ * The theme giscus renders for each side of the site's own theme.
+ *
+ * Commit 1 asks for the built-in pair. A later custom theme replaces the two
+ * values with the stylesheets' URLs, which is why the widget reads them from
+ * here rather than naming giscus's themes in the component.
+ */
+export const GISCUS_THEMES = {
+  light: "light",
+  dark: "dark",
+} as const;
+
+/** giscus's language code for each site locale. */
+const GISCUS_LANGUAGES: Record<Locale, string> = {
+  "zh-hans": "zh-CN",
+  "zh-hant": "zh-TW",
+  en: "en",
+};
+
+/**
+ * The term that keys one article's discussion in one locale.
+ *
+ * The article id is the content folder's date-slug, which the site already
+ * treats as the article's identity, and the locale is the collection the page
+ * came from; the pair names exactly one page without naming its deployed URL.
+ * giscus stores the term on the discussion it creates, so changing the format
+ * orphans every existing thread and is a migration, not a refactor.
+ *
+ * @param articleId - The article's id, its folder's name.
+ * @param locale - The locale whose text the page shows.
+ * @returns The discussion term, `<articleId>@<locale>`.
+ */
+export function discussionTerm(articleId: string, locale: Locale): string {
+  return `${articleId}@${locale}`;
+}
+
+/**
+ * The language code giscus documents for a site locale.
+ *
+ * The locale table's tags are BCP-47 (`zh-Hans`, `zh-Hant`), which giscus does
+ * not accept; its own vocabulary is the narrower set below.
+ *
+ * @param locale - The page's locale.
+ * @returns giscus's code for that language.
+ */
+export function giscusLang(locale: Locale): string {
+  return GISCUS_LANGUAGES[locale];
+}
