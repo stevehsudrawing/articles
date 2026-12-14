@@ -18,9 +18,14 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { listUrl } from "../articles";
 import mark from "../assets/brand/mark.svg?raw";
+import {
+  COMMENTS_PREFERENCE_EVENT,
+  COMMENTS_PREFERENCE_KEY,
+} from "../comments";
 import { localeIdentities, locales, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import type { IconName } from "../icons";
+import { policyUrl, SHAR_COMMENT_TERMS } from "../policies";
 import { MAIN_SITE_URL } from "../site";
 import { tagIndexUrl } from "../tags";
 import Icon from "./Icon.astro";
@@ -282,6 +287,54 @@ const currentLanguage =
             </ul>
           </details>
         </li>
+
+        <li
+          class="nav-item dropdown"
+          data-comments-group
+          data-comments-key={COMMENTS_PREFERENCE_KEY}
+          data-comments-event={COMMENTS_PREFERENCE_EVENT}
+          hidden
+        >
+          <details class="site-menu">
+            <summary
+              class="nav-link"
+              aria-label={t(locale, "text-action-settings")}
+            >
+              <span class="text-icon" aria-hidden="true">
+                <Icon name="settingsFill" />
+              </span>
+              <span class="site-menu-caret text-icon" aria-hidden="true">
+                <Icon name="arrowDropDown" />
+              </span>
+            </summary>
+            <ul class="dropdown-menu">
+              <li>
+                <span class="dropdown-header">
+                  {t(locale, "text-action-comments")}
+                </span>
+              </li>
+              <li>
+                <label class="dropdown-item site-comments-toggle d-flex align-items-center gap-2 justify-content-between">
+                  <span>{t(locale, "text-action-enable-comments")}</span>
+                  <input
+                    class="form-check-input m-0"
+                    type="checkbox"
+                    role="switch"
+                    data-comments-toggle
+                  />
+                </label>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href={policyUrl(locale, SHAR_COMMENT_TERMS)}
+                >
+                  {t(locale, "text-label-comment-terms")}
+                </a>
+              </li>
+            </ul>
+          </details>
+        </li>
       </ul>
 
       <details
@@ -355,6 +408,47 @@ const currentLanguage =
               ))}
             </ul>
           </div>
+
+          <div
+            class="mt-3"
+            role="group"
+            aria-labelledby="site-settings-comments"
+            data-comments-group
+            data-comments-key={COMMENTS_PREFERENCE_KEY}
+            data-comments-event={COMMENTS_PREFERENCE_EVENT}
+            hidden
+          >
+            <h6 class="site-panel-group" id="site-settings-comments">
+              {t(locale, "text-action-comments")}
+            </h6>
+            <ul class="navbar-nav">
+              <li class="nav-item">
+                <div class="nav-link form-switch d-flex flex-row justify-content-between align-items-center">
+                  <label
+                    class="form-check-label"
+                    for="site-settings-comments-toggle"
+                  >
+                    {t(locale, "text-action-enable-comments")}
+                  </label>
+                  <input
+                    class="form-check-input m-0"
+                    type="checkbox"
+                    role="switch"
+                    id="site-settings-comments-toggle"
+                    data-comments-toggle
+                  />
+                </div>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link d-inline-block"
+                  href={policyUrl(locale, SHAR_COMMENT_TERMS)}
+                >
+                  {t(locale, "text-label-comment-terms")}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </details>
       <details
@@ -410,10 +504,66 @@ const currentLanguage =
   // dropdown. Inline rather than bundled, because a bundled script is a file
   // every page downloads.
   (() => {
-    // A theme choice cannot work without script, so the control it would drive
-    // is rendered with `hidden` and appears only once a script has run. This is
-    // the earliest such script, so nothing flashes.
-    for (const group of document.querySelectorAll("[data-theme-group]")) {
+    // Comments controls are wired before they are revealed, so a control that
+    // appears is already live. The key and the event come from the group's data
+    // attributes; `src/comments.ts` is their single home.
+    const commentsGroup = document.querySelector("[data-comments-group]");
+    if (commentsGroup) {
+      const key = commentsGroup.dataset.commentsKey;
+      const changeEvent = commentsGroup.dataset.commentsEvent;
+      const read = () => {
+        try {
+          return localStorage.getItem(key) === "true";
+        } catch {
+          return false;
+        }
+      };
+      const write = (enabled) => {
+        try {
+          localStorage.setItem(key, enabled ? "true" : "false");
+        } catch {
+          // Storage may be unavailable; the event still keeps this page in step.
+        }
+      };
+      const setAll = (enabled) => {
+        for (const toggle of document.querySelectorAll(
+          "[data-comments-toggle]",
+        )) {
+          toggle.checked = enabled;
+        }
+      };
+
+      setAll(read());
+
+      for (const toggle of document.querySelectorAll(
+        "[data-comments-toggle]",
+      )) {
+        toggle.addEventListener("change", () => {
+          const enabled = toggle.checked;
+          write(enabled);
+          setAll(enabled);
+          document.dispatchEvent(
+            new CustomEvent(changeEvent, { detail: { enabled } }),
+          );
+        });
+      }
+
+      document.addEventListener(changeEvent, (event) => {
+        const detail = event.detail;
+        setAll(
+          detail && typeof detail.enabled === "boolean"
+            ? detail.enabled
+            : read(),
+        );
+      });
+    }
+
+    // Theme and comments controls cannot work without script, so they are
+    // rendered with `hidden` and appear only once a script has run. This is the
+    // earliest such script, so nothing flashes.
+    for (const group of document.querySelectorAll(
+      "[data-theme-group], [data-comments-group]",
+    )) {
       group.hidden = false;
     }
 
@@ -722,6 +872,12 @@ const currentLanguage =
   .site-menu > summary.nav-link {
     display: flex;
     align-items: center;
+    /* A summary with text is as tall as its line box; the settings trigger is
+       two glyphs, so it takes a text row's minimum height (the padding and the
+       body line-height) to center on the same line as its two neighbors. */
+    min-block-size: calc(
+      var(--bs-body-line-height) * 1em + var(--bs-nav-link-padding-y) * 2
+    );
     list-style: none;
     cursor: pointer;
     user-select: none;
@@ -911,6 +1067,20 @@ const currentLanguage =
   .site-menu > .dropdown-menu {
     inset-block-start: 100%;
     inset-inline-start: 0;
+  }
+
+  /* The comments menu belongs to the last trigger, at the bar's right edge:
+     it opens toward the reading column so the row stays inside the viewport. */
+  [data-comments-group] .dropdown-menu {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+
+  /* The wide row's checkbox is inside its label, so the label is the toggle
+     target; the pointer says so, as it does on the narrow panel's switch. */
+  .site-comments-toggle,
+  .site-panel .form-check-label {
+    cursor: pointer;
   }
 
   .site-menu[open] > .dropdown-menu {

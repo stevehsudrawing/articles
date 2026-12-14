@@ -18,8 +18,10 @@
   "text-nav-toc": "本頁目錄",
 
   "text-action-back-to-top": "回到頂部",
+  "text-action-comments": "留言",
   "text-action-copy-code": "複製程式碼",
   "text-action-copy-link": "複製連結",
+  "text-action-enable-comments": "啟用留言",
   "text-action-font-decrease": "縮小字級",
   "text-action-font-increase": "放大字級",
   "text-action-font-serif": "襯線字體",
@@ -69,6 +71,8 @@
   "text-label-license": "授權條款",
   "text-label-publish": "發表於",
   "text-label-update": "更新於",
+
+  "text-note-comments-gate": "啟用留言即表示您已閱讀並同意《使用條款》；您可以隨時在設定中關閉留言。",
 
   "text-figure-close": "關閉",
   "text-figure-holder": "權利人",

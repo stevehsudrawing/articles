@@ -18,8 +18,10 @@
   "text-nav-toc": "On this page",
 
   "text-action-back-to-top": "Back to top",
+  "text-action-comments": "Comments",
   "text-action-copy-code": "Copy code",
   "text-action-copy-link": "Copy link",
+  "text-action-enable-comments": "Enable comments",
   "text-action-font-decrease": "Decrease text size",
   "text-action-font-increase": "Increase text size",
   "text-action-font-serif": "Serif font",
@@ -69,6 +71,8 @@
   "text-label-license": "License",
   "text-label-publish": "Published on",
   "text-label-update": "Updated on",
+
+  "text-note-comments-gate": "Enabling comments means you have read and agreed to the terms of use; you can turn them off in the settings at any time.",
 
   "text-figure-close": "Close",
   "text-figure-holder": "Rights holder",

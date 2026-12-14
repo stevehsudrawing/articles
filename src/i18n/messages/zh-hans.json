@@ -20,8 +20,10 @@
   "text-nav-toc": "本页目录",
 
   "text-action-back-to-top": "回到顶部",
+  "text-action-comments": "评论",
   "text-action-copy-code": "复制代码",
   "text-action-copy-link": "复制链接",
+  "text-action-enable-comments": "启用评论",
   "text-action-font-decrease": "缩小字号",
   "text-action-font-increase": "放大字号",
   "text-action-font-serif": "衬线字体",
@@ -71,6 +73,8 @@
   "text-label-license": "许可协议",
   "text-label-publish": "发表于",
   "text-label-update": "更新于",
+
+  "text-note-comments-gate": "启用评论即表示您已阅读并同意《使用条款》；您可以随时在设置中关闭评论。",
 
   "text-figure-close": "关闭",
   "text-figure-holder": "版权人",

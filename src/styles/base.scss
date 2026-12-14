@@ -622,6 +622,7 @@ html:has(.figure-lightbox[open]) {
 :focus-visible,
 .btn:focus-visible,
 .page-link:focus-visible,
+.form-check-input:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
 .nav-link:focus-visible {
@@ -684,6 +685,75 @@ html:has(.figure-lightbox[open]) {
   block-size: 0;
   margin: 0;
   opacity: 0;
+}
+
+/* --- Form items ---
+   The header's comments control is the site's only form-check input, and it
+   draws from the palette rather than Bootstrap's compiled blue and literal
+   SVG images. The checkbox is the Material Symbols box as a mask: its fill is
+   the input's own background color, so the accent scale colors the glyph and
+   the page shows through the hole. The switch keeps the framework's pill and
+   knob geometry; its knob is a radial gradient in a 1em square, positioned by
+   background-position, so the same tokens reach it as every other control. */
+
+/* The 1.25em mask box draws the glyph's 3..21 square at the task list's 15px
+   against 16px prose. A browser without mask support shows the solid box and
+   still reads its state from the fill. */
+
+.form-check-input[type="checkbox"]:not(.form-switch .form-check-input) {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--bs-secondary-color);
+  background-image: none;
+  -webkit-mask: url("../assets/icons/check_box_outline_blank.svg") center /
+    contain no-repeat;
+  mask: url("../assets/icons/check_box_outline_blank.svg") center / contain
+    no-repeat;
+}
+
+.form-check-input[type="checkbox"]:not(.form-switch .form-check-input):checked {
+  background-color: var(--bs-primary);
+  -webkit-mask-image: url("../assets/icons/check_box.svg");
+  mask-image: url("../assets/icons/check_box.svg");
+}
+
+/* The switch rows are flex rows with the panel's own padding, so the
+   framework's label offset has nothing to make room for. */
+
+.form-switch {
+  padding-inline-start: 0;
+}
+
+.form-switch .form-check-input {
+  --shar-form-switch-knob: var(--bs-secondary-color);
+  --shar-form-switch-track: var(--bs-body-bg);
+  --shar-form-switch-edge: var(--bs-secondary-color);
+
+  background-color: var(--shar-form-switch-track);
+  border-color: var(--shar-form-switch-edge);
+  background-image: radial-gradient(
+    circle closest-side,
+    var(--shar-form-switch-knob) 0 74%,
+    transparent 75%
+  );
+  background-size: 1em 1em;
+  background-position: left center;
+}
+
+.form-switch .form-check-input:checked {
+  --shar-form-switch-knob: var(--shar-primary-contrast);
+  --shar-form-switch-track: var(--bs-primary);
+  --shar-form-switch-edge: var(--bs-primary);
+
+  background-position: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-switch .form-check-input {
+    transition: none;
+  }
 }
 
 /* --- Blockquote ---
@@ -1282,6 +1352,13 @@ code.color-code::after {
   --bs-dropdown-link-active-bg: var(--bs-primary);
   --bs-dropdown-link-active-color: var(--shar-primary-contrast);
   box-shadow: var(--bs-box-shadow);
+}
+
+.dropdown-header {
+  --bs-dropdown-header-padding-y: var(--shar-space-xs);
+  --bs-dropdown-font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 /* --- Pagination ---

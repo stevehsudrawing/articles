@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { discussionTerm, giscusLang } from "../src/comments";
+import {
+  COMMENTS_PREFERENCE_EVENT,
+  COMMENTS_PREFERENCE_KEY,
+  discussionTerm,
+  giscusLang,
+} from "../src/comments";
+import { localeIdentities } from "../src/i18n/locales";
+import { messagesOf } from "../src/i18n/messages";
 
 describe("discussionTerm", () => {
   it("keys one discussion per article and locale", () => {
@@ -20,5 +27,21 @@ describe("giscusLang", () => {
     expect(giscusLang("zh-hans")).toBe("zh-CN");
     expect(giscusLang("zh-hant")).toBe("zh-TW");
     expect(giscusLang("en")).toBe("en");
+  });
+});
+
+describe("comments preference", () => {
+  it("pins the storage key and the change event", () => {
+    expect(COMMENTS_PREFERENCE_KEY).toBe("sharComments");
+    expect(COMMENTS_PREFERENCE_EVENT).toBe("shar:comments-change");
+  });
+
+  it("names the gate and its switches in every locale", () => {
+    for (const locale of localeIdentities) {
+      const messages = messagesOf(locale);
+      expect(messages["text-action-comments"]).toBeTruthy();
+      expect(messages["text-action-enable-comments"]).toBeTruthy();
+      expect(messages["text-note-comments-gate"]).toBeTruthy();
+    }
   });
 });
