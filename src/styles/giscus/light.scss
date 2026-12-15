@@ -1,8 +1,10 @@
 @import "tokens";
 @import "loading";
+@import "fonts";
 
 @include giscus-theme($giscus-light);
 @include giscus-loading(
   "https://github.com/images/modules/pulls/progressive-disclosure-line.svg",
   "https://github.githubassets.com/images/mona-loading-default.gif"
 );
+@include giscus-font-stacks;

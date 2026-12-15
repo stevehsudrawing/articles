@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as sass from "sass";
 import { describe, expect, it } from "vitest";
+import { fontFaceRules } from "../build/giscus-theme-plugin";
 
 /**
  * The giscus theme variables shared by both themes: syntax roles, buttons and
@@ -118,6 +119,7 @@ function compile(entry: string): string {
     fileURLToPath(new URL(`../src/styles/giscus/${entry}`, import.meta.url)),
     {
       style: "compressed",
+      charset: false,
       loadPaths: [fileURLToPath(new URL("../node_modules", import.meta.url))],
       silenceDeprecations: [
         "import",
@@ -154,6 +156,30 @@ describe.each(["light", "dark"] as const)("the %s giscus theme", (theme) => {
     expect(css).toContain("main .gsc-loading-image");
     for (const image of spec.images) expect(css).toContain(image);
   });
+
+  it("sets both giscus font families from the site stacks", () => {
+    expect(css).toContain("--font-family-sans:");
+    expect(css).toContain("--font-family-monospace:");
+    expect(css).not.toContain("font-family-serif");
+    const sans = css.match(/--font-family-sans:\s*([^;]*)/)?.[1]?.trim() ?? "";
+    const mono =
+      css.match(/--font-family-monospace:\s*([^;]*)/)?.[1]?.trim() ?? "";
+    expect(sans.startsWith("Inter Variable,")).toBe(true);
+    expect(mono.startsWith("Roboto Mono Variable,")).toBe(true);
+  });
+
+  it("selects the CJK stack from the iframe language", () => {
+    const root = css.match(/(?:^|[}])html\{([^}]*)\}/)?.[1] ?? "";
+    const hans = css.match(/html:lang\(zh-CN\)\{([^}]*)\}/)?.[1] ?? "";
+    const hant =
+      css.match(/html:lang\(zh-TW\),html:lang\(zh-HK\)\{([^}]*)\}/)?.[1] ?? "";
+    expect(root).toContain("Sarasa Gothic J");
+    expect(root).not.toContain(":lang");
+    expect(hans).toContain("PingFang SC");
+    expect(hans).toContain("Sarasa Gothic J");
+    expect(hant).toContain("PingFang TC");
+    expect(hant).toContain("Sarasa Gothic J");
+  });
 });
 
 describe("the giscus theme tokens", () => {
@@ -168,5 +194,21 @@ describe("the giscus theme tokens", () => {
     expect(tokens).toContain('@import "../syntax"');
     expect(tokens).toContain("$giscus-light");
     expect(tokens).toContain("$giscus-dark");
+  });
+});
+
+describe("fontFaceRules", () => {
+  it("keeps only the @font-face blocks, in order", () => {
+    const css =
+      "main{color:red}@font-face{font-family:One;src:url(/one.woff2)}" +
+      "a{color:blue}@font-face{font-family:Two;src:url(/two.woff2)}";
+    expect(fontFaceRules(css)).toBe(
+      "@font-face{font-family:One;src:url(/one.woff2)}" +
+        "@font-face{font-family:Two;src:url(/two.woff2)}",
+    );
+  });
+
+  it("returns the empty string when the stylesheet has none", () => {
+    expect(fontFaceRules("main{color:red}a{color:blue}")).toBe("");
   });
 });

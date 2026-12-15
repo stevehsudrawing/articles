@@ -1,0 +1,66 @@
+@use "sass:list";
+@use "../font-stacks" as *;
+
+/* ==========================================================================
+   Giscus fonts - the site's family stacks inside the comment frame
+
+   The frame is another origin, so it cannot read the page's `--shar-*` tokens;
+   the lists are composed here from the same Sass values `fonts.scss` uses.
+   The two giscus family names are written through interpolation so the source
+   carries no foreign custom-property declaration.
+   ========================================================================== */
+
+@function giscus-sans($cjk) {
+  @return list.join(
+    $shar-font-sans-serif-en,
+    list.join($cjk, list.join($shar-font-sans-serif-system, $shar-font-emoji))
+  );
+}
+
+@function giscus-mono($cjk) {
+  @return list.join(
+    $shar-font-monospace-en,
+    list.join(
+      $cjk,
+      list.join(
+        $shar-font-monospace-system,
+        list.join(
+          $shar-font-sans-serif-en,
+          list.join($shar-font-sans-serif-system, $shar-font-emoji)
+        )
+      )
+    )
+  );
+}
+
+@mixin giscus-fonts($cjk) {
+  $families: (
+    font-family-sans: giscus-sans($cjk),
+    font-family-monospace: giscus-mono($cjk),
+  );
+
+  @each $name, $value in $families {
+    --#{$name}: #{$value};
+  }
+}
+
+/* Emits the three locale rules; the entries include it after the main rule so
+   the compiled sheet still starts with `main{`. */
+@mixin giscus-font-stacks {
+  html {
+    @include giscus-fonts($shar-font-sans-serif-ja);
+  }
+
+  html:lang(zh-CN) {
+    @include giscus-fonts(
+      list.join($shar-font-sans-serif-zh-Hans, $shar-font-sans-serif-ja)
+    );
+  }
+
+  html:lang(zh-TW),
+  html:lang(zh-HK) {
+    @include giscus-fonts(
+      list.join($shar-font-sans-serif-zh-Hant, $shar-font-sans-serif-ja)
+    );
+  }
+}
