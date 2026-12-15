@@ -180,6 +180,12 @@ describe.each(["light", "dark"] as const)("the %s giscus theme", (theme) => {
     expect(hant).toContain("PingFang TC");
     expect(hant).toContain("Sarasa Gothic J");
   });
+
+  it("squares every corner with a universal important rule", () => {
+    expect(
+      css.endsWith("*,*::before,*::after{border-radius:0 !important}"),
+    ).toBe(true);
+  });
 });
 
 describe("the giscus theme tokens", () => {

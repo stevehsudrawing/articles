@@ -1,6 +1,7 @@
 @import "tokens";
 @import "loading";
 @import "fonts";
+@import "corners";
 
 @include giscus-theme($giscus-dark);
 @include giscus-loading(
@@ -8,3 +9,4 @@
   "https://github.githubassets.com/images/mona-loading-dark.gif"
 );
 @include giscus-font-stacks;
+@include giscus-corners;

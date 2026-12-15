@@ -1,0 +1,13 @@
+// giscus fills its own frame; zero every radius including pseudo-elements.
+// Its stylesheet defines no radius variable, and the utilities that round the
+// avatar and components carry IDs and classes a bare universal selector loses
+// to, so !important is the stable override. The theme loads only inside the
+// iframe, after giscus's own CSS, so this never reaches the site.
+
+@mixin giscus-corners {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+}
