@@ -588,6 +588,38 @@ html:has(.figure-lightbox[open]) {
   backdrop-filter: var(--shar-backdrop-filter);
 }
 
+/* The dialog and its scrim fade; the exit holds the top layer only where
+   overlay can transition. The screen condition keeps print media from
+   transitioning the print sheet's `display: none`. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .figure-lightbox,
+  .figure-lightbox::backdrop {
+    opacity: 0;
+  }
+
+  .figure-lightbox[open],
+  .figure-lightbox[open]::backdrop {
+    opacity: 1;
+    animation: shar-lightbox-fade var(--shar-duration-md) ease;
+  }
+
+  @keyframes shar-lightbox-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    .figure-lightbox,
+    .figure-lightbox::backdrop {
+      transition:
+        opacity var(--shar-duration-md) ease,
+        display var(--shar-duration-md) allow-discrete,
+        overlay var(--shar-duration-md) allow-discrete;
+    }
+  }
+}
+
 .figure-lightbox-stage {
   display: flex;
   align-items: center;
