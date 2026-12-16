@@ -54,7 +54,7 @@ html {
 
     ::view-transition-old(root),
     ::view-transition-new(root) {
-      animation-duration: var(--shar-duration-base);
+      animation-duration: var(--shar-duration-md);
     }
   }
 }
@@ -208,8 +208,8 @@ a:active {
   margin: calc(var(--bs-card-border-width) / 2);
   outline: var(--bs-card-border-width) solid var(--bs-card-border-color);
   transition:
-    background-color var(--shar-duration-fast) ease-in-out,
-    outline var(--shar-duration-fast) ease-in-out;
+    background-color var(--shar-duration-sm) ease-in-out,
+    outline var(--shar-duration-sm) ease-in-out;
 }
 
 .card:hover {
@@ -1137,7 +1137,7 @@ code.color-code::after {
 @media (min-width: 1200px) {
   .heading-anchor {
     opacity: 0;
-    transition: opacity var(--shar-duration-fast) ease;
+    transition: opacity var(--shar-duration-sm) ease;
   }
 
   .heading-with-anchor:hover .heading-anchor,

@@ -2,9 +2,9 @@
    Parameters - cross-cutting values that are not a palette
 
    A value lives here once its consumers exist; the rest arrive with the
-   component that needs them. The spacing steps below are the exception: the
-   ladder is the main site's seven steps copied whole, so both sites inset
-   their text by the same amounts and a step waits for its first caller.
+   component that needs them. Two ladders are the exception: the spacing steps
+   and the duration steps are the main site's, copied whole, so both sites
+   share the same names and values and a step waits for its first caller.
    ========================================================================== */
 
 :root {
@@ -108,12 +108,19 @@
   /* The focus ring is a hard outline, never a shadow. */
   --shar-focus-ring-width: 2px;
 
-  /* Durations */
-  --shar-duration-fast: 0.1s;
-  --shar-duration-base: 0.2s;
+  /* Durations - the main site's `--shlh-duration-*` ladder copied whole:
+        sm  0.1s
+        md  0.2s
+        lg  0.3s
+        xl  0.5s */
+  --shar-duration-sm: 0.1s;
+  --shar-duration-md: 0.2s;
+  --shar-duration-lg: 0.3s;
+  --shar-duration-xl: 0.5s;
 
   /* The footnote target's ring: long enough for a smooth scroll to finish,
-     then the thinning away of a reading mark. */
+     then the thinning away of a reading mark. Not a step: its length and the
+     keyframes' hold are set as one decision. */
   --shar-duration-target-ring: 2.5s;
 
   /* Bootstrap's border, composed from the three parts it writes inline in its
