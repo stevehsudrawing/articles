@@ -339,6 +339,19 @@ const indexable = isIndexable({ draft: article.data.draft });
         }
       };
 
+      // The view toggle is hidden below `md` while the comfortable view can
+      // still differ at some reading sizes, so the same breakpoint that hides
+      // the button clears the view. The query mirrors `ArticleTools.astro`'s
+      // media query exactly; at a width where the button is hidden, the view
+      // cannot be left on without a visible control.
+      const narrow = matchMedia("(max-width: 767.98px)");
+
+      narrow.addEventListener("change", () => {
+        if (narrow.matches && root.dataset.readingView === "comfort") {
+          setView(false);
+        }
+      });
+
       // The copy control's confirmation window: long enough to be noticed,
       // short enough that the glyph is a check rather than a second state.
       const COPIED_MS = 1500;

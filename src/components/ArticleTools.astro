@@ -154,8 +154,11 @@ const readingDefault = String(DEFAULT_READING_SCALE);
     aria-label={comfortView}
     title={comfortView}
   >
-    <span class="article-tools-icon" aria-hidden="true">
-      <Icon name="formatAlignCenter" />
+    <span class="article-tools-icon" data-view-collapse aria-hidden="true">
+      <Icon name="closeFullscreen" />
+    </span>
+    <span class="article-tools-icon" data-view-expand aria-hidden="true">
+      <Icon name="openInFull" />
     </span>
   </button>
   <div class="article-tools-line" aria-hidden="true"></div>
@@ -278,8 +281,7 @@ const readingDefault = String(DEFAULT_READING_SCALE);
      filled one while the article is serif. Material Symbols' filled variant is
      the letter knocked out of a solid tile rather than a bolder letter - the
      frame's interior goes from 36% to 87% ink - which is what makes the state
-     readable at this size. `format_align_center` has no filled counterpart, so
-     the bar's other toggle shows its state only through `aria-pressed`. */
+     readable at this size. */
   .article-tools-control [data-face-filled] {
     display: none;
   }
@@ -290,6 +292,32 @@ const readingDefault = String(DEFAULT_READING_SCALE);
 
   .article-tools-control[aria-pressed="true"] [data-face-outline] {
     display: none;
+  }
+
+  /* The view toggle's glyphs name the next action rather than the current
+     state: `close_fullscreen` while the normal view is on (click to gather the
+     view), `open_in_full` while the comfortable view is on (click to expand
+     it). This is the reverse of the face toggle above, whose glyph shows the
+     current state; both still derive the visible span from `aria-pressed`. */
+  .article-tools-control [data-view-expand] {
+    display: none;
+  }
+
+  .article-tools-control[aria-pressed="true"] [data-view-expand] {
+    display: inline-flex;
+  }
+
+  .article-tools-control[aria-pressed="true"] [data-view-collapse] {
+    display: none;
+  }
+
+  /* Below `md` the view has almost no width to gather, so the button is hidden
+     in both copies. The script's listener mirrors this exact query: whenever
+     the button is hidden by this rule it also clears the comfortable view. */
+  @media (max-width: 767.98px) {
+    .article-tools-control[data-view-toggle] {
+      display: none;
+    }
   }
 
   /* The progress indicator, in the form its placement calls for. The rail gets

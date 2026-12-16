@@ -11,11 +11,11 @@ import checkBoxOutlineBlank from "./assets/icons/check_box_outline_blank.svg?raw
 import chevronLeft from "./assets/icons/chevron_left.svg?raw";
 import chevronRight from "./assets/icons/chevron_right.svg?raw";
 import close from "./assets/icons/close.svg?raw";
+import closeFullscreen from "./assets/icons/close_fullscreen.svg?raw";
 import contentCopy from "./assets/icons/content_copy.svg?raw";
 import contrast from "./assets/icons/contrast.svg?raw";
 import darkMode from "./assets/icons/dark_mode.svg?raw";
 import firstPage from "./assets/icons/first_page.svg?raw";
-import formatAlignCenter from "./assets/icons/format_align_center.svg?raw";
 import info from "./assets/icons/info.svg?raw";
 import keyboardReturn from "./assets/icons/keyboard_return.svg?raw";
 import language from "./assets/icons/language.svg?raw";
@@ -25,6 +25,7 @@ import lightbulb from "./assets/icons/lightbulb.svg?raw";
 import link2 from "./assets/icons/link_2.svg?raw";
 import mail from "./assets/icons/mail.svg?raw";
 import menu from "./assets/icons/menu.svg?raw";
+import openInFull from "./assets/icons/open_in_full.svg?raw";
 import openInNew from "./assets/icons/open_in_new.svg?raw";
 import person from "./assets/icons/person.svg?raw";
 import report from "./assets/icons/report.svg?raw";
@@ -50,11 +51,11 @@ export const ICONS = {
   chevronLeft,
   chevronRight,
   close,
+  closeFullscreen,
   contentCopy,
   contrast,
   darkMode,
   firstPage,
-  formatAlignCenter,
   info,
   keyboardReturn,
   language,
@@ -64,6 +65,7 @@ export const ICONS = {
   link2,
   mail,
   menu,
+  openInFull,
   openInNew,
   person,
   report,
