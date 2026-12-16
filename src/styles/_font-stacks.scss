@@ -6,6 +6,16 @@
    restating a list.
    ========================================================================== */
 
+@use "sass:meta";
+
+/* Emits a stack as CSS text with its quoted family names intact. Sass
+   interpolation drops the quotes of a list's strings, and a name with a bare
+   number such as `Source Serif 4 Variable` is invalid unquoted, so every
+   custom-property emitter serializes its stack through this function. */
+@function font-stack-css($stack) {
+  @return meta.inspect($stack);
+}
+
 $shar-font-emoji:
   "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 

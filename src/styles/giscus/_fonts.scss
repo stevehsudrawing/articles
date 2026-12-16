@@ -40,7 +40,7 @@
   );
 
   @each $name, $value in $families {
-    --#{$name}: #{$value};
+    --#{$name}: #{font-stack-css($value)};
   }
 }
 

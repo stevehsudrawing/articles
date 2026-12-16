@@ -164,8 +164,8 @@ describe.each(["light", "dark"] as const)("the %s giscus theme", (theme) => {
     const sans = css.match(/--font-family-sans:\s*([^;]*)/)?.[1]?.trim() ?? "";
     const mono =
       css.match(/--font-family-monospace:\s*([^;]*)/)?.[1]?.trim() ?? "";
-    expect(sans.startsWith("Inter Variable,")).toBe(true);
-    expect(mono.startsWith("Roboto Mono Variable,")).toBe(true);
+    expect(sans.startsWith('"Inter Variable",')).toBe(true);
+    expect(mono.startsWith('"Roboto Mono Variable",')).toBe(true);
   });
 
   it("selects the CJK stack from the iframe language", () => {

@@ -18,23 +18,27 @@
    ========================================================================== */
 
 :root {
-  --shar-font-emoji: #{$shar-font-emoji};
+  --shar-font-emoji: #{font-stack-css($shar-font-emoji)};
 
-  --shar-font-sans-serif-en: #{$shar-font-sans-serif-en};
-  --shar-font-monospace-en: #{$shar-font-monospace-en};
+  --shar-font-sans-serif-en: #{font-stack-css($shar-font-sans-serif-en)};
+  --shar-font-monospace-en: #{font-stack-css($shar-font-monospace-en)};
 
-  --shar-font-sans-serif-ja: #{$shar-font-sans-serif-ja};
-  --shar-font-sans-serif-zh-Hans: #{$shar-font-sans-serif-zh-Hans};
-  --shar-font-sans-serif-zh-Hant: #{$shar-font-sans-serif-zh-Hant};
+  --shar-font-sans-serif-ja: #{font-stack-css($shar-font-sans-serif-ja)};
+  --shar-font-sans-serif-zh-Hans: #{font-stack-css(
+      $shar-font-sans-serif-zh-Hans
+    )};
+  --shar-font-sans-serif-zh-Hant: #{font-stack-css(
+      $shar-font-sans-serif-zh-Hant
+    )};
 
-  --shar-font-serif-en: #{$shar-font-serif-en};
-  --shar-font-serif-ja: #{$shar-font-serif-ja};
-  --shar-font-serif-zh-Hans: #{$shar-font-serif-zh-Hans};
-  --shar-font-serif-zh-Hant: #{$shar-font-serif-zh-Hant};
+  --shar-font-serif-en: #{font-stack-css($shar-font-serif-en)};
+  --shar-font-serif-ja: #{font-stack-css($shar-font-serif-ja)};
+  --shar-font-serif-zh-Hans: #{font-stack-css($shar-font-serif-zh-Hans)};
+  --shar-font-serif-zh-Hant: #{font-stack-css($shar-font-serif-zh-Hant)};
 
-  --shar-font-sans-serif-system: #{$shar-font-sans-serif-system};
-  --shar-font-serif-system: #{$shar-font-serif-system};
-  --shar-font-monospace-system: #{$shar-font-monospace-system};
+  --shar-font-sans-serif-system: #{font-stack-css($shar-font-sans-serif-system)};
+  --shar-font-serif-system: #{font-stack-css($shar-font-serif-system)};
+  --shar-font-monospace-system: #{font-stack-css($shar-font-monospace-system)};
 }
 
 /* ==========================================================================
