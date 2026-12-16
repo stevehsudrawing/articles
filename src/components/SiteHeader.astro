@@ -1059,10 +1059,32 @@ const currentLanguage =
 
       .site-menu-panel[open] > .site-panel {
         transform: translateX(0);
+        animation: shar-panel-in var(--shar-disclosure-duration) ease;
       }
 
       .site-menu-panel[open] > .site-panel-scrim {
         opacity: 1;
+        animation: shar-scrim-in var(--shar-disclosure-duration) ease;
+      }
+
+      @keyframes shar-panel-in {
+        from {
+          transform: translateX(100%);
+        }
+
+        to {
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes shar-scrim-in {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
       }
     }
   }
@@ -1139,6 +1161,19 @@ const currentLanguage =
       .site-menu:not(.site-menu-panel)[open] > .dropdown-menu {
         opacity: 1;
         transform: translateY(0);
+        animation: shar-menu-in var(--shar-disclosure-duration) ease;
+      }
+
+      @keyframes shar-menu-in {
+        from {
+          opacity: 0;
+          transform: translateY(-0.25rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
     }
   }

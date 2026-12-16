@@ -60,20 +60,14 @@ html {
 }
 
 /* --- Disclosure motion ---
-   Opening animates under the feature gate. Closing also animates only where
-   `interactivity: inert` can keep the already-closed content out of focus and
-   hit testing while it is still painted; elsewhere it closes instantly. The
+   Components keyframe opening under the feature gate. Closing animates only
+   where `interactivity: inert` can keep the already-closed content out of focus
+   and hit testing while it is still painted; elsewhere it closes instantly. The
    component chooses the pace through `--shar-disclosure-duration`. Motion is
    declared only when the reader has not asked for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @supports selector(::details-content) and
     (transition-behavior: allow-discrete) {
-    .disclosure-motion[open]::details-content {
-      transition-property: content-visibility;
-      transition-duration: var(--shar-disclosure-duration, 0s);
-      transition-behavior: allow-discrete;
-    }
-
     @supports (interactivity: inert) {
       .disclosure-motion:not([open])::details-content {
         transition-property: content-visibility;
@@ -712,6 +706,7 @@ html:has(.figure-lightbox[open]) {
     .figure-credit[open] > .figure-credit-panel {
       opacity: 1;
       transform: translateY(0);
+      animation: shar-credit-in-down var(--shar-disclosure-duration) ease;
     }
 
     .figure-credit--up > .figure-credit-panel {
@@ -720,6 +715,31 @@ html:has(.figure-lightbox[open]) {
 
     .figure-credit--up[open] > .figure-credit-panel {
       transform: translateY(0);
+      animation: shar-credit-in-up var(--shar-disclosure-duration) ease;
+    }
+
+    @keyframes shar-credit-in-down {
+      from {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shar-credit-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(0.25rem);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   }
 }
