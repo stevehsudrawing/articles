@@ -40,6 +40,25 @@ html {
   }
 }
 
+/* --- Page transitions ---
+   A root-only cross-fade: naming the header or a panel would capture its
+   fixed descendants in that element's snapshot. The gate names the property,
+   because `@supports` cannot test an at-rule; inside it the at-rule degrades to
+   nothing where cross-document transitions are unsupported. Readers who asked
+   for reduced motion never opt in, so no override is needed. */
+@supports (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--shar-duration-base);
+    }
+  }
+}
+
 /* --- Scrollbar --- */
 
 /* The standard property inherits, so the root's one declaration gives every
