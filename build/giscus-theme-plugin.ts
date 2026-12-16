@@ -32,6 +32,7 @@ const WATCHED = [
   resolve(SOURCE_DIR, "_tokens.scss"),
   resolve(SOURCE_DIR, "_loading.scss"),
   resolve(SOURCE_DIR, "_fonts.scss"),
+  resolve(SOURCE_DIR, "_selection.scss"),
   resolve(SOURCE_DIR, "_corners.scss"),
   resolve(ROOT, "src/styles/_palette.scss"),
   resolve(ROOT, "src/styles/_roles.scss"),

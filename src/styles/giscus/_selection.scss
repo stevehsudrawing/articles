@@ -1,0 +1,33 @@
+@use "sass:map";
+@import "../palette";
+@import "../syntax";
+
+// The site paints selections with its primary accent and contrast pair, and
+// code blocks with the shared syntax selection background. The iframe is a
+// separate document and cannot read the page's tokens, so the same palette and
+// syntax values are resolved here at build time. Inline code stays on the
+// accent pair, matching the site's language-marked syntax rule.
+
+$giscus-selection-light: (
+  background: map.get($shar-accent, 600),
+  color: map.get($shar-gray, 0),
+  code-background: map.get($shar-syntax-light, selection),
+);
+$giscus-selection-dark: (
+  background: map.get($shar-accent, 400),
+  color: map.get($shar-gray, 1000),
+  code-background: map.get($shar-syntax-dark, selection),
+);
+
+@mixin giscus-selection($selection) {
+  *::selection {
+    background: map.get($selection, background);
+    color: map.get($selection, color);
+  }
+
+  pre::selection,
+  pre ::selection {
+    background: map.get($selection, code-background);
+    color: inherit;
+  }
+}

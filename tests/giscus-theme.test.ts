@@ -100,11 +100,17 @@ const THEMES = {
     entry: "light.scss",
     scale: ["color-scale-gray-1", "color-scale-blue-1"],
     images: ["progressive-disclosure-line.svg", "mona-loading-default.gif"],
+    selection: "*::selection{background:#318700;color:#fff}",
+    codeSelection:
+      "pre::selection,pre ::selection{background:hsl(230,1%,90%);color:inherit}",
   },
   dark: {
     entry: "dark.scss",
     scale: ["color-scale-gray-7", "color-scale-blue-8"],
     images: ["progressive-disclosure-line-dark.svg", "mona-loading-dark.gif"],
+    selection: "*::selection{background:#49bf00;color:#000}",
+    codeSelection:
+      "pre::selection,pre ::selection{background:hsl(220,13%,28%);color:inherit}",
   },
 } as const;
 
@@ -179,6 +185,17 @@ describe.each(["light", "dark"] as const)("the %s giscus theme", (theme) => {
     expect(hans).toContain("Sarasa Gothic J");
     expect(hant).toContain("PingFang TC");
     expect(hant).toContain("Sarasa Gothic J");
+  });
+
+  it("colors text selections and code-block selections from the site roles", () => {
+    const selection = css.indexOf(spec.selection);
+    const codeSelection = css.indexOf(spec.codeSelection);
+    const corners = css.indexOf(
+      "*,*::before,*::after{border-radius:0 !important}",
+    );
+    expect(selection).toBeGreaterThan(css.indexOf("html:lang(zh-CN)"));
+    expect(codeSelection).toBeGreaterThan(selection);
+    expect(corners).toBeGreaterThan(codeSelection);
   });
 
   it("squares every corner with a universal important rule", () => {
