@@ -209,7 +209,7 @@ const currentLanguage =
 
       <ul class="navbar-nav d-none d-md-flex">
         <li class="nav-item dropdown">
-          <details class="site-menu">
+          <details class="site-menu disclosure-motion">
             <summary class="nav-link">
               <span class="text-icon me-1" aria-hidden="true">
                 <Icon name="language" />
@@ -252,7 +252,7 @@ const currentLanguage =
         </li>
 
         <li class="nav-item dropdown" data-theme-group hidden>
-          <details class="site-menu">
+          <details class="site-menu disclosure-motion">
             <summary class="nav-link">
               {themes.map((option) => (
                 <span
@@ -295,7 +295,7 @@ const currentLanguage =
           data-comments-event={COMMENTS_PREFERENCE_EVENT}
           hidden
         >
-          <details class="site-menu">
+          <details class="site-menu disclosure-motion">
             <summary
               class="nav-link"
               aria-label={t(locale, "text-action-settings")}
@@ -1089,8 +1089,10 @@ const currentLanguage =
     opacity: 0.6;
   }
 
-  /* `display: none` is Bootstrap's own value for a closed dropdown, so the open
-     state is one rule rather than a second component. */
+  /* `display: none` is Bootstrap's own value for a closed dropdown. Outside the
+     disclosure gate, and under reduced motion, opening is this one display
+     rule; inside the gate the wide menu keeps `display: block` and
+     `::details-content` owns the visibility instead. */
   .site-menu > .dropdown-menu {
     inset-block-start: 100%;
     inset-inline-start: 0;
@@ -1112,6 +1114,33 @@ const currentLanguage =
 
   .site-menu[open] > .dropdown-menu {
     display: block;
+  }
+
+  /* Inside the gate the wide menu stays displayed so the shared
+     `::details-content` transition can own show and hide on close. The
+     `[open]` rule above is still the whole display switch outside the gate and
+     under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) and
+      (transition-behavior: allow-discrete) {
+      .site-menu:not(.site-menu-panel) {
+        --shar-disclosure-duration: var(--shar-duration-md);
+      }
+
+      .site-menu:not(.site-menu-panel) > .dropdown-menu {
+        display: block;
+        opacity: 0;
+        transform: translateY(-0.25rem);
+        transition:
+          opacity var(--shar-disclosure-duration) ease,
+          transform var(--shar-disclosure-duration) ease;
+      }
+
+      .site-menu:not(.site-menu-panel)[open] > .dropdown-menu {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   }
 
   /* The trigger shows the chosen theme's glyph and label, which is CSS reading
