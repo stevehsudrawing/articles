@@ -59,6 +59,35 @@ html {
   }
 }
 
+/* --- Disclosure motion ---
+   Opening animates under the feature gate. Closing also animates only where
+   `interactivity: inert` can keep the already-closed content out of focus and
+   hit testing while it is still painted; elsewhere it closes instantly. The
+   component chooses the pace through `--shar-disclosure-duration`. Motion is
+   declared only when the reader has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) and
+    (transition-behavior: allow-discrete) {
+    .disclosure-motion[open]::details-content {
+      transition-property: content-visibility;
+      transition-duration: var(--shar-disclosure-duration, 0s);
+      transition-behavior: allow-discrete;
+    }
+
+    @supports (interactivity: inert) {
+      .disclosure-motion:not([open])::details-content {
+        transition-property: content-visibility;
+        transition-duration: var(--shar-disclosure-duration, 0s);
+        transition-behavior: allow-discrete;
+      }
+
+      .disclosure-motion:not([open]) > :not(summary) {
+        interactivity: inert;
+      }
+    }
+  }
+}
+
 /* --- Scrollbar --- */
 
 /* The standard property inherits, so the root's one declaration gives every

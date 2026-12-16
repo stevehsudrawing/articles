@@ -338,7 +338,7 @@ const currentLanguage =
       </ul>
 
       <details
-        class="site-menu site-menu-panel site-menu-settings d-md-none"
+        class="site-menu site-menu-panel site-menu-settings disclosure-motion d-md-none"
         id="site-settings"
         name="site-menu"
       >
@@ -452,7 +452,7 @@ const currentLanguage =
         </div>
       </details>
       <details
-        class="site-menu site-menu-panel site-menu-nav d-md-none"
+        class="site-menu site-menu-panel site-menu-nav disclosure-motion d-md-none"
         id="site-nav"
         name="site-menu"
       >
@@ -1038,6 +1038,33 @@ const currentLanguage =
   .site-menu-settings > .site-panel {
     inset-inline-end: 0;
     border-inline-start: var(--shar-border);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) and
+      (transition-behavior: allow-discrete) {
+      .site-menu-panel {
+        --shar-disclosure-duration: var(--shar-duration-lg);
+      }
+
+      .site-menu-panel > .site-panel {
+        transform: translateX(100%);
+        transition: transform var(--shar-disclosure-duration) ease;
+      }
+
+      .site-menu-panel > .site-panel-scrim {
+        opacity: 0;
+        transition: opacity var(--shar-disclosure-duration) ease;
+      }
+
+      .site-menu-panel[open] > .site-panel {
+        transform: translateX(0);
+      }
+
+      .site-menu-panel[open] > .site-panel-scrim {
+        opacity: 1;
+      }
+    }
   }
 
   .site-panel .site-panel-group {
