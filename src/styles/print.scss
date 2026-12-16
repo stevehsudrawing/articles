@@ -302,6 +302,12 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     display: none !important;
   }
 
+  @supports selector(::details-content) {
+    .figure-credit::details-content {
+      transition: none !important;
+    }
+  }
+
   .figure-credit-panel {
     position: static !important;
     display: block !important;
@@ -312,6 +318,9 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     border: 0 !important;
     background: none !important;
     box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   .figure-lightbox {

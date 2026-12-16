@@ -660,6 +660,38 @@ html:has(.figure-lightbox[open]) {
   inset-block-end: 100%;
 }
 
+/* The caption card enters downward from its icon and the lightbox card enters
+   upward from the toolbar; the shared rule owns visibility and the close. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) and
+    (transition-behavior: allow-discrete) {
+    .figure-credit {
+      --shar-disclosure-duration: var(--shar-duration-md);
+    }
+
+    .figure-credit > .figure-credit-panel {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+      transition:
+        opacity var(--shar-disclosure-duration) ease,
+        transform var(--shar-disclosure-duration) ease;
+    }
+
+    .figure-credit[open] > .figure-credit-panel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .figure-credit--up > .figure-credit-panel {
+      transform: translateY(0.25rem);
+    }
+
+    .figure-credit--up[open] > .figure-credit-panel {
+      transform: translateY(0);
+    }
+  }
+}
+
 /* --- Focus ---
    An outline rather than a shadow. Bootstrap's `.btn:focus-visible` sets
    `outline: 0` and a box-shadow ring, and it is the more specific selector, so

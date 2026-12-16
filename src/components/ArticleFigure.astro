@@ -110,7 +110,7 @@ const figureView = t(locale, "text-figure-view");
         </span>
       )}
       {attributed && (
-        <details class="figure-credit">
+        <details class="figure-credit disclosure-motion">
           <summary class="figure-credit-summary" aria-label={figureInfo}>
             <span class="figure-credit-icon" aria-hidden="true">
               <Icon name="info" />
@@ -135,7 +135,7 @@ const figureView = t(locale, "text-figure-view");
         <div class="container">
           <div class="figure-lightbox-secondary">
             {attributed && (
-              <details class="figure-credit figure-credit--up">
+              <details class="figure-credit figure-credit--up disclosure-motion">
                 <summary
                   class="figure-credit-summary"
                   title={figureInfo}
