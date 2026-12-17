@@ -443,7 +443,7 @@ a:active {
   border: var(--shar-border);
   border-radius: var(--bs-border-radius);
   background: var(--bs-body-bg);
-  box-shadow: var(--bs-box-shadow);
+  box-shadow: var(--bs-box-shadow-sm);
   font-size: var(--shar-font-size-sm);
   text-align: start;
 }
@@ -1493,7 +1493,7 @@ code.color-code::after {
 .dropdown-menu {
   --bs-dropdown-link-active-bg: var(--bs-primary);
   --bs-dropdown-link-active-color: var(--shar-primary-contrast);
-  box-shadow: var(--bs-box-shadow);
+  box-shadow: var(--bs-box-shadow-sm);
 }
 
 .dropdown-header {

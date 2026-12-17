@@ -934,19 +934,18 @@ const currentLanguage =
     /* Bootstrap pads a `.navbar-brand` by 5 px top and bottom for a text mark.
        This one is a glyph, and a box with 5 px of slack inside the fill is not
        the glyph's box. */
-    padding: 0;
-    outline: 0.2rem solid rgba(var(--bs-primary-rgb), 0);
-    outline-offset: 0;
-    transition:
-      background-color var(--shar-duration-xs) linear,
-      outline-color var(--shar-duration-xs) linear;
+    padding: var(--shar-space-xs);
+    transition: background-color var(--shar-duration-xs) linear;
   }
 
   .site-header-brand:hover,
   .site-header-brand:focus-visible,
   .site-header-brand:active {
     background-color: var(--bs-primary);
-    outline: 0.2rem solid rgba(var(--bs-primary-rgb), 1);
+  }
+
+  .site-header-brand:focus-visible {
+    outline: none;
   }
 
   .site-header-mark {
