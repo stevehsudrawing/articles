@@ -79,6 +79,12 @@
   --shar-space-xl: 1rem;
   --shar-space-2xl: 1.5rem;
 
+  /* The disclosure travel distance: the wide header menus, the figure-credit
+     cards and the article tools panels share this offset, and each rule adds
+     the sign for its direction. It is a role over one spacing step, not a step
+     of the ladder itself. */
+  --shar-space-animation-offset: var(--shar-space-md);
+
   /* The two small text sizes, the main site's `--shlh-font-size-*` steps. At
      the 16 px root:
 

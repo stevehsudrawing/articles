@@ -590,7 +590,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
       .article-tools-disclosure > :not(summary) {
         opacity: 0;
-        transform: translateY(0.25rem);
+        transform: translateY(var(--shar-space-animation-offset));
         transition:
           opacity var(--shar-disclosure-duration) ease,
           transform var(--shar-disclosure-duration) ease;
@@ -606,7 +606,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       @keyframes shar-article-tools-panel-in {
         from {
           opacity: 0;
-          transform: translateY(0.25rem);
+          transform: translateY(var(--shar-space-animation-offset));
         }
 
         to {

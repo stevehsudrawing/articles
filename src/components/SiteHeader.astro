@@ -1134,7 +1134,7 @@ const currentLanguage =
       .site-menu:not(.site-menu-panel) > .dropdown-menu {
         display: block;
         opacity: 0;
-        transform: translateY(-0.25rem);
+        transform: translateY(calc(-1 * var(--shar-space-animation-offset)));
         transition:
           opacity var(--shar-disclosure-duration) ease,
           transform var(--shar-disclosure-duration) ease;
@@ -1149,7 +1149,7 @@ const currentLanguage =
       @keyframes shar-menu-in {
         from {
           opacity: 0;
-          transform: translateY(-0.25rem);
+          transform: translateY(calc(-1 * var(--shar-space-animation-offset)));
         }
 
         to {
