@@ -459,6 +459,18 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     background-color: var(--shar-primary-active);
   }
 
+  /* The fill fades between the state colors; geometry stays put. The guard
+     keeps reduced-motion readers on the instant swap. */
+  @media (prefers-reduced-motion: no-preference) {
+    .article-tools-size-range::-webkit-slider-thumb {
+      transition: background-color var(--shar-duration-sm) ease-in-out;
+    }
+
+    .article-tools-size-range::-moz-range-thumb {
+      transition: background-color var(--shar-duration-sm) ease-in-out;
+    }
+  }
+
   /* The labels are the ticks. The row is inset by half the thumb's width so its
      ends coincide with the thumb's center at either extreme; every label
      centers on its tick, including the end labels, which extend into the

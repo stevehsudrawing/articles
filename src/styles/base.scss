@@ -525,6 +525,16 @@ a:active {
   pointer-events: none;
 }
 
+/* The color fade is the only motion the control gains: the disabled opacity
+   stays immediate, and the guard keeps reduced-motion readers on an instant
+   swap. The class is shared with the figure lightbox toolbar, so both toolbars
+   fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .article-tools-control {
+    transition: color var(--shar-duration-sm) ease-in-out;
+  }
+}
+
 .article-tools-icon {
   display: inline-flex;
 }
