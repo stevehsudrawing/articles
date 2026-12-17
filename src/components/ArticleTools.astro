@@ -2,7 +2,11 @@
 import Icon from "./Icon.astro";
 import type { Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
-import { DEFAULT_READING_SCALE, READING_SCALES } from "../reading";
+import {
+  DEFAULT_READING_SCALE,
+  READING_SCALES,
+  readingScalePercent,
+} from "../reading";
 
 interface Props {
   /** The locale whose copy labels every control. */
@@ -28,11 +32,12 @@ interface Props {
 // The component holds no script: it is rendered twice, so the behavior belongs
 // to `Article.astro`, which renders both copies.
 //
-// Five of the six controls write document state or the clipboard, so without a
-// script they are buttons that do nothing: they ship `hidden` and the page's
-// script reveals every `[data-needs-script]`. The two that carry neither need no
-// script - the anchor's `#top` fragment resolves to the document top with no
-// element named for it, and the progress indicator is a scroll-driven animation.
+// The four controls that write document state or the clipboard - copy, the
+// reading-size disclosure, the face and the view - do nothing without a script:
+// they ship `hidden` and the page's script reveals every `[data-needs-script]`.
+// The two that carry neither need no script - the anchor's `#top` fragment
+// resolves to the document top with no element named for it, and the progress
+// indicator is a scroll-driven animation.
 const { locale, placement } = Astro.props;
 
 const backToTop = t(locale, "text-action-back-to-top");
@@ -41,12 +46,15 @@ const copyLink = t(locale, "text-action-copy-link");
 const fontDecrease = t(locale, "text-action-font-decrease");
 const fontIncrease = t(locale, "text-action-font-increase");
 const fontSerif = t(locale, "text-action-font-serif");
+const fontSize = t(locale, "text-label-font-scale");
 
 // The steps reach the page's inline script through the bar's own attributes,
 // because an inline script cannot import. Both copies carry the same pair, from
-// this one list.
+// this one list; the slider's value is the index of the chosen step.
 const readingSteps = READING_SCALES.join(" ");
 const readingDefault = String(DEFAULT_READING_SCALE);
+const readingDefaultIndex = READING_SCALES.indexOf(DEFAULT_READING_SCALE);
+const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 ---
 
 <div
@@ -101,32 +109,69 @@ const readingDefault = String(DEFAULT_READING_SCALE);
       <Icon name="check" />
     </span>
   </button>
-  <button
-    class="article-tools-control"
-    type="button"
-    data-reading-step="-1"
+  <details
+    class="article-tools-size disclosure-motion"
     data-needs-script
     hidden
-    aria-label={fontDecrease}
-    title={fontDecrease}
   >
-    <span class="article-tools-icon" aria-hidden="true">
-      <Icon name="textDecrease" />
-    </span>
-  </button>
-  <button
-    class="article-tools-control"
-    type="button"
-    data-reading-step="1"
-    data-needs-script
-    hidden
-    aria-label={fontIncrease}
-    title={fontIncrease}
-  >
-    <span class="article-tools-icon" aria-hidden="true">
-      <Icon name="textIncrease" />
-    </span>
-  </button>
+    <summary
+      class="article-tools-control"
+      aria-label={fontSize}
+      title={fontSize}
+    >
+      <span class="article-tools-icon" aria-hidden="true">
+        <Icon name="formatSize" />
+      </span>
+    </summary>
+    <div class="article-tools-size-panel">
+      <button
+        class="article-tools-control"
+        type="button"
+        data-reading-step="-1"
+        aria-label={fontDecrease}
+        title={fontDecrease}
+      >
+        <span class="article-tools-icon" aria-hidden="true">
+          <Icon name="remove" />
+        </span>
+      </button>
+      <div class="article-tools-size-track">
+        <input
+          class="article-tools-size-range"
+          type="range"
+          data-reading-slider
+          min="0"
+          max={READING_SCALES.length - 1}
+          step="1"
+          value={readingDefaultIndex}
+          aria-label={fontSize}
+          aria-valuetext={readingDefaultPercent}
+        />
+        <div class="article-tools-size-scale font-tnum">
+          {READING_SCALES.map((scale, index) => (
+            <span
+              class="article-tools-size-label"
+              data-reading-label={index}
+              data-current={index === readingDefaultIndex ? "true" : "false"}
+            >
+              {readingScalePercent(scale)}%
+            </span>
+          ))}
+        </div>
+      </div>
+      <button
+        class="article-tools-control"
+        type="button"
+        data-reading-step="1"
+        aria-label={fontIncrease}
+        title={fontIncrease}
+      >
+        <span class="article-tools-icon" aria-hidden="true">
+          <Icon name="add" />
+        </span>
+      </button>
+    </div>
+  </details>
   <button
     class="article-tools-control"
     type="button"
@@ -259,6 +304,207 @@ const readingDefault = String(DEFAULT_READING_SCALE);
 
   /* `.article-tools-control` and `.article-tools-icon` are shared with the
      figure's lightbox toolbar, so their box lives in `base.scss`. */
+
+  /* The reading-size disclosure: one summary in the bar's row and a panel that
+     opens above it. The panel is absolutely positioned against the sticky bar
+     itself, which is already a containing block, so the placement, the
+     breakpoint and the comfortable view need no measurement. */
+  .article-tools-size {
+    position: static;
+  }
+
+  .article-tools-size > summary {
+    list-style: none;
+  }
+
+  .article-tools-size > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .article-tools-size-panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% + var(--shar-space-xs));
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--shar-space-sm);
+    width: auto;
+    margin-inline: 0;
+    padding: var(--shar-space-sm);
+    border: var(--shar-border);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow);
+    font-size: var(--shar-font-size-sm);
+  }
+
+  .article-tools-size-panel > .article-tools-control {
+    flex: none;
+  }
+
+  /* Below `md` the panel fills the dock bar. From `md` up it is 20rem and
+     centered by its auto margins; the horizontal centering cannot use a
+     transform because the disclosure motion owns `transform`. Only the rail
+     copy, at `xl` and above in the normal view, aligns to the bar's right
+     edge. */
+  @media (min-width: 768px) {
+    .article-tools-size-panel {
+      width: 20rem;
+      max-inline-size: calc(100vw - 2 * var(--shar-space-lg));
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .article-tools--rail .article-tools-size-panel {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      margin-inline: 0;
+    }
+  }
+
+  .article-tools-size-track {
+    --shar-article-tools-range-track-size: 0.25rem;
+    --shar-article-tools-range-thumb-size: 1rem;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* The native range keeps its keyboard behavior and its accessible value; only
+     its drawing and its 44 px hit box are set here. The WebKit thumb needs the
+     negative margin to sit on the middle of the thin track. */
+  .article-tools-size-range {
+    display: block;
+    inline-size: 100%;
+    block-size: 2.75rem;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .article-tools-size-range::-webkit-slider-runnable-track {
+    block-size: var(--shar-article-tools-range-track-size);
+    border-radius: 0;
+    background-color: var(--bs-border-color);
+  }
+
+  .article-tools-size-range::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--shar-article-tools-range-thumb-size);
+    block-size: var(--shar-article-tools-range-thumb-size);
+    margin-block-start: calc(
+      (
+          var(--shar-article-tools-range-track-size) -
+            var(--shar-article-tools-range-thumb-size)
+        ) /
+        2
+    );
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--bs-primary);
+  }
+
+  .article-tools-size-range::-moz-range-track {
+    block-size: var(--shar-article-tools-range-track-size);
+    border: 0;
+    border-radius: 0;
+    background-color: var(--bs-border-color);
+  }
+
+  .article-tools-size-range::-moz-range-thumb {
+    inline-size: var(--shar-article-tools-range-thumb-size);
+    block-size: var(--shar-article-tools-range-thumb-size);
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--bs-primary);
+  }
+
+  /* The labels are the ticks. The row is inset by half the thumb so its ends
+     coincide with the thumb's center at either extreme; every label centers on
+     its tick, including the end labels, which extend into the panel's inline
+     padding on the row below the buttons. */
+  .article-tools-size-scale {
+    position: relative;
+    block-size: 1.25rem;
+    margin-inline: calc(var(--shar-article-tools-range-thumb-size) / 2);
+    font-size: var(--shar-font-size-xs);
+    line-height: 1.25rem;
+    color: var(--bs-secondary-color);
+  }
+
+  .article-tools-size-label {
+    position: absolute;
+    inset-block-start: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .article-tools-size-label:nth-child(1) {
+    inset-inline-start: 0;
+  }
+
+  .article-tools-size-label:nth-child(2) {
+    inset-inline-start: 25%;
+  }
+
+  .article-tools-size-label:nth-child(3) {
+    inset-inline-start: 50%;
+  }
+
+  .article-tools-size-label:nth-child(4) {
+    inset-inline-start: 75%;
+  }
+
+  .article-tools-size-label:nth-child(5) {
+    inset-inline-start: 100%;
+  }
+
+  .article-tools-size-label[data-current="true"] {
+    color: var(--bs-body-color);
+    font-weight: 600;
+  }
+
+  /* The shared `disclosure-motion` rule owns the closed content's visibility
+     and inertness; the panel enters from below its final position, like the
+     lightbox figure-credit card. The keyframe covers the first open after a
+     fresh page load, where closed content has not been rendered yet. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) and
+      (transition-behavior: allow-discrete) {
+      .article-tools-size {
+        --shar-disclosure-duration: var(--shar-duration-md);
+      }
+
+      .article-tools-size > .article-tools-size-panel {
+        opacity: 0;
+        transform: translateY(0.25rem);
+        transition:
+          opacity var(--shar-disclosure-duration) ease,
+          transform var(--shar-disclosure-duration) ease;
+      }
+
+      .article-tools-size[open] > .article-tools-size-panel {
+        opacity: 1;
+        transform: translateY(0);
+        animation: article-tools-panel-in var(--shar-disclosure-duration) ease;
+      }
+
+      @keyframes article-tools-panel-in {
+        from {
+          opacity: 0;
+          transform: translateY(0.25rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  }
 
   /* The copy control's confirmation: one button, two glyphs, and one attribute
      on the button deciding which is drawn. Both copies of the button carry it,
@@ -440,6 +686,22 @@ const readingDefault = String(DEFAULT_READING_SCALE);
     }
 
     .article-tools-line {
+      background-color: Highlight;
+    }
+
+    .article-tools-size-range::-webkit-slider-runnable-track {
+      background-color: GrayText;
+    }
+
+    .article-tools-size-range::-webkit-slider-thumb {
+      background-color: Highlight;
+    }
+
+    .article-tools-size-range::-moz-range-track {
+      background-color: GrayText;
+    }
+
+    .article-tools-size-range::-moz-range-thumb {
       background-color: Highlight;
     }
   }

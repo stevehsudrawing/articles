@@ -1,24 +1,24 @@
 /**
  * The article's reading size.
  *
- * A reader steps the prose through these scales with the article tools bar, and
- * the rules in `base.scss` multiply the body's size and every heading level by
- * the chosen one. Only `.article-body` reads it: the hero, the contents, the bar
- * and the site chrome keep their own sizes.
+ * A reader chooses the prose's scale with the article tools bar's slider and
+ * its step buttons, and the rules in `base.scss` multiply the body's size and
+ * every heading level by the chosen one. Only `.article-body` reads it: the
+ * hero, the contents, the bar and the site chrome keep their own sizes.
  *
- * The steps are one fact with one home. The markup renders them as data
- * attributes for the page's inline script - an inline script cannot import - and
- * the layout renders the default as the status region's first text, so nothing
- * can disagree about what 100 percent is.
+ * The steps are one fact with one home. The markup renders the same list as
+ * the slider's indexed choices and as data attributes for the page's inline
+ * script - an inline script cannot import - and the layout renders the default
+ * as the status region's first text, so nothing can disagree about what 100
+ * percent is.
  */
 
 /**
- * The sizes a reader can choose, ascending, with `1` - untransformed - in the
- * middle.
+ * The sizes a reader can choose, ascending.
  *
- * Five steps rather than a slider: the bar has room for two controls, and `A-`
- * pressed four times already returns to 100 percent, so no reset control is
- * needed.
+ * The slider, the two step buttons and the percentage labels all read this
+ * list, so the slider's index always selects one of these values exactly and
+ * the labels cannot drift from the sizes.
  */
 export const READING_SCALES = [0.9, 1, 1.1, 1.2, 1.3] as const;
 

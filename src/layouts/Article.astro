@@ -267,11 +267,12 @@ const indexable = isIndexable({ draft: article.data.draft });
       const root = document.documentElement;
       if (!bar) return;
 
-      // The five controls that write document state or the clipboard are the
+      // The four controls that write document state or the clipboard - the copy
+      // control, the reading-size disclosure, the face and the view - are the
       // script's, so the markup ships them hidden and this is what shows them.
       // The anchor to the document top and the scroll-driven progress indicator
       // need no script and are not marked, so a reader without one keeps a bar
-      // with those two rather than five buttons that do nothing. The bar is
+      // with those two rather than four controls that do nothing. The bar is
       // still rendered, which is why its height, `scroll-padding-bottom` and the
       // contents' `max-height` stay true either way.
       for (const control of document.querySelectorAll("[data-needs-script]")) {
@@ -280,6 +281,10 @@ const indexable = isIndexable({ draft: article.data.draft });
 
       const steps = bar.dataset.readingSteps.split(" ").map(Number);
       const fallback = steps.indexOf(Number(bar.dataset.readingDefault));
+      const readingSliders = document.querySelectorAll("[data-reading-slider]");
+      const readingLabels = document.querySelectorAll("[data-reading-label]");
+      const stepControls = document.querySelectorAll("[data-reading-step]");
+      const sizeDisclosures = document.querySelectorAll(".article-tools-size");
 
       // The current step is read back from the document, so the two copies and
       // a later script share one source of truth. String comparison, because
@@ -291,20 +296,33 @@ const indexable = isIndexable({ draft: article.data.draft });
         return index === -1 ? fallback : index;
       };
 
-      const apply = (index) => {
+      const apply = (index, announce) => {
         const scale = String(steps[index]);
+        const percent = Math.round(steps[index] * 100) + "%";
         root.dataset.readingScale = scale;
         root.style.setProperty("--shar-reading-scale", scale);
 
-        for (const control of document.querySelectorAll(
-          "[data-reading-step]",
-        )) {
+        for (const control of stepControls) {
           const direction = Number(control.dataset.readingStep);
           const done = direction < 0 ? index === 0 : index === steps.length - 1;
           control.setAttribute("aria-disabled", String(done));
         }
 
-        if (status) status.textContent = Math.round(steps[index] * 100) + "%";
+        for (const slider of readingSliders) {
+          slider.value = String(index);
+          slider.setAttribute("aria-valuetext", percent);
+        }
+
+        for (const label of readingLabels) {
+          label.dataset.current = String(
+            Number(label.dataset.readingLabel) === index,
+          );
+        }
+
+        // The range already announces its own value through `aria-valuetext`;
+        // writing the shared live region on every slider input would say the
+        // same change twice. Only the step buttons pass `true`.
+        if (announce && status) status.textContent = percent;
       };
 
       // The view is a second branch of the same handler, for the same reason as
@@ -314,6 +332,8 @@ const indexable = isIndexable({ draft: article.data.draft });
 
       const setView = (comfort) => {
         const pressed = document.activeElement.closest("[data-view-toggle]");
+
+        for (const size of sizeDisclosures) size.open = false;
 
         if (comfort) {
           root.dataset.readingView = "comfort";
@@ -350,6 +370,49 @@ const indexable = isIndexable({ draft: article.data.draft });
         if (narrow.matches && root.dataset.readingView === "comfort") {
           setView(false);
         }
+      });
+
+      // The reading-size disclosure is a native `<details>`, so it opens and
+      // closes without this script. A press outside, Escape, the other copy
+      // opening and a change of the copy layout close it here. `pointerdown`
+      // rather than `click` keeps a slider drag from closing the panel when the
+      // pointer is released outside it.
+      document.addEventListener("pointerdown", (event) => {
+        const target = event.target instanceof Node ? event.target : null;
+        if (!target) return;
+        for (const size of sizeDisclosures) {
+          if (size.open && !size.contains(target)) size.open = false;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        let closed = false;
+        for (const size of sizeDisclosures) {
+          if (!size.open) continue;
+          const hadFocus = size.contains(document.activeElement);
+          size.open = false;
+          if (hadFocus) size.querySelector("summary")?.focus();
+          closed = true;
+        }
+        if (closed) event.preventDefault();
+      });
+
+      for (const size of sizeDisclosures) {
+        size.addEventListener("toggle", () => {
+          if (!size.open) return;
+          for (const other of sizeDisclosures) {
+            if (other !== size && other.open) other.open = false;
+          }
+        });
+      }
+
+      // The rail copy only exists above `xl` in the normal view; closing both
+      // copies at the crossing keeps a panel opened in one copy from
+      // reappearing open when the reader widens or narrows again.
+      const wide = matchMedia("(min-width: 1200px)");
+      wide.addEventListener("change", () => {
+        for (const size of sizeDisclosures) size.open = false;
       });
 
       // The copy control's confirmation window: long enough to be noticed,
@@ -469,7 +532,15 @@ const indexable = isIndexable({ draft: article.data.draft });
         // the range is guarded here as well.
         const next = current() + Number(control.dataset.readingStep);
         if (next < 0 || next >= steps.length) return;
-        apply(next);
+        apply(next, true);
+      });
+
+      document.addEventListener("input", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const slider = target.closest("[data-reading-slider]");
+        if (!(slider instanceof HTMLInputElement)) return;
+        apply(Number(slider.value), false);
       });
     })();
 

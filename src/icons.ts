@@ -1,6 +1,7 @@
 // The extracted Material Symbols glyphs, imported once so every component reads
 // the same set. `?raw` keeps the SVG's `currentColor` fill, which is the whole
 // reason the glyphs are inlined rather than served as files.
+import add from "./assets/icons/add.svg?raw";
 import arrowDropDown from "./assets/icons/arrow_drop_down.svg?raw";
 import arrowOutward from "./assets/icons/arrow_outward.svg?raw";
 import arrowUpward from "./assets/icons/arrow_upward.svg?raw";
@@ -16,6 +17,7 @@ import contentCopy from "./assets/icons/content_copy.svg?raw";
 import contrast from "./assets/icons/contrast.svg?raw";
 import darkMode from "./assets/icons/dark_mode.svg?raw";
 import firstPage from "./assets/icons/first_page.svg?raw";
+import formatSize from "./assets/icons/format_size.svg?raw";
 import info from "./assets/icons/info.svg?raw";
 import keyboardReturn from "./assets/icons/keyboard_return.svg?raw";
 import language from "./assets/icons/language.svg?raw";
@@ -28,19 +30,19 @@ import menu from "./assets/icons/menu.svg?raw";
 import openInFull from "./assets/icons/open_in_full.svg?raw";
 import openInNew from "./assets/icons/open_in_new.svg?raw";
 import person from "./assets/icons/person.svg?raw";
+import remove from "./assets/icons/remove.svg?raw";
 import report from "./assets/icons/report.svg?raw";
 import rssFeed from "./assets/icons/rss_feed.svg?raw";
 import serifFill from "./assets/icons/serif-fill.svg?raw";
 import serif from "./assets/icons/serif.svg?raw";
 import settingsFill from "./assets/icons/settings-fill.svg?raw";
 import smsFailed from "./assets/icons/sms_failed.svg?raw";
-import textDecrease from "./assets/icons/text_decrease.svg?raw";
-import textIncrease from "./assets/icons/text_increase.svg?raw";
 import update from "./assets/icons/update.svg?raw";
 import warning from "./assets/icons/warning.svg?raw";
 
 /** The glyphs the site uses, by the name the extraction tool wrote. */
 export const ICONS = {
+  add,
   arrowDropDown,
   arrowOutward,
   arrowUpward,
@@ -56,6 +58,7 @@ export const ICONS = {
   contrast,
   darkMode,
   firstPage,
+  formatSize,
   info,
   keyboardReturn,
   language,
@@ -68,14 +71,13 @@ export const ICONS = {
   openInFull,
   openInNew,
   person,
+  remove,
   report,
   rssFeed,
   serifFill,
   serif,
   settingsFill,
   smsFailed,
-  textDecrease,
-  textIncrease,
   update,
   warning,
 } as const;
