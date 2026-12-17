@@ -93,22 +93,25 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       <Icon name="arrowUpward" />
     </span>
   </a>
+
   <button
     class="article-tools-control"
     type="button"
-    data-copy-link
+    data-face-toggle
     data-needs-script
     hidden
-    aria-label={copyLink}
-    title={copyLink}
+    aria-pressed="false"
+    aria-label={fontSerif}
+    title={fontSerif}
   >
-    <span class="article-tools-icon" data-copy-icon aria-hidden="true">
-      <Icon name="contentCopy" />
+    <span class="article-tools-icon" data-face-outline aria-hidden="true">
+      <Icon name="serif" />
     </span>
-    <span class="article-tools-icon" data-copied-icon aria-hidden="true">
-      <Icon name="check" />
+    <span class="article-tools-icon" data-face-filled aria-hidden="true">
+      <Icon name="serifFill" />
     </span>
   </button>
+
   <details
     class="article-tools-size disclosure-motion"
     data-needs-script
@@ -175,23 +178,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       </button>
     </div>
   </details>
-  <button
-    class="article-tools-control"
-    type="button"
-    data-face-toggle
-    data-needs-script
-    hidden
-    aria-pressed="false"
-    aria-label={fontSerif}
-    title={fontSerif}
-  >
-    <span class="article-tools-icon" data-face-outline aria-hidden="true">
-      <Icon name="serif" />
-    </span>
-    <span class="article-tools-icon" data-face-filled aria-hidden="true">
-      <Icon name="serifFill" />
-    </span>
-  </button>
+
   <button
     class="article-tools-control"
     type="button"
@@ -209,6 +196,24 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       <Icon name="openInFull" />
     </span>
   </button>
+
+  <button
+    class="article-tools-control"
+    type="button"
+    data-copy-link
+    data-needs-script
+    hidden
+    aria-label={copyLink}
+    title={copyLink}
+  >
+    <span class="article-tools-icon" data-copy-icon aria-hidden="true">
+      <Icon name="contentCopy" />
+    </span>
+    <span class="article-tools-icon" data-copied-icon aria-hidden="true">
+      <Icon name="check" />
+    </span>
+  </button>
+
   <div class="article-tools-line" aria-hidden="true"></div>
 </div>
 
