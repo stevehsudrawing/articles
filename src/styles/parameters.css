@@ -3,8 +3,8 @@
 
    A value lives here once its consumers exist; the rest arrive with the
    component that needs them. Two ladders are the exception: the spacing steps
-   and the duration steps are the main site's, copied whole, so both sites
-   share the same names and values and a step waits for its first caller.
+   are the main site's, copied whole, and the duration steps are the blog's
+   five-step ladder, kept whole so a step waits for its first caller.
    ========================================================================== */
 
 :root {
@@ -108,12 +108,14 @@
   /* The focus ring is a hard outline, never a shadow. */
   --shar-focus-ring-width: 2px;
 
-  /* Durations - the main site's `--shlh-duration-*` ladder copied whole:
-        sm  0.1s
+  /* Durations - the five-step ladder:
+        xs  0.1s
+        sm  0.15s
         md  0.2s
         lg  0.3s
         xl  0.5s */
-  --shar-duration-sm: 0.1s;
+  --shar-duration-xs: 0.1s;
+  --shar-duration-sm: 0.15s;
   --shar-duration-md: 0.2s;
   --shar-duration-lg: 0.3s;
   --shar-duration-xl: 0.5s;

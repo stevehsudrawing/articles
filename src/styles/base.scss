@@ -231,8 +231,8 @@ a:active {
   margin: calc(var(--bs-card-border-width) / 2);
   outline: var(--bs-card-border-width) solid var(--bs-card-border-color);
   transition:
-    background-color var(--shar-duration-sm) ease-in-out,
-    outline var(--shar-duration-sm) ease-in-out;
+    background-color var(--shar-duration-xs) ease-in-out,
+    outline var(--shar-duration-xs) ease-in-out;
 }
 
 .card:hover {
@@ -1250,7 +1250,7 @@ code.color-code::after {
 @media (min-width: 1200px) {
   .heading-anchor {
     opacity: 0;
-    transition: opacity var(--shar-duration-sm) ease;
+    transition: opacity var(--shar-duration-xs) ease;
   }
 
   .heading-with-anchor:hover .heading-anchor,
