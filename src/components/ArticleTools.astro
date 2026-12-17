@@ -366,14 +366,25 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   .article-tools-size-track {
     --shar-article-tools-range-track-size: 0.25rem;
-    --shar-article-tools-range-thumb-size: 1rem;
+    --shar-article-tools-range-thumb-width: 0.875rem;
+    --shar-article-tools-range-thumb-height: 1.75rem;
+    --shar-article-tools-range-thumb-shape: polygon(
+      0 10%,
+      100% 10%,
+      100% 75%,
+      50% 100%,
+      0 75%
+    );
     flex: 1;
     min-inline-size: 0;
   }
 
   /* The native range keeps its keyboard behavior and its accessible value; only
-     its drawing and its 44 px hit box are set here. The WebKit thumb needs the
-     negative margin to sit on the middle of the thin track. */
+     its drawing and its 44 px hit box are set here. The thumb box is 1:2 and
+     both engines center it on the thin track; the polygon leaves a small top
+     inset, puts the shoulders 7 px below the track and makes the 7 px point a
+     right angle. The WebKit thumb still needs the negative margin to put its
+     center on the track. */
   .article-tools-size-range {
     display: block;
     inline-size: 100%;
@@ -393,18 +404,19 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   .article-tools-size-range::-webkit-slider-thumb {
     appearance: none;
-    inline-size: var(--shar-article-tools-range-thumb-size);
-    block-size: var(--shar-article-tools-range-thumb-size);
+    inline-size: var(--shar-article-tools-range-thumb-width);
+    block-size: var(--shar-article-tools-range-thumb-height);
     margin-block-start: calc(
       (
           var(--shar-article-tools-range-track-size) -
-            var(--shar-article-tools-range-thumb-size)
+            var(--shar-article-tools-range-thumb-height)
         ) /
         2
     );
     border: 0;
-    border-radius: 50%;
+    border-radius: 0;
     background-color: var(--bs-primary);
+    clip-path: var(--shar-article-tools-range-thumb-shape);
   }
 
   .article-tools-size-range::-moz-range-track {
@@ -415,21 +427,22 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   }
 
   .article-tools-size-range::-moz-range-thumb {
-    inline-size: var(--shar-article-tools-range-thumb-size);
-    block-size: var(--shar-article-tools-range-thumb-size);
+    inline-size: var(--shar-article-tools-range-thumb-width);
+    block-size: var(--shar-article-tools-range-thumb-height);
     border: 0;
-    border-radius: 50%;
+    border-radius: 0;
     background-color: var(--bs-primary);
+    clip-path: var(--shar-article-tools-range-thumb-shape);
   }
 
-  /* The labels are the ticks. The row is inset by half the thumb so its ends
-     coincide with the thumb's center at either extreme; every label centers on
-     its tick, including the end labels, which extend into the panel's inline
-     padding on the row below the buttons. */
+  /* The labels are the ticks. The row is inset by half the thumb's width so its
+     ends coincide with the thumb's center at either extreme; every label
+     centers on its tick, including the end labels, which extend into the
+     panel's inline padding on the row below the buttons. */
   .article-tools-size-scale {
     position: relative;
     block-size: 1.25rem;
-    margin-inline: calc(var(--shar-article-tools-range-thumb-size) / 2);
+    margin-inline: calc(var(--shar-article-tools-range-thumb-width) / 2);
     font-size: var(--shar-font-size-xs);
     line-height: 1.25rem;
     color: var(--bs-secondary-color);
