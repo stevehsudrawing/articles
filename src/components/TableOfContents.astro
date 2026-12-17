@@ -244,25 +244,25 @@ const timelineStyle = [
          `!important`. */
       :root:not([data-reading-view="comfort"]) .toc-item > a {
         text-decoration-color: transparent;
-        animation-name: toc-current-on, toc-current-off;
+        animation-name: shar-toc-current-on, shar-toc-current-off;
       }
 
       :root:not([data-reading-view="comfort"]) .toc-item > a::before {
-        animation-name: toc-rule-current-on, toc-rule-current-off;
+        animation-name: shar-toc-rule-current-on, shar-toc-rule-current-off;
       }
 
       /* The last section has no successor to turn it off, so it carries one
          animation. An empty `--shar-toc-off` would make the whole declaration
          invalid and hand both animations the document timeline. */
       :root:not([data-reading-view="comfort"]) .toc-item:last-child > a {
-        animation-name: toc-current-on;
+        animation-name: shar-toc-current-on;
         animation-timeline: var(--shar-toc-own);
       }
 
       :root:not([data-reading-view="comfort"])
         .toc-item:last-child
         > a::before {
-        animation-name: toc-rule-current-on;
+        animation-name: shar-toc-rule-current-on;
         animation-timeline: var(--shar-toc-own);
       }
     }
@@ -270,13 +270,13 @@ const timelineStyle = [
 
   /* Endpoints only: a `from` equal to the base value would be a second copy of
      the resting color, and the implicit one is already it. */
-  @keyframes toc-current-on {
+  @keyframes shar-toc-current-on {
     to {
       color: var(--bs-link-color);
     }
   }
 
-  @keyframes toc-current-off {
+  @keyframes shar-toc-current-off {
     to {
       color: var(--shar-toc-rest-color);
     }
@@ -284,14 +284,14 @@ const timelineStyle = [
 
   /* The strip's own state, on the same two timelines: the accent, and the one
      extra pixel the gutter holds for it. */
-  @keyframes toc-rule-current-on {
+  @keyframes shar-toc-rule-current-on {
     to {
       width: 2px;
       background-color: var(--bs-primary);
     }
   }
 
-  @keyframes toc-rule-current-off {
+  @keyframes shar-toc-rule-current-off {
     to {
       width: 1px;
       background-color: var(--bs-border-color);
@@ -335,7 +335,7 @@ const timelineStyle = [
        overflow. Only the animation moves inside, so the reserved border stays. */
     @supports (animation-timeline: scroll()) {
       .table-of-contents {
-        animation-name: toc-overflow-edge;
+        animation-name: shar-toc-overflow-edge;
         animation-duration: 0s;
         animation-timing-function: linear;
         animation-fill-mode: both;
@@ -348,7 +348,7 @@ const timelineStyle = [
      single 0% one, and a 0s animation with `both` then resolves to the end value
      - the base color, which is nothing. With only `to` declared, the start
      value is the transparent base and the end value is the line. */
-  @keyframes toc-overflow-edge {
+  @keyframes shar-toc-overflow-edge {
     to {
       border-bottom-color: var(--bs-border-color);
     }

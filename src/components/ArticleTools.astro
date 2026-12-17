@@ -599,10 +599,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       .article-tools-disclosure[open] > :not(summary) {
         opacity: 1;
         transform: translateY(0);
-        animation: article-tools-panel-in var(--shar-disclosure-duration) ease;
+        animation: shar-article-tools-panel-in var(--shar-disclosure-duration)
+          ease;
       }
 
-      @keyframes article-tools-panel-in {
+      @keyframes shar-article-tools-panel-in {
         from {
           opacity: 0;
           transform: translateY(0.25rem);
@@ -719,12 +720,12 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     stroke-linecap: butt;
     stroke-dasharray: 69.115;
     stroke-dashoffset: 69.115;
-    animation-name: article-tools-ring;
+    animation-name: shar-article-tools-ring;
     animation-timing-function: linear;
     animation-timeline: scroll(root block);
   }
 
-  @keyframes article-tools-ring {
+  @keyframes shar-article-tools-ring {
     from {
       stroke-dashoffset: 69.115;
     }
@@ -749,12 +750,12 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     background-color: var(--bs-primary);
     transform: scaleX(0);
     transform-origin: left;
-    animation-name: article-tools-line;
+    animation-name: shar-article-tools-line;
     animation-timing-function: linear;
     animation-timeline: scroll(root block);
   }
 
-  @keyframes article-tools-line {
+  @keyframes shar-article-tools-line {
     from {
       transform: scaleX(0);
     }
