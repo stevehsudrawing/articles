@@ -427,6 +427,12 @@ a:active {
   font-size: var(--shar-figure-credit-size);
 }
 
+/* The caption's panel opens below its summary, so its open arrow points up;
+   the lightbox toolbar's `--up` card opens above and keeps the base arrow. */
+.figure-credit[open]:not(.figure-credit--up) > summary [data-open-icon] {
+  rotate: 180deg;
+}
+
 .figure-credit-panel {
   position: absolute;
   inset-block-start: 100%;
@@ -937,6 +943,25 @@ html:has(.figure-lightbox[open]) {
   .text-icon {
     font-size: round(up, 1.125em, 2px);
   }
+}
+
+/* A summary's glyph pair swaps on the element's own state, so nothing keeps two
+   sources in step. The hidden glyph is `none`, which leaves the visible one the
+   box it had closed. The wrappers sit in grid or flex summaries, so `inline-flex`
+   computes to the same blockified box the closed glyph had and no per-component
+   svg rule is involved. The header's controls and the article summaries (the
+   reading size and the figure credits) share the pair. */
+
+[data-closed-icon] ~ [data-open-icon] {
+  display: none;
+}
+
+[open] > summary [data-closed-icon] {
+  display: none;
+}
+
+[open] > summary [data-open-icon] {
+  display: inline-flex;
 }
 
 /* --- Link marks ---

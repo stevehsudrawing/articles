@@ -19,6 +19,7 @@ import darkMode from "./assets/icons/dark_mode.svg?raw";
 import firstPage from "./assets/icons/first_page.svg?raw";
 import formatSize from "./assets/icons/format_size.svg?raw";
 import info from "./assets/icons/info.svg?raw";
+import keyboardArrowDown from "./assets/icons/keyboard_arrow_down.svg?raw";
 import keyboardReturn from "./assets/icons/keyboard_return.svg?raw";
 import language from "./assets/icons/language.svg?raw";
 import lastPage from "./assets/icons/last_page.svg?raw";
@@ -60,6 +61,7 @@ export const ICONS = {
   firstPage,
   formatSize,
   info,
+  keyboardArrowDown,
   keyboardReturn,
   language,
   lastPage,

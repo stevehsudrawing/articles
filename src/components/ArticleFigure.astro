@@ -112,8 +112,15 @@ const figureView = t(locale, "text-figure-view");
       {attributed && (
         <details class="figure-credit disclosure-motion">
           <summary class="figure-credit-summary" aria-label={figureInfo}>
-            <span class="figure-credit-icon" aria-hidden="true">
+            <span
+              class="figure-credit-icon"
+              data-closed-icon
+              aria-hidden="true"
+            >
               <Icon name="info" />
+            </span>
+            <span class="figure-credit-icon" data-open-icon aria-hidden="true">
+              <Icon name="keyboardArrowDown" />
             </span>
           </summary>
           <FigureCreditPanel
@@ -141,8 +148,19 @@ const figureView = t(locale, "text-figure-view");
                   title={figureInfo}
                   aria-label={figureInfo}
                 >
-                  <span class="figure-credit-icon" aria-hidden="true">
+                  <span
+                    class="figure-credit-icon"
+                    data-closed-icon
+                    aria-hidden="true"
+                  >
                     <Icon name="info" />
+                  </span>
+                  <span
+                    class="figure-credit-icon"
+                    data-open-icon
+                    aria-hidden="true"
+                  >
+                    <Icon name="keyboardArrowDown" />
                   </span>
                 </summary>
                 <FigureCreditPanel

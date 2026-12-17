@@ -119,8 +119,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       aria-label={fontSize}
       title={fontSize}
     >
-      <span class="article-tools-icon" aria-hidden="true">
+      <span class="article-tools-icon" data-closed-icon aria-hidden="true">
         <Icon name="formatSize" />
+      </span>
+      <span class="article-tools-icon" data-open-icon aria-hidden="true">
+        <Icon name="keyboardArrowDown" />
       </span>
     </summary>
     <div class="article-tools-size-panel">
