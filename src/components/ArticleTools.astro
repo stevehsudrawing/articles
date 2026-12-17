@@ -16,6 +16,8 @@ interface Props {
    * table of contents; `dock` is the end of `main` below `xl`.
    */
   placement: "rail" | "dock";
+  /** The article's lede, sent as the share payload's `text`. */
+  shareText: string;
 }
 
 // One component, two placements, because the two are not the same node. The
@@ -32,21 +34,23 @@ interface Props {
 // The component holds no script: it is rendered twice, so the behavior belongs
 // to `Article.astro`, which renders both copies.
 //
-// The four controls that write document state or the clipboard - copy, the
-// reading-size disclosure, the face and the view - do nothing without a script:
-// they ship `hidden` and the page's script reveals every `[data-needs-script]`.
+// The four controls that write document state or the clipboard - the share
+// dropup, the reading-size disclosure, the face and the view - do nothing
+// without a script: they ship `hidden` and the page's script reveals every
+// `[data-needs-script]`.
 // The two that carry neither need no script - the anchor's `#top` fragment
 // resolves to the document top with no element named for it, and the progress
 // indicator is a scroll-driven animation.
-const { locale, placement } = Astro.props;
+const { locale, placement, shareText } = Astro.props;
 
 const backToTop = t(locale, "text-action-back-to-top");
 const comfortView = t(locale, "text-action-view-comfort");
-const copyLink = t(locale, "text-action-copy-link");
+const copyUrl = t(locale, "text-action-copy-url");
 const fontDecrease = t(locale, "text-action-font-decrease");
 const fontIncrease = t(locale, "text-action-font-increase");
 const fontSerif = t(locale, "text-action-font-serif");
 const fontSize = t(locale, "text-label-font-scale");
+const share = t(locale, "text-action-share");
 
 // The steps reach the page's inline script through the bar's own attributes,
 // because an inline script cannot import. Both copies carry the same pair, from
@@ -113,7 +117,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   </button>
 
   <details
-    class="article-tools-size disclosure-motion"
+    class="article-tools-disclosure article-tools-size disclosure-motion"
     data-needs-script
     hidden
   >
@@ -197,22 +201,44 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     </span>
   </button>
 
-  <button
-    class="article-tools-control"
-    type="button"
-    data-copy-link
+  <details
+    class="article-tools-disclosure article-tools-share disclosure-motion"
+    data-share-menu
+    data-share-text={shareText}
     data-needs-script
     hidden
-    aria-label={copyLink}
-    title={copyLink}
   >
-    <span class="article-tools-icon" data-copy-icon aria-hidden="true">
-      <Icon name="contentCopy" />
-    </span>
-    <span class="article-tools-icon" data-copied-icon aria-hidden="true">
-      <Icon name="check" />
-    </span>
-  </button>
+    <summary class="article-tools-control" aria-label={share} title={share}>
+      <span class="article-tools-icon" data-icon-pair aria-hidden="true">
+        <span class="article-tools-icon" data-closed-icon>
+          <Icon name="share" />
+        </span>
+        <span class="article-tools-icon" data-open-icon>
+          <Icon name="keyboardArrowDown" />
+        </span>
+      </span>
+      <span class="article-tools-icon" data-copied-icon aria-hidden="true">
+        <Icon name="check" />
+      </span>
+    </summary>
+    <ul class="dropdown-menu">
+      <li>
+        <button
+          class="dropdown-item disabled"
+          type="button"
+          data-share-link
+          aria-disabled="true"
+        >
+          {share}
+        </button>
+      </li>
+      <li>
+        <button class="dropdown-item" type="button" data-copy-url>
+          {copyUrl}
+        </button>
+      </li>
+    </ul>
+  </details>
 
   <div class="article-tools-line" aria-hidden="true"></div>
 </div>
@@ -327,6 +353,33 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   .article-tools-size > summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* The share dropup: the trigger in the bar's rightmost seat and a menu that
+     opens above it. Like the reading-size disclosure, the details lives in the
+     bar and the menu is positioned against the sticky bar itself. */
+  .article-tools-share {
+    position: static;
+  }
+
+  .article-tools-share > summary {
+    list-style: none;
+  }
+
+  .article-tools-share > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .article-tools-share > .dropdown-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 100%;
+    z-index: 1;
+    /* Bootstrap's `.dropdown-menu` is `display: none` until its `.show`; here
+       the open `details` is the switch, and keeping the menu displayed inside
+       the motion gate lets `::details-content` own the fade-out. */
+    display: block;
+    max-inline-size: calc(100vw - 2 * var(--shar-space-lg));
   }
 
   .article-tools-size-panel {
@@ -531,11 +584,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   @media (prefers-reduced-motion: no-preference) {
     @supports selector(::details-content) and
       (transition-behavior: allow-discrete) {
-      .article-tools-size {
+      .article-tools-disclosure {
         --shar-disclosure-duration: var(--shar-duration-md);
       }
 
-      .article-tools-size > .article-tools-size-panel {
+      .article-tools-disclosure > :not(summary) {
         opacity: 0;
         transform: translateY(0.25rem);
         transition:
@@ -543,7 +596,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
           transform var(--shar-disclosure-duration) ease;
       }
 
-      .article-tools-size[open] > .article-tools-size-panel {
+      .article-tools-disclosure[open] > :not(summary) {
         opacity: 1;
         transform: translateY(0);
         animation: article-tools-panel-in var(--shar-disclosure-duration) ease;
@@ -563,19 +616,20 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     }
   }
 
-  /* The copy control's confirmation: one button, two glyphs, and one attribute
-     on the button deciding which is drawn. Both copies of the button carry it,
+  /* The share trigger's confirmation: the share/collapse pair inside
+     `[data-icon-pair]` and a check layered over it, with `data-copied` on the
+     details deciding which is drawn. Both copies of the dropup carry it,
      because the state lives on the document rather than in the pressed node, so
      a reader who switches placement mid-confirmation still sees the check. */
-  .article-tools-control [data-copied-icon] {
+  .article-tools-share [data-copied-icon] {
     display: none;
   }
 
-  .article-tools-control[data-copied] [data-copied-icon] {
+  .article-tools-share[data-copied] [data-copied-icon] {
     display: inline-flex;
   }
 
-  .article-tools-control[data-copied] [data-copy-icon] {
+  .article-tools-share[data-copied] [data-icon-pair] {
     display: none;
   }
 
@@ -764,6 +818,12 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     .article-tools-size-range:hover::-moz-range-thumb,
     .article-tools-size-range:active::-moz-range-thumb {
       background-color: Highlight;
+    }
+
+    /* The disabled item's Bootstrap color is replaced by the forced palette,
+       so the row keeps its muted look through the system gray. */
+    .article-tools-share .dropdown-item.disabled {
+      color: GrayText;
     }
   }
 </style>

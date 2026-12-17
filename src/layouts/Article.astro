@@ -169,7 +169,11 @@ const indexable = isIndexable({ draft: article.data.draft });
         <TableOfContents locale={locale} headings={headings} />
         {/* The rail copy's sticky containing block is this column, so the bar
             floats at the viewport bottom and settles where the article ends. */}
-        <ArticleTools locale={locale} placement="rail" />
+        <ArticleTools
+          locale={locale}
+          placement="rail"
+          shareText={article.data.description}
+        />
       </div>
       <div class="article-wrapper col-12 col-xl-8">
         <article class="article-body" id="article-body">
@@ -227,14 +231,18 @@ const indexable = isIndexable({ draft: article.data.draft });
   {/* Below `xl` this is the last child of `main`, whose bottom edge is the
       footer's top edge - which is what makes the footer lift the bar without a
       script or a measured offset. */}
-  <ArticleTools locale={locale} placement="dock" />
+  <ArticleTools
+    locale={locale}
+    placement="dock"
+    shareText={article.data.description}
+  />
 
   {/* Three live regions, one per kind of announcement: a region inside the
       component would be rendered twice and announce every change twice. They
       are hidden, so where they sit does not matter. `aria-atomic` on the first
       makes the caption part of every announcement rather than a bare "110%";
       the other two are one sentence each, and they start empty because a
-      confirmation only becomes true when a copy succeeds. */}
+      confirmation only becomes true when a copy or a share succeeds. */}
   <p class="visually-hidden" aria-live="polite" aria-atomic="true">
     {t(locale, "text-label-font-scale")}{" "}
     <span data-reading-status>
@@ -245,8 +253,9 @@ const indexable = isIndexable({ draft: article.data.draft });
   <p
     class="visually-hidden"
     aria-live="polite"
-    data-copy-status
+    data-link-status
     data-copy-message={t(locale, "text-status-link-copied")}
+    data-share-message={t(locale, "text-status-link-shared")}
   ></p>
 
   <p
@@ -267,14 +276,26 @@ const indexable = isIndexable({ draft: article.data.draft });
       const root = document.documentElement;
       if (!bar) return;
 
-      // The four controls that write document state or the clipboard - the copy
-      // control, the reading-size disclosure, the face and the view - are the
+      // The four controls that write document state or the clipboard - the share
+      // dropup, the reading-size disclosure, the face and the view - are the
       // script's, so the markup ships them hidden and this is what shows them.
       // The anchor to the document top and the scroll-driven progress indicator
       // need no script and are not marked, so a reader without one keeps a bar
       // with those two rather than four controls that do nothing. The bar is
       // still rendered, which is why its height, `scroll-padding-bottom` and the
       // contents' `max-height` stay true either way.
+
+      // The Share row ships disabled, because the Web Share API exists on some
+      // platforms only. Enabling it before the reveal keeps a browser without
+      // the API from ever painting the row as usable; the dropup and Copy URL
+      // stay available either way.
+      if (typeof navigator.share === "function") {
+        for (const link of document.querySelectorAll("[data-share-link]")) {
+          link.classList.remove("disabled");
+          link.removeAttribute("aria-disabled");
+        }
+      }
+
       for (const control of document.querySelectorAll("[data-needs-script]")) {
         control.hidden = false;
       }
@@ -284,7 +305,9 @@ const indexable = isIndexable({ draft: article.data.draft });
       const readingSliders = document.querySelectorAll("[data-reading-slider]");
       const readingLabels = document.querySelectorAll("[data-reading-label]");
       const stepControls = document.querySelectorAll("[data-reading-step]");
-      const sizeDisclosures = document.querySelectorAll(".article-tools-size");
+      const disclosures = document.querySelectorAll(
+        ".article-tools-disclosure",
+      );
 
       // The current step is read back from the document, so the two copies and
       // a later script share one source of truth. String comparison, because
@@ -333,7 +356,7 @@ const indexable = isIndexable({ draft: article.data.draft });
       const setView = (comfort) => {
         const pressed = document.activeElement.closest("[data-view-toggle]");
 
-        for (const size of sizeDisclosures) size.open = false;
+        for (const disclosure of disclosures) disclosure.open = false;
 
         if (comfort) {
           root.dataset.readingView = "comfort";
@@ -372,37 +395,38 @@ const indexable = isIndexable({ draft: article.data.draft });
         }
       });
 
-      // The reading-size disclosure is a native `<details>`, so it opens and
-      // closes without this script. A press outside, Escape, the other copy
-      // opening and a change of the copy layout close it here. `pointerdown`
-      // rather than `click` keeps a slider drag from closing the panel when the
-      // pointer is released outside it.
+      // Both bar disclosures are native `<details>`, so they open and close
+      // without this script. A press outside, Escape, the other copy opening and
+      // a change of the copy layout close them here. `pointerdown` rather than
+      // `click` keeps a slider drag from closing the panel when the pointer is
+      // released outside it.
       document.addEventListener("pointerdown", (event) => {
         const target = event.target instanceof Node ? event.target : null;
         if (!target) return;
-        for (const size of sizeDisclosures) {
-          if (size.open && !size.contains(target)) size.open = false;
+        for (const disclosure of disclosures) {
+          if (disclosure.open && !disclosure.contains(target))
+            disclosure.open = false;
         }
       });
 
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         let closed = false;
-        for (const size of sizeDisclosures) {
-          if (!size.open) continue;
-          const hadFocus = size.contains(document.activeElement);
-          size.open = false;
-          if (hadFocus) size.querySelector("summary")?.focus();
+        for (const disclosure of disclosures) {
+          if (!disclosure.open) continue;
+          const hadFocus = disclosure.contains(document.activeElement);
+          disclosure.open = false;
+          if (hadFocus) disclosure.querySelector("summary")?.focus();
           closed = true;
         }
         if (closed) event.preventDefault();
       });
 
-      for (const size of sizeDisclosures) {
-        size.addEventListener("toggle", () => {
-          if (!size.open) return;
-          for (const other of sizeDisclosures) {
-            if (other !== size && other.open) other.open = false;
+      for (const disclosure of disclosures) {
+        disclosure.addEventListener("toggle", () => {
+          if (!disclosure.open) return;
+          for (const other of disclosures) {
+            if (other !== disclosure && other.open) other.open = false;
           }
         });
       }
@@ -412,39 +436,65 @@ const indexable = isIndexable({ draft: article.data.draft });
       // reappearing open when the reader widens or narrows again.
       const wide = matchMedia("(min-width: 1200px)");
       wide.addEventListener("change", () => {
-        for (const size of sizeDisclosures) size.open = false;
+        for (const disclosure of disclosures) disclosure.open = false;
       });
 
-      // The copy control's confirmation window: long enough to be noticed,
+      // The link controls' confirmation window: long enough to be noticed,
       // short enough that the glyph is a check rather than a second state.
       const COPIED_MS = 1500;
-      const copyButtons = document.querySelectorAll("[data-copy-link]");
-      const copyStatus = document.querySelector("[data-copy-status]");
+      const shareMenus = document.querySelectorAll("[data-share-menu]");
+      const linkStatus = document.querySelector("[data-link-status]");
       let copiedTimer = 0;
 
-      const copy = async () => {
-        // Cleared before the write, so a second press is a real empty-to-text
-        // change even when the region already held the sentence.
-        if (copyStatus) copyStatus.textContent = "";
+      // Both successful actions use one confirmation: the check on both copies
+      // of the trigger and the announced sentence for the same 1.5 s. The menu's
+      // open state is not consulted, so opening or closing it while the check
+      // shows neither clears the confirmation nor restarts its timer.
+      const confirmLink = (message) => {
+        clearTimeout(copiedTimer);
+        for (const menu of shareMenus) menu.dataset.copied = "";
+        if (linkStatus) linkStatus.textContent = message;
 
-        // `location.href` is the address the reader sees, hash and all: a
-        // reader who followed a contents entry has a URL worth sharing.
+        copiedTimer = setTimeout(() => {
+          for (const menu of shareMenus) delete menu.dataset.copied;
+          if (linkStatus) linkStatus.textContent = "";
+        }, COPIED_MS);
+      };
+
+      // `location.href` is the address the reader sees, hash and all: a reader
+      // who followed a contents entry has a URL worth sharing.
+      const copyUrl = async (menu) => {
         try {
           await navigator.clipboard.writeText(location.href);
         } catch {
-          // A refused clipboard leaves the button as it was. Claiming a copy
+          // A refused clipboard leaves the dropup as it was. Claiming a copy
           // that did not happen is worse than saying nothing.
           return;
         }
 
-        for (const button of copyButtons) button.dataset.copied = "";
-        if (copyStatus) copyStatus.textContent = copyStatus.dataset.copyMessage;
+        menu.open = false;
+        confirmLink(linkStatus?.dataset.copyMessage ?? "");
+      };
 
-        clearTimeout(copiedTimer);
-        copiedTimer = setTimeout(() => {
-          for (const button of copyButtons) delete button.dataset.copied;
-          if (copyStatus) copyStatus.textContent = "";
-        }, COPIED_MS);
+      const share = async (menu) => {
+        // Closed at once, because the system sheet now owns the interaction.
+        menu.open = false;
+
+        // Called here without an earlier `await`, so the share still runs
+        // inside the user gesture the API requires.
+        try {
+          await navigator.share({
+            title: document.title,
+            text: menu.dataset.shareText ?? "",
+            url: location.href,
+          });
+        } catch {
+          // A dismissed sheet and a refused share are silent: no failure the
+          // reader has to act on.
+          return;
+        }
+
+        confirmLink(linkStatus?.dataset.shareMessage ?? "");
       };
 
       // The code block's copy control. The bar is the `pre`'s previous sibling,
@@ -504,8 +554,20 @@ const indexable = isIndexable({ draft: article.data.draft });
         const target = event.target instanceof Element ? event.target : null;
         if (!target) return;
 
-        if (target.closest("[data-copy-link]")) {
-          copy();
+        const copyButton = target.closest("[data-copy-url]");
+        if (copyButton) {
+          const menu = copyButton.closest("[data-share-menu]");
+          if (menu) copyUrl(menu);
+          return;
+        }
+
+        const shareButton = target.closest("[data-share-link]");
+        if (shareButton) {
+          // `.dropdown-item.disabled` stops a pointer, not a keyboard
+          // activation, so the row is guarded here as well.
+          if (shareButton.getAttribute("aria-disabled") === "true") return;
+          const menu = shareButton.closest("[data-share-menu]");
+          if (menu) share(menu);
           return;
         }
 

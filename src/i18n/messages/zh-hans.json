@@ -22,7 +22,7 @@
   "text-action-back-to-top": "回到顶部",
   "text-action-comments": "评论",
   "text-action-copy-code": "复制代码",
-  "text-action-copy-link": "复制链接",
+  "text-action-copy-url": "复制 URL",
   "text-action-enable-comments": "启用评论",
   "text-action-font-decrease": "缩小字号",
   "text-action-font-increase": "放大字号",
@@ -33,6 +33,7 @@
   "text-action-menu": "菜单",
   "text-action-permalink": "「%1」的章节链接",
   "text-action-settings": "设置",
+  "text-action-share": "分享",
   "text-action-skip-to-article": "跳到正文",
   "text-action-skip-to-content": "跳到主要内容",
   "text-action-theme-auto": "自动",
@@ -102,5 +103,6 @@
   "text-title-paged": "%1（第 %2 页）",
 
   "text-status-code-copied": "已复制代码",
-  "text-status-link-copied": "已复制链接"
+  "text-status-link-copied": "已复制链接",
+  "text-status-link-shared": "已分享链接"
 }

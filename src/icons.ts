@@ -37,6 +37,7 @@ import rssFeed from "./assets/icons/rss_feed.svg?raw";
 import serifFill from "./assets/icons/serif-fill.svg?raw";
 import serif from "./assets/icons/serif.svg?raw";
 import settingsFill from "./assets/icons/settings-fill.svg?raw";
+import share from "./assets/icons/share.svg?raw";
 import smsFailed from "./assets/icons/sms_failed.svg?raw";
 import update from "./assets/icons/update.svg?raw";
 import warning from "./assets/icons/warning.svg?raw";
@@ -79,6 +80,7 @@ export const ICONS = {
   serifFill,
   serif,
   settingsFill,
+  share,
   smsFailed,
   update,
   warning,

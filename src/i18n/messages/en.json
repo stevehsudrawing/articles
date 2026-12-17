@@ -20,7 +20,7 @@
   "text-action-back-to-top": "Back to top",
   "text-action-comments": "Comments",
   "text-action-copy-code": "Copy code",
-  "text-action-copy-link": "Copy link",
+  "text-action-copy-url": "Copy URL",
   "text-action-enable-comments": "Enable comments",
   "text-action-font-decrease": "Decrease text size",
   "text-action-font-increase": "Increase text size",
@@ -31,6 +31,7 @@
   "text-action-menu": "Menu",
   "text-action-permalink": "Section link: \"%1\"",
   "text-action-settings": "Settings",
+  "text-action-share": "Share",
   "text-action-skip-to-article": "Skip to article",
   "text-action-skip-to-content": "Skip to content",
   "text-action-theme-auto": "Auto",
@@ -100,5 +101,6 @@
   "text-count-tags": "Tags: %1",
 
   "text-status-code-copied": "Code copied",
-  "text-status-link-copied": "Link copied"
+  "text-status-link-copied": "Link copied",
+  "text-status-link-shared": "Link shared"
 }
