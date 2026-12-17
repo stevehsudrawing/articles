@@ -435,6 +435,30 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     clip-path: var(--shar-article-tools-range-thumb-shape);
   }
 
+  /* The state fills are set directly on each engine's thumb: Chromium changes
+     an inherited custom property on the input without repainting the thumb, so
+     a shared property would leave the marker at its rest color. The whole
+     44 px input is the hover and active target; active follows hover so it
+     wins while pressed. The selectors stay separate per engine because an
+     unknown pseudo-element invalidates the whole selector list. */
+  @media (hover: hover) {
+    .article-tools-size-range:hover::-webkit-slider-thumb {
+      background-color: var(--shar-primary-hover);
+    }
+
+    .article-tools-size-range:hover::-moz-range-thumb {
+      background-color: var(--shar-primary-hover);
+    }
+  }
+
+  .article-tools-size-range:active::-webkit-slider-thumb {
+    background-color: var(--shar-primary-active);
+  }
+
+  .article-tools-size-range:active::-moz-range-thumb {
+    background-color: var(--shar-primary-active);
+  }
+
   /* The labels are the ticks. The row is inset by half the thumb's width so its
      ends coincide with the thumb's center at either extreme; every label
      centers on its tick, including the end labels, which extend into the
@@ -706,7 +730,9 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       background-color: GrayText;
     }
 
-    .article-tools-size-range::-webkit-slider-thumb {
+    .article-tools-size-range::-webkit-slider-thumb,
+    .article-tools-size-range:hover::-webkit-slider-thumb,
+    .article-tools-size-range:active::-webkit-slider-thumb {
       background-color: Highlight;
     }
 
@@ -714,7 +740,9 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       background-color: GrayText;
     }
 
-    .article-tools-size-range::-moz-range-thumb {
+    .article-tools-size-range::-moz-range-thumb,
+    .article-tools-size-range:hover::-moz-range-thumb,
+    .article-tools-size-range:active::-moz-range-thumb {
       background-color: Highlight;
     }
   }
