@@ -7,20 +7,26 @@ published with GitHub Pages at <https://stevehsu.link/articles>.
 
 Every page is static HTML and CSS, and no page downloads a JavaScript file.
 
-| Browser | Supported | Best Experience |
-| ------- | --------- | --------------- |
-| Chrome  | ≥ 105     | ≥ 116           |
-| Edge    | ≥ 105     | ≥ 116           |
-| Firefox | ≥ 121     | ≥ 159           |
-| Safari  | ≥ 15.4    | ≥ 26            |
+| Browser | Supported | Scroll effects | Best Experience |
+| ------- | --------- | -------------- | --------------- |
+| Chrome  | ≥ 110     | ≥ 116          | ≥ 135           |
+| Edge    | ≥ 110     | ≥ 116          | ≥ 135           |
+| Firefox | ≥ 146     | ≥ 159          | Not yet         |
+| Safari  | ≥ 16.4    | ≥ 26           | Not yet         |
 
-`Supported` is the version at which every style the site ships applies. Nothing
-is blocked or redirected below it, and the page still reads.
+`Supported` is the support promise: at or above this line every ungated style
+that changes the page applies and every verbatim inline script is written in
+ECMAScript 2023. Below it the page is still served and is not blocked, but its
+appearance and behavior are not guaranteed.
 
-`Best Experience` is where the effects driven by the reader's scroll position
+`Scroll effects` is where the effects driven by the reader's scroll position
 arrive: the reading-progress line and ring on an article, the seam under the
 header, and the mark on the table of contents' current section. They are pure
 CSS, gated by `@supports`, and simply absent before that version.
+
+`Best Experience` is where every `@supports`-gated enhancement is present. It is
+not a separate promise: below it, the enhancements are absent, while `Supported`
+styles and scripts continue to work.
 
 ## 2. License
 
