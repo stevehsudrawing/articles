@@ -614,12 +614,15 @@ export const markdownFootnotes = {
 };
 
 /**
- * The bar's own class, the label's, the copy button's, and the marker the
- * pipeline uses for none.
+ * The frame's class, the figure's, the bar's, the label's, the copy button's,
+ * the pin button's, and the marker the pipeline uses for none.
  */
+const CODE_BLOCK_FRAME = "code-block-frame";
+const CODE_BLOCK_FIGURE = "code-block";
 const CODE_BLOCK_BAR = "code-block-bar";
 const CODE_BLOCK_LANGUAGE = "code-block-language";
 const CODE_BLOCK_COPY = "code-block-copy";
+const CODE_BLOCK_PIN = "code-block-pin";
 const UNNAMED_LANGUAGES = ["plaintext", "text"];
 
 /** The bar step's context, as much of it as the step uses. */
@@ -627,35 +630,46 @@ interface CodeBlockVisitorContext {
   /** The file being rendered, for the language an unnamed block speaks. */
   readonly fileURL: URL | undefined;
   /**
-   * Inserts one node directly before another.
+   * Swaps one node for a new tree that may hold the old node as a child.
    *
-   * @param node - The node the new one comes before.
-   * @param newNode - The node to insert.
+   * @param node - The node to replace.
+   * @param newNode - The element to put in its place.
    */
-  insertBefore(node: Readonly<HastElement>, newNode: unknown): void;
+  replaceNode(node: Readonly<HastElement>, newNode: unknown): void;
+}
+
+/**
+ * Builds one bar control's glyph span.
+ *
+ * The glyphs are `raw` nodes because `src/icons.ts` holds SVG strings: the
+ * raw-HTML step, which runs after this one, parses each into the elements a
+ * page can compile. Each span carries `aria-hidden`, since the button's own
+ * `aria-label` is its name and a swapped glyph is silent anyway.
+ *
+ * @param svg - The icon's SVG source.
+ * @param marker - The attribute that names which state the glyph draws.
+ * @returns The glyph span, with the icon's raw SVG as its child.
+ */
+function codeBlockGlyph(svg: string, marker: string): unknown {
+  return {
+    type: "element",
+    tagName: "span",
+    properties: { className: ["text-icon"], [marker]: "", ariaHidden: "true" },
+    children: [{ type: "raw", value: svg }],
+  };
 }
 
 /**
  * Builds the bar's copy button.
  *
- * The glyphs are `raw` nodes because `src/icons.ts` holds SVG strings: the
- * raw-HTML step, which runs after this one, parses each into the elements a
- * page can compile. Both carry `aria-hidden`, since the button's own
- * `aria-label` is its name and a swapped glyph is silent anyway. `hidden` keeps
- * the button out of a page without a script, the one page where a press would
- * copy nothing.
+ * `hidden` keeps the button out of a page without a script, the one page where
+ * a press would copy nothing.
  *
  * @param locale - The article's locale, for the button's name and its tooltip.
- * @returns The button element, to append after the bar's label.
+ * @returns The button element, to place after the bar's label.
  */
 function codeBlockCopy(locale: Locale): unknown {
   const label = t(locale, "text-action-copy-code");
-  const glyph = (svg: string, marker: string) => ({
-    type: "element",
-    tagName: "span",
-    properties: { className: ["text-icon"], [marker]: "", ariaHidden: "true" },
-    children: [{ type: "raw", value: svg }],
-  });
 
   return {
     type: "element",
@@ -670,15 +684,47 @@ function codeBlockCopy(locale: Locale): unknown {
       title: label,
     },
     children: [
-      glyph(ICONS.contentCopy, "dataCopyIcon"),
-      glyph(ICONS.check, "dataCopiedIcon"),
+      codeBlockGlyph(ICONS.contentCopy, "dataCopyIcon"),
+      codeBlockGlyph(ICONS.check, "dataCopiedIcon"),
     ],
   };
 }
 
 /**
- * Puts a bar above every fenced code block, naming the language it holds and
- * carrying the control that copies it.
+ * Builds the bar's pin button.
+ *
+ * The script shows it only while a float narrows the block, so it ships hidden
+ * and without a script it stays out of the bar.
+ *
+ * @param locale - The article's locale, for the button's name and its tooltip.
+ * @returns The button element, to place last in the bar.
+ */
+function codeBlockPin(locale: Locale): unknown {
+  const label = t(locale, "text-action-pin-code");
+
+  return {
+    type: "element",
+    tagName: "button",
+    properties: {
+      type: "button",
+      className: [CODE_BLOCK_PIN],
+      dataPinCode: "",
+      dataNeedsScript: "",
+      hidden: true,
+      ariaPressed: "false",
+      ariaLabel: label,
+      title: label,
+    },
+    children: [
+      codeBlockGlyph(ICONS.pushPin, "dataPinIcon"),
+      codeBlockGlyph(ICONS.pushPinFill, "dataPinnedIcon"),
+    ],
+  };
+}
+
+/**
+ * Wraps every fenced code block in a frame around a figure, with a figcaption
+ * bar naming the language and carrying the copy and pin controls.
  *
  * The name is the fence's info string, which the processor leaves in
  * `data-language` exactly as the author wrote it - `js` stays `js` - while the
@@ -686,12 +732,13 @@ function codeBlockCopy(locale: Locale): unknown {
  * shows are `text-transform` in `base.scss`, so the markup keeps the author's
  * own spelling and a reader whose browser ignores the transform still sees it.
  *
- * The bar is the `pre`'s **previous sibling**, not a wrapper: `wrapNode` makes
- * the wrapped node its parent's first child, which would put the bar below the
- * code. A sibling also keeps the block's own text intact, so a copy control can
- * hand out `pre.textContent` without the bar traveling with it - and the line
- * numbers below rewrite the `code`'s children, not the `pre`'s, so the bar stays
- * where this step put it.
+ * The frame is what reserves the block's place in the column while the figure
+ * inside it overlays the float; the figure is the block formatting context that
+ * narrows beside the float, and the figcaption is the bar, so the code is a
+ * self-contained figure whose copied text is still only the `pre`'s. One
+ * replacement builds the whole tree: `wrapNode` can only wrap a matched node,
+ * not the new wrapper it just made, so the matched `pre` is placed in the new
+ * figure as a reused child inside the frame.
  *
  * A fence with no info string, and an indented block, arrive as
  * `data-language="plaintext"`; neither names a language, so both take the
@@ -703,7 +750,7 @@ export const markdownCodeBlocks = {
   element: {
     filter: ["pre"],
     /**
-     * Inserts the bar before one code block.
+     * Wraps one code block in its frame, figure and caption bar.
      *
      * @param node - The `pre`.
      * @param context - The visitor's context.
@@ -717,10 +764,10 @@ export const markdownCodeBlocks = {
           ? t(locale, "text-label-code-block")
           : marker;
 
-      context.insertBefore(node, {
+      const bar = {
         type: "element",
-        tagName: "div",
-        properties: { className: [CODE_BLOCK_BAR], dataCodeBlock: "" },
+        tagName: "figcaption",
+        properties: { className: [CODE_BLOCK_BAR] },
         children: [
           {
             type: "element",
@@ -729,8 +776,23 @@ export const markdownCodeBlocks = {
             children: [{ type: "text", value: label }],
           },
           codeBlockCopy(locale),
+          codeBlockPin(locale),
         ],
-      });
+      };
+      const figure = {
+        type: "element",
+        tagName: "figure",
+        properties: { className: [CODE_BLOCK_FIGURE], dataCodeBlock: "" },
+        children: [bar, node],
+      };
+      const frame = {
+        type: "element",
+        tagName: "div",
+        properties: { className: [CODE_BLOCK_FRAME] },
+        children: [figure],
+      };
+
+      context.replaceNode(node, frame);
     },
   },
 };

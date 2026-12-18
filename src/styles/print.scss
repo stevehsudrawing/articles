@@ -232,6 +232,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   .article-comments,
   .heading-anchor,
   .code-block-copy,
+  .code-block-pin,
   .pagination,
   .page-strip {
     display: none !important;
@@ -281,6 +282,19 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   .article-figure {
     float: none !important;
     max-width: 100% !important;
+  }
+
+  /* The code block's overlay is a screen affordance: with floats off there is
+     nothing to escape, so the frame and figure return to ordinary flow at the
+     full column width. */
+  .code-block-frame,
+  .code-block-frame[data-code-block-overlay],
+  .code-block-frame[data-code-block-overlay] .code-block {
+    position: static !important;
+    display: block !important;
+    inline-size: auto !important;
+    block-size: auto !important;
+    transition: none !important;
   }
 
   /* The credit panel prints expanded: the sheet has room for what the screen
@@ -385,6 +399,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     widows: 3;
   }
 
+  .code-block-frame,
   figure,
   pre,
   blockquote,

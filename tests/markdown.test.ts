@@ -453,33 +453,67 @@ interface InsertedNode {
  *
  * @param properties - The `pre`'s properties, `data-language` included.
  * @param file - The article file, whose name names the locale.
- * @returns The nodes the step inserted, in order.
+ * @returns The frame the step put in the `pre`'s place.
  */
 function runCodeBlock(
   properties: Record<string, unknown>,
   file = "file:///content/2026-10-11-seed/zh-hans.mdx",
 ) {
-  const element: Element = { type: "element", tagName: "pre", properties };
-  const inserted: InsertedNode[] = [];
+  const element = {
+    type: "element",
+    tagName: "pre",
+    properties,
+    children: [
+      {
+        type: "element",
+        tagName: "code",
+        properties: {},
+        children: [{ type: "text", value: "loader: glob" }],
+      },
+    ],
+  } as Parameters<typeof markdownCodeBlocks.element.visit>[0];
+  let replaced: InsertedNode | undefined;
 
   markdownCodeBlocks.element.visit(element, {
     fileURL: new URL(file),
-    insertBefore: (_node, newNode) => {
-      inserted.push(newNode as InsertedNode);
+    replaceNode: (_node, newNode) => {
+      replaced = newNode as InsertedNode;
     },
   });
 
-  return inserted;
+  if (!replaced) throw new Error("markdownCodeBlocks did not replace the pre");
+
+  return replaced;
 }
 
 /**
- * Reads the label out of an inserted bar.
+ * Reads the figure out of a frame.
  *
- * @param bar - The bar node.
+ * @param frame - The frame node.
+ * @returns The figure node.
+ */
+function figureOf(frame: InsertedNode): InsertedNode {
+  return (frame.children as InsertedNode[])[0];
+}
+
+/**
+ * Reads the bar out of a frame.
+ *
+ * @param frame - The frame node.
+ * @returns The figcaption bar.
+ */
+function barOf(frame: InsertedNode): InsertedNode {
+  return (figureOf(frame).children as InsertedNode[])[0];
+}
+
+/**
+ * Reads the label out of a frame's bar.
+ *
+ * @param frame - The frame node.
  * @returns The label's text.
  */
-function labelOf(bar: InsertedNode): string {
-  const [span] = bar.children as InsertedNode[];
+function labelOf(frame: InsertedNode): string {
+  const [span] = barOf(frame).children as InsertedNode[];
   const [text] = span.children as { type: string; value: string }[];
 
   return text.value;
@@ -491,16 +525,30 @@ describe("markdownCodeBlocks", () => {
     expect(markdownCodeBlocks.name).toBe("articles/code-block-bar");
   });
 
-  it("wraps the marker in a bar, without rewriting it", () => {
-    const [bar] = runCodeBlock({ dataLanguage: "JavaScript" });
-
-    expect(bar.tagName).toBe("div");
-    expect(bar.properties).toEqual({
-      className: ["code-block-bar"],
-      dataCodeBlock: "",
-    });
+  it("wraps the pre and its bar in one figure, keeping the pre's code", () => {
+    const frame = runCodeBlock({ dataLanguage: "JavaScript" });
+    const figure = figureOf(frame);
+    const [bar, pre] = figure.children as InsertedNode[];
     const [label] = bar.children as InsertedNode[];
+    const [code] = pre.children as InsertedNode[];
 
+    expect(frame).toMatchObject({
+      type: "element",
+      tagName: "div",
+      properties: { className: ["code-block-frame"] },
+    });
+    expect(figure).toMatchObject({
+      type: "element",
+      tagName: "figure",
+      properties: { className: ["code-block"], dataCodeBlock: "" },
+    });
+    expect(bar).toMatchObject({
+      type: "element",
+      tagName: "figcaption",
+      properties: { className: ["code-block-bar"] },
+    });
+    expect(pre.tagName).toBe("pre");
+    expect(code.tagName).toBe("code");
     expect(label).toEqual({
       type: "element",
       tagName: "span",
@@ -510,7 +558,7 @@ describe("markdownCodeBlocks", () => {
   });
 
   it("puts a copy button in the bar, hidden and named", () => {
-    const [bar] = runCodeBlock({ dataLanguage: "yaml" });
+    const bar = barOf(runCodeBlock({ dataLanguage: "yaml" }));
     const [, button] = bar.children as InsertedNode[];
 
     expect(button).toEqual({
@@ -550,26 +598,84 @@ describe("markdownCodeBlocks", () => {
     });
   });
 
+  it("puts a pin button in the bar, hidden and named", () => {
+    const bar = barOf(runCodeBlock({ dataLanguage: "yaml" }));
+    const [, , button] = bar.children as InsertedNode[];
+
+    expect(button).toEqual({
+      type: "element",
+      tagName: "button",
+      properties: {
+        type: "button",
+        className: ["code-block-pin"],
+        dataPinCode: "",
+        dataNeedsScript: "",
+        hidden: true,
+        ariaPressed: "false",
+        ariaLabel: "固定代码块",
+        title: "固定代码块",
+      },
+      children: [
+        {
+          type: "element",
+          tagName: "span",
+          properties: {
+            className: ["text-icon"],
+            dataPinIcon: "",
+            ariaHidden: "true",
+          },
+          children: [{ type: "raw", value: ICONS.pushPin }],
+        },
+        {
+          type: "element",
+          tagName: "span",
+          properties: {
+            className: ["text-icon"],
+            dataPinnedIcon: "",
+            ariaHidden: "true",
+          },
+          children: [{ type: "raw", value: ICONS.pushPinFill }],
+        },
+      ],
+    });
+  });
+
   it("names the copy button in the article's locale", () => {
-    const [bar] = runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx");
+    const bar = barOf(
+      runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx"),
+    );
     const [, button] = bar.children as InsertedNode[];
 
     expect(button.properties?.ariaLabel).toBe("Copy code");
     expect(button.properties?.title).toBe("Copy code");
   });
 
-  it("falls back to the label when no language was written", () => {
-    expect(labelOf(runCodeBlock({})[0])).toBe("代码块");
-    expect(labelOf(runCodeBlock({ dataLanguage: "  " })[0])).toBe("代码块");
-    expect(labelOf(runCodeBlock({ dataLanguage: "plaintext" })[0])).toBe(
-      "代码块",
+  it("names the pin button in the article's locale", () => {
+    const en = barOf(
+      runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx"),
     );
+    const zhHant = barOf(
+      runCodeBlock({}, "file:///content/2026-10-11-seed/zh-hant.mdx"),
+    );
+    const [, , enButton] = en.children as InsertedNode[];
+    const [, , zhHantButton] = zhHant.children as InsertedNode[];
+
+    expect(enButton.properties?.ariaLabel).toBe("Pin code block");
+    expect(enButton.properties?.title).toBe("Pin code block");
+    expect(zhHantButton.properties?.ariaLabel).toBe("釘選程式碼區塊");
+    expect(zhHantButton.properties?.title).toBe("釘選程式碼區塊");
+  });
+
+  it("falls back to the label when no language was written", () => {
+    expect(labelOf(runCodeBlock({}))).toBe("代码块");
+    expect(labelOf(runCodeBlock({ dataLanguage: "  " }))).toBe("代码块");
+    expect(labelOf(runCodeBlock({ dataLanguage: "plaintext" }))).toBe("代码块");
   });
 
   it("speaks the label in the article's locale", () => {
-    const [bar] = runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx");
+    const frame = runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx");
 
-    expect(labelOf(bar)).toBe("Code block");
+    expect(labelOf(frame)).toBe("Code block");
   });
 });
 
@@ -926,19 +1032,29 @@ describe("the rendered pipeline", () => {
     expect(en).not.toContain("返回引用");
   });
 
-  it("puts the bar directly before the code it names", async () => {
+  it("puts the bar and the code in one figure inside a frame", async () => {
     const html = await render("```yaml\nloader: glob\n```\n", "zh-hans");
-    const barEnd = html.indexOf("</div>") + "</div>".length;
-    const barHtml = html.slice(0, barEnd);
+    const captionEnd = html.indexOf("</figcaption>");
 
-    expect(barHtml).toContain('<span class="code-block-language">yaml</span>');
-    expect(barHtml).toContain('class="code-block-copy"');
-    expect(barHtml).toContain("data-copy-code");
-    expect(barHtml).toContain('aria-label="复制代码"');
-    // Both glyphs arrive as `raw` nodes and leave it as elements: the two
-    // `<svg>` tags are what proves the step ran before the parse.
-    expect((barHtml.match(/<svg\b/g) ?? []).length).toBe(2);
-    expect(html.slice(barEnd).trimStart().startsWith("<pre")).toBe(true);
+    expect(html).toContain('<div class="code-block-frame">');
+    expect(html).toContain('<figure class="code-block" data-code-block');
+    expect(html).toContain('<figcaption class="code-block-bar">');
+    expect(html).toContain('<span class="code-block-language">yaml</span>');
+    expect(html).toContain('class="code-block-copy"');
+    expect(html).toContain("data-copy-code");
+    expect(html).toContain('aria-label="复制代码"');
+    expect(html).toContain('class="code-block-pin"');
+    expect(html).toContain("data-pin-code");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain('aria-label="固定代码块"');
+    // Each button's two glyphs arrive as `raw` nodes and leave as elements:
+    // the four `<svg>` tags are what proves the step ran before the parse.
+    expect((html.match(/<svg\b/g) ?? []).length).toBe(4);
+    expect(captionEnd).toBeGreaterThan(-1);
+    expect(html.slice(captionEnd + "</figcaption>".length).trimStart()).toMatch(
+      /^<pre\b/,
+    );
+    expect(html.trimEnd().endsWith("</pre></figure></div>")).toBe(true);
   });
 
   it("splits a fenced block into numbered lines, keeping its text whole", async () => {

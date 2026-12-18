@@ -1101,6 +1101,80 @@ code.color-code::after {
   box-shadow: inset 0 0 0 1px var(--shar-color-hairline);
 }
 
+/* --- The code block's frame ---
+   Every fenced block is a frame around a figure whose figcaption is the bar.
+   Both are block formatting contexts, so a float beside the block narrows the
+   whole panel - bar and code together - instead of squeezing the bar while
+   the code drops below the float.
+
+   The script lifts the figure out of flow only while a float narrows it: the
+   frame keeps the narrow block's height and the figure grows from the narrow
+   width to the column's full width, so nothing after the block moves. The
+   frame takes no pointer events in that state, leaving the float underneath
+   clickable; the figure itself takes them back. The pin is a script-only
+   control and appears only while there is a float to escape. */
+
+.code-block-frame {
+  display: flow-root;
+  margin-block-end: var(--shar-space-xl);
+}
+
+.code-block {
+  display: flow-root;
+  margin: 0;
+}
+
+.code-block-frame pre {
+  margin-block: 0;
+}
+
+.code-block-frame[data-code-block-overlay] {
+  position: relative;
+  display: block;
+  block-size: var(--shar-code-block-height);
+  pointer-events: none;
+}
+
+.code-block-frame[data-code-block-overlay] .code-block {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: var(--shar-code-block-narrow);
+  pointer-events: auto;
+}
+
+.code-block-frame[data-code-block-overlay][data-code-block-expanded]
+  .code-block {
+  inline-size: var(--shar-code-block-full);
+}
+
+/* While measuring, the figure returns to its in-flow state for an instant
+   without a transition, so a remeasure reads the narrowed geometry rather
+   than the current overlay width. */
+.code-block-frame[data-code-block-measuring],
+.code-block-frame[data-code-block-overlay][data-code-block-measuring] {
+  position: static;
+  display: flow-root;
+  block-size: auto;
+  pointer-events: auto;
+}
+
+.code-block-frame[data-code-block-measuring] .code-block,
+.code-block-frame[data-code-block-overlay][data-code-block-measuring]
+  .code-block {
+  position: static;
+  inline-size: auto;
+  pointer-events: auto;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-block-frame[data-code-block-overlay] .code-block {
+    transition: inline-size var(--shar-duration-md) ease;
+  }
+}
+
 /* --- The code block's bar ---
    The language a fence's author wrote, above the code and on the block's own
    surface, so bar and code read as one panel. The hairline is the inline
@@ -1134,14 +1208,17 @@ code.color-code::after {
   color: var(--shar-syntax-comment);
 }
 
-/* The bar's copy control: a glyph rather than a word, so the bar keeps its
-   height at the reading scale's largest step. The UA chrome a `<button>`
-   carries is removed here for the tools bar's reason. The confirmation swaps
-   two glyphs through one attribute, which repeats that bar's pattern rather
-   than sharing it: its copy is scoped to its component and this one is
-   rendered into a code block, so neither can reach the other. */
+/* The bar's controls: glyphs rather than words, so the bar keeps its height at
+   the reading scale's largest step. The UA chrome a `<button>` carries is
+   removed here for the tools bar's reason. The confirmation swaps two glyphs
+   through one attribute, which repeats that bar's pattern rather than sharing
+   it: its copy is scoped to its component and this one is rendered into a code
+   block, so neither can reach the other. The copy's auto inline start keeps
+   the controls together at the bar's end, beside the label when there is no
+   pin to show. */
 
-.code-block-copy {
+.code-block-copy,
+.code-block-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1154,19 +1231,35 @@ code.color-code::after {
   cursor: pointer;
 }
 
-.code-block-copy:hover {
-  color: var(--shar-syntax-text);
+.code-block-copy {
+  margin-inline-start: auto;
 }
 
-.code-block-copy [data-copied-icon] {
+.code-block-pin {
   display: none;
 }
 
-.code-block-copy[data-copied] [data-copied-icon] {
+.code-block-frame[data-code-block-overlay] .code-block-pin {
   display: inline-flex;
 }
 
-.code-block-copy[data-copied] [data-copy-icon] {
+.code-block-copy:hover,
+.code-block-pin:hover {
+  color: var(--shar-syntax-text);
+}
+
+.code-block-copy [data-copied-icon],
+.code-block-pin [data-pinned-icon] {
+  display: none;
+}
+
+.code-block-copy[data-copied] [data-copied-icon],
+.code-block-pin[aria-pressed="true"] [data-pinned-icon] {
+  display: inline-flex;
+}
+
+.code-block-copy[data-copied] [data-copy-icon],
+.code-block-pin[aria-pressed="true"] [data-pin-icon] {
   display: none;
 }
 

@@ -497,15 +497,15 @@ const indexable = isIndexable({ draft: article.data.draft });
         confirmLink(linkStatus?.dataset.shareMessage ?? "");
       };
 
-      // The code block's copy control. The bar is the `pre`'s previous sibling,
-      // so the payload is the next element and nothing else: the label and the
-      // button stay behind.
+      // The code block's copy control. The bar is the figure's figcaption, so
+      // the payload is the `pre` in the same figure and nothing else: the label
+      // and the buttons stay behind.
       const codeCopyButtons = document.querySelectorAll("[data-copy-code]");
       const codeCopyStatus = document.querySelector("[data-code-copy-status]");
       let codeCopiedTimer = 0;
 
       const copyCode = async (button) => {
-        const pre = button.closest("[data-code-block]")?.nextElementSibling;
+        const pre = button.closest("[data-code-block]")?.querySelector("pre");
         if (!(pre instanceof Element)) return;
 
         if (codeCopyStatus) codeCopyStatus.textContent = "";
@@ -531,6 +531,188 @@ const indexable = isIndexable({ draft: article.data.draft });
           if (codeCopyStatus) codeCopyStatus.textContent = "";
         }, COPIED_MS);
       };
+
+      // The code block's overlay and pin. A frame in flow reserves the height
+      // the block has beside a float while the figure inside it lifts over the
+      // float, so expanding the block never moves what follows it. The lift
+      // exists only while a float actually narrows the block; without one the
+      // block stays in flow at its full width and the pin stays hidden. A mouse
+      // hovering the figure expands it, keyboard focus on the `pre` expands it
+      // only when visible, and the pin holds it until unpinned.
+      const codeBlocks = new Map();
+      const codeBlockArticle = document.querySelector(".article-body");
+      const codeBlockFrames =
+        codeBlockArticle instanceof HTMLElement
+          ? [...codeBlockArticle.querySelectorAll(".code-block-frame")]
+          : [];
+      let measureRequest = 0;
+
+      const renderCodeBlock = (block) => {
+        const expanded =
+          block.narrowed &&
+          (block.pinned ||
+            block.keyboard ||
+            (block.hovered && !block.hoverSuppressed));
+
+        block.frame.toggleAttribute("data-code-block-overlay", block.narrowed);
+        block.frame.toggleAttribute(
+          "data-code-block-pinned",
+          block.narrowed && block.pinned,
+        );
+        block.frame.toggleAttribute("data-code-block-expanded", expanded);
+        block.pin.hidden = !block.narrowed;
+        block.pin.setAttribute("aria-pressed", String(block.pinned));
+      };
+
+      const toggleCodeBlockPin = (block) => {
+        if (!block.narrowed) return;
+
+        block.pinned = !block.pinned;
+        if (!block.pinned && block.hovered) block.hoverSuppressed = true;
+        renderCodeBlock(block);
+      };
+
+      const measureCodeBlocks = () => {
+        measureRequest = 0;
+        if (
+          !(codeBlockArticle instanceof HTMLElement) ||
+          codeBlockFrames.length === 0
+        ) {
+          return;
+        }
+
+        for (const frame of codeBlockFrames) {
+          frame.setAttribute("data-code-block-measuring", "");
+        }
+
+        const articleStyle = getComputedStyle(codeBlockArticle);
+        const fullWidth =
+          codeBlockArticle.getBoundingClientRect().width -
+          parseFloat(articleStyle.paddingLeft) -
+          parseFloat(articleStyle.paddingRight) -
+          parseFloat(articleStyle.borderLeftWidth) -
+          parseFloat(articleStyle.borderRightWidth);
+        const sizes = codeBlockFrames.map((frame) => {
+          const figure = frame.querySelector(".code-block");
+          if (!(figure instanceof HTMLElement)) return null;
+          const rect = figure.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        });
+
+        codeBlockFrames.forEach((frame, index) => {
+          frame.removeAttribute("data-code-block-measuring");
+          const block = codeBlocks.get(frame);
+          const size = sizes[index];
+          if (!block || !size) return;
+
+          block.narrowed = size.width < fullWidth - 0.5;
+          if (block.narrowed) {
+            frame.style.setProperty(
+              "--shar-code-block-narrow",
+              `${size.width}px`,
+            );
+            frame.style.setProperty("--shar-code-block-full", `${fullWidth}px`);
+            frame.style.setProperty(
+              "--shar-code-block-height",
+              `${size.height}px`,
+            );
+          } else {
+            block.pinned = false;
+            block.hoverSuppressed = false;
+            frame.style.removeProperty("--shar-code-block-narrow");
+            frame.style.removeProperty("--shar-code-block-full");
+            frame.style.removeProperty("--shar-code-block-height");
+          }
+          renderCodeBlock(block);
+        });
+      };
+
+      const scheduleCodeBlockMeasure = () => {
+        if (measureRequest) return;
+        measureRequest = requestAnimationFrame(measureCodeBlocks);
+      };
+
+      for (const frame of codeBlockFrames) {
+        const figure = frame.querySelector(".code-block");
+        const pre = frame.querySelector("pre");
+        const pin = frame.querySelector("[data-pin-code]");
+        if (
+          !(figure instanceof HTMLElement) ||
+          !(pre instanceof HTMLElement) ||
+          !(pin instanceof HTMLButtonElement)
+        ) {
+          continue;
+        }
+
+        const block = {
+          frame,
+          figure,
+          pre,
+          pin,
+          narrowed: false,
+          pinned: false,
+          hovered: false,
+          hoverSuppressed: false,
+          keyboard: false,
+        };
+        codeBlocks.set(frame, block);
+
+        figure.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "mouse" || !block.narrowed) return;
+          block.hovered = true;
+          block.hoverSuppressed = false;
+          renderCodeBlock(block);
+        });
+
+        figure.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "mouse") return;
+          block.hovered = false;
+          block.hoverSuppressed = false;
+          renderCodeBlock(block);
+        });
+
+        figure.addEventListener("focusin", (event) => {
+          if (!block.narrowed) return;
+          block.keyboard =
+            event.target === pre && pre.matches(":focus-visible");
+          renderCodeBlock(block);
+        });
+
+        figure.addEventListener("focusout", (event) => {
+          if (event.target !== pre) return;
+          block.keyboard = false;
+          renderCodeBlock(block);
+        });
+      }
+
+      if (
+        codeBlockFrames.length > 0 &&
+        codeBlockArticle instanceof HTMLElement
+      ) {
+        measureCodeBlocks();
+
+        new ResizeObserver(scheduleCodeBlockMeasure).observe(codeBlockArticle);
+        new MutationObserver(scheduleCodeBlockMeasure).observe(
+          document.documentElement,
+          {
+            attributes: true,
+            attributeFilter: [
+              "data-reading-view",
+              "data-reading-scale",
+              "data-reading-face",
+            ],
+          },
+        );
+        window.addEventListener("resize", scheduleCodeBlockMeasure);
+        window.addEventListener("orientationchange", scheduleCodeBlockMeasure);
+        if (document.fonts) {
+          document.fonts.ready.then(scheduleCodeBlockMeasure);
+          document.fonts.addEventListener(
+            "loadingdone",
+            scheduleCodeBlockMeasure,
+          );
+        }
+      }
 
       // The face is a third branch of the same handler, and it hides nothing:
       // the pressed button is still on screen afterwards, so focus stays where
@@ -574,6 +756,14 @@ const indexable = isIndexable({ draft: article.data.draft });
         const codeButton = target.closest("[data-copy-code]");
         if (codeButton) {
           copyCode(codeButton);
+          return;
+        }
+
+        const pinButton = target.closest("[data-pin-code]");
+        if (pinButton) {
+          const frame = pinButton.closest(".code-block-frame");
+          const block = frame ? codeBlocks.get(frame) : undefined;
+          if (block) toggleCodeBlockPin(block);
           return;
         }
 
