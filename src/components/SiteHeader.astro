@@ -677,10 +677,78 @@ const currentLanguage =
     text-decoration: underline currentColor;
   }
 
+  /* Below the breakpoint the brand's cell stacks the mark and the page's own
+     name, and the scroll moves one out as the scroll moves the other in. This
+     structure is ungated: a browser without scroll timelines still needs the
+     cell, the clipping and the fallback state, while the gate below carries
+     only the motion. Both layers share one grid cell and travel the bar's
+     height rather than a percentage of their boxes: the mark's box is the
+     32 px glyph inside this 64 px row, so a percentage would leave half of it
+     inside the bar, and the name's box is one line tall. */
+  @media (max-width: 767.98px) {
+    /* The bar clips its own contents, so the name rises exactly out of the
+       bar's bottom edge and the mark slides out of its top instead of floating
+       above it. The panels stay whole: they are `position: fixed`, and a fixed
+       box is not clipped by an ancestor's overflow. */
+    .site-header {
+      overflow: hidden;
+    }
+
+    .site-brand {
+      /* The row's free space: the brand takes it, so the two buttons stay at
+         the trailing edge whatever the glyphs' widths are. */
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 1fr;
+      align-items: center;
+      height: 100%;
+    }
+
+    .site-header-brand {
+      grid-area: 1 / 1;
+      /* The cell is as wide as the name, so the anchor keeps its own 32 px box
+         instead of stretching across it - a stretched anchor paints the hover
+         fill as a bar the width of the name. */
+      justify-self: start;
+    }
+
+    /* The link carries the animation, not its text: `visibility` is what keeps
+       the name out of the tab order before its text is on screen, and a hidden
+       child inside a visible link would still be a stop.
+
+       On a document too short to scroll, the timeline is inactive and neither
+       animation contributes anything, so the bar falls back to these two values:
+       the `from` frame, with the name not yet in. They are the animation's own
+       `from` frame when the timeline is active, so the animated case does not
+       change. */
+    .site-brand-name {
+      display: flex;
+      grid-area: 1 / 1;
+      align-self: stretch;
+      align-items: center;
+      justify-content: flex-start;
+      transform: translateY(var(--shar-header-height));
+      visibility: hidden;
+    }
+
+    .site-brand-name > span {
+      inline-size: 100%;
+      overflow: hidden;
+      font-size: 1rem;
+      font-weight: 500;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
   /* Without a timeline the seam would still be painted: `animation-duration:
      auto` resolves to 0s, and `fill: both` then holds the finished frame, which
      leaves the border at the hairline color from the top of every page. The
-     gate is what keeps the seam a scroll effect. */
+     gate is what keeps the seam a scroll effect, and its narrow block holds
+     only animation declarations: the structure above is valid CSS and runs in
+     every browser. */
   @supports (animation-timeline: scroll()) {
     .site-header::before {
       /* `animation-range: 0 1px` compresses the whole timeline into the page's
@@ -703,42 +771,12 @@ const currentLanguage =
       animation-range: 0 1px;
     }
 
-    /* Below the breakpoint the brand's cell stacks the mark and the page's own
-       name, and the scroll moves one out as it moves the other in. Both travel
-       the bar's height rather than a percentage of their boxes: the mark's box
-       is the 32 px glyph inside this 64 px row, so a percentage would leave
-       half of it inside the bar, and the name's box is one line tall.
-
-       `visibility` is what takes the mark out of the tab order once it is gone:
-       it is discrete, it stays visible at every step but the last, and a hidden
-       link cannot be focused. */
+    /* The scroll-swap motion. `visibility` is discrete: it stays visible at
+       every step but the last, and a hidden link cannot be focused, so the
+       mark's flip to `hidden` at progress 1 removes it from the tab order and
+       the name's own keyframes carry `visibility` until 30 % of the ramp. */
     @media (max-width: 767.98px) {
-      /* The bar clips its own contents, so the name rises exactly out of the
-         bar's bottom edge and the mark slides out of its top instead of
-         floating above it. The panels stay whole: they are `position: fixed`,
-         and a fixed box is not clipped by an ancestor's overflow. */
-      .site-header {
-        overflow: hidden;
-      }
-
-      .site-brand {
-        /* The row's free space: the brand takes it, so the two buttons stay at
-           the trailing edge whatever the glyphs' widths are. */
-        flex: 1;
-        min-width: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 1fr;
-        align-items: center;
-        height: 100%;
-      }
-
       .site-header-brand {
-        grid-area: 1 / 1;
-        /* The cell is as wide as the name, so the anchor keeps its own 32 px
-           box instead of stretching across it - a stretched anchor paints the
-           hover fill as a bar the width of the name. */
-        justify-self: start;
         animation-name: shar-brand-mark-out;
         animation-duration: auto;
         animation-timing-function: linear;
@@ -747,35 +785,13 @@ const currentLanguage =
         animation-range: 0 16rem;
       }
 
-      /* The link carries the animation, not its text: `visibility` is what
-         keeps the name out of the tab order before its text is on screen, and
-         a hidden child inside a visible link would still be a stop. */
       .site-brand-name {
-        display: flex;
-        grid-area: 1 / 1;
-        align-self: stretch;
-        align-items: center;
-        justify-content: flex-start;
-        /* On a document too short to scroll, the timeline is inactive and
-           neither animation contributes anything, so the bar falls back to
-           these two values: the `from` frame, with the name not yet in. */
-        transform: translateY(var(--shar-header-height));
-        visibility: hidden;
         animation-name: shar-brand-name-in;
         animation-duration: auto;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: scroll(root block);
         animation-range: 0 16rem;
-      }
-
-      .site-brand-name > span {
-        inline-size: 100%;
-        overflow: hidden;
-        font-size: 1rem;
-        font-weight: 500;
-        white-space: nowrap;
-        text-overflow: ellipsis;
       }
     }
   }
