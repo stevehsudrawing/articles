@@ -241,8 +241,14 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   /* ---- The column --------------------------------------------------------
      One full-width column at the page's own margin. The rail is gone, so the
      wrapper spans the content box instead of a Bootstrap column. */
+  .article-layout {
+    display: block !important;
+    padding-block-end: 0 !important;
+  }
+
   .article-row {
     display: block !important;
+    margin-block-end: 0 !important;
   }
 
   .article-wrapper {

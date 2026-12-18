@@ -11,37 +11,27 @@ import {
 interface Props {
   /** The locale whose copy labels every control. */
   locale: Locale;
-  /**
-   * Where the bar sits. `rail` is the right rail at `xl` and above, after the
-   * table of contents; `dock` is the end of `main` below `xl`.
-   */
-  placement: "rail" | "dock";
   /** The article's lede, sent as the share payload's `text`. */
   shareText: string;
 }
 
-// One component, two placements, because the two are not the same node. The
-// rail copy's sticky containing block is the rail column, whose bottom edge is
-// the end of the article; the dock copy's is `main`, whose bottom edge is the
-// footer's top. That is what makes `position: sticky; bottom: 0` do the whole
-// job with no script and no measurement.
+// One node, rendered once inside the article's growing flex column: its sticky
+// containing block is that column, whose bottom edge is the footer's top. The
+// rail geometry and the dock docking are decided in the style block below, in
+// one place.
 //
-// The placement is the component's own two modifiers, not Bootstrap's display
-// utilities: those carry `!important`, so neither the breakpoint nor the mode
-// attribute could override them. Both copies are decided in the style block
-// below, in one place.
-//
-// The component holds no script: it is rendered twice, so the behavior belongs
-// to `Article.astro`, which renders both copies.
+// The component owns its script as well as its own live regions. The two live
+// regions announce only tool actions, so keeping them beside the controls that
+// write them leaves the article's code-copy region with the code blocks.
 //
 // The four controls that write document state or the clipboard - the share
 // dropup, the reading-size disclosure, the face and the view - do nothing
-// without a script: they ship `hidden` and the page's script reveals every
-// `[data-needs-script]`.
+// without a script: they ship `hidden` and this component's script reveals its
+// own `[data-needs-script]`.
 // The two that carry neither need no script - the anchor's `#top` fragment
 // resolves to the document top with no element named for it, and the progress
 // indicator is a scroll-driven animation.
-const { locale, placement, shareText } = Astro.props;
+const { locale, shareText } = Astro.props;
 
 const backToTop = t(locale, "text-action-back-to-top");
 const comfortView = t(locale, "text-action-view-comfort");
@@ -53,8 +43,8 @@ const fontSize = t(locale, "text-label-font-scale");
 const share = t(locale, "text-action-share");
 
 // The steps reach the page's inline script through the bar's own attributes,
-// because an inline script cannot import. Both copies carry the same pair, from
-// this one list; the slider's value is the index of the chosen step.
+// because an inline script cannot import. The bar carries the pair, from this
+// one list; the slider's value is the index of the chosen step.
 const readingSteps = READING_SCALES.join(" ");
 const readingDefault = String(DEFAULT_READING_SCALE);
 const readingDefaultIndex = READING_SCALES.indexOf(DEFAULT_READING_SCALE);
@@ -62,20 +52,15 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 ---
 
 <div
-  class:list={[
-    "article-tools align-items-center px-3 px-xl-0",
-    placement === "rail"
-      ? "article-tools--rail"
-      : "article-tools--dock border-top",
-  ]}
+  class="article-tools align-items-center px-3 px-xl-0"
   data-reading-steps={readingSteps}
   data-reading-default={readingDefault}
 >
   {/* Both forms of the progress indicator: the ring is the rail's, the line is
-      the dock's, and the placement classes above decide which exists. Each is
-      one animation on a concrete property, which is why there are two nodes
-      rather than one. The ring's box is a control-sized square so it sits in the
-      bar's rhythm; the drawing inside it stays 24 px. */}
+      the dock's, and the breakpoint and comfortable view decide which exists.
+      Each is one animation on a concrete property, which is why there are two
+      nodes rather than one. The ring's box is a control-sized square so it sits
+      in the bar's rhythm; the drawing inside it stays 24 px. */}
   <div class="article-tools-ring" aria-hidden="true">
     <svg viewBox="0 0 24 24">
       <circle
@@ -241,58 +226,302 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   </details>
 
   <div class="article-tools-line" aria-hidden="true"></div>
+
+  {/* One live region per kind of tool announcement. They sit inside the bar, so
+      a reader hears a tool action and nothing else; the code-copy region stays
+      beside the code blocks in `Article.astro`. */}
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true">
+    {fontSize} <span data-reading-status>{readingDefaultPercent}</span>
+  </p>
+
+  <p
+    class="visually-hidden"
+    aria-live="polite"
+    data-link-status
+    data-copy-message={t(locale, "text-status-link-copied")}
+    data-share-message={t(locale, "text-status-link-shared")}
+  ></p>
 </div>
+
+<script is:inline>
+  (() => {
+    const bar = document.querySelector("[data-reading-steps]");
+    const root = document.documentElement;
+    if (!bar) return;
+
+    const status = bar.querySelector("[data-reading-status]");
+
+    // The Share row ships disabled, because the Web Share API exists on some
+    // platforms only. Enabling it before the reveal keeps a browser without the
+    // API from ever painting the row as usable; the dropup and Copy URL stay
+    // available either way.
+    if (typeof navigator.share === "function") {
+      for (const link of bar.querySelectorAll("[data-share-link]")) {
+        link.classList.remove("disabled");
+        link.removeAttribute("aria-disabled");
+      }
+    }
+
+    for (const control of bar.querySelectorAll("[data-needs-script]")) {
+      control.hidden = false;
+    }
+
+    const steps = bar.dataset.readingSteps.split(" ").map(Number);
+    const fallback = steps.indexOf(Number(bar.dataset.readingDefault));
+    const readingSliders = bar.querySelectorAll("[data-reading-slider]");
+    const readingLabels = bar.querySelectorAll("[data-reading-label]");
+    const stepControls = bar.querySelectorAll("[data-reading-step]");
+    const disclosures = bar.querySelectorAll(".article-tools-disclosure");
+    const viewToggle = bar.querySelector("[data-view-toggle]");
+
+    // The current step is read back from the document, so the controls and a
+    // later script share one source of truth. String comparison, because the
+    // attribute holds the scale as written.
+    const current = () => {
+      const index = steps.findIndex(
+        (step) => String(step) === root.dataset.readingScale,
+      );
+      return index === -1 ? fallback : index;
+    };
+
+    const apply = (index, announce) => {
+      const scale = String(steps[index]);
+      const percent = Math.round(steps[index] * 100) + "%";
+      root.dataset.readingScale = scale;
+      root.style.setProperty("--shar-reading-scale", scale);
+
+      for (const control of stepControls) {
+        const direction = Number(control.dataset.readingStep);
+        const done = direction < 0 ? index === 0 : index === steps.length - 1;
+        control.setAttribute("aria-disabled", String(done));
+      }
+
+      for (const slider of readingSliders) {
+        slider.value = String(index);
+        slider.setAttribute("aria-valuetext", percent);
+      }
+
+      for (const label of readingLabels) {
+        label.dataset.current = String(
+          Number(label.dataset.readingLabel) === index,
+        );
+      }
+
+      // The range already announces its own value through `aria-valuetext`;
+      // writing the shared live region on every slider input would say the same
+      // change twice. Only the step buttons pass `true`.
+      if (announce && status) status.textContent = percent;
+    };
+
+    const setView = (comfort) => {
+      for (const disclosure of disclosures) disclosure.open = false;
+
+      if (comfort) {
+        root.dataset.readingView = "comfort";
+      } else {
+        delete root.dataset.readingView;
+      }
+
+      if (viewToggle) viewToggle.setAttribute("aria-pressed", String(comfort));
+    };
+
+    // The view toggle is hidden below `md` while the comfortable view can still
+    // differ at some reading sizes, so the same breakpoint that hides the button
+    // clears the view. The query mirrors the style block's media query exactly;
+    // at a width where the button is hidden, the view cannot be left on without
+    // a visible control.
+    const narrow = matchMedia("(max-width: 767.98px)");
+
+    narrow.addEventListener("change", () => {
+      if (narrow.matches && root.dataset.readingView === "comfort") {
+        setView(false);
+      }
+    });
+
+    // Both bar disclosures are native `<details>`, so they open and close
+    // without this script. A press outside, Escape and the other disclosure
+    // opening close them here. `pointerdown` rather than `click` keeps a slider
+    // drag from closing the panel when the pointer is released outside it.
+    document.addEventListener("pointerdown", (event) => {
+      const target = event.target instanceof Node ? event.target : null;
+      if (!target) return;
+      for (const disclosure of disclosures) {
+        if (disclosure.open && !disclosure.contains(target))
+          disclosure.open = false;
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      let closed = false;
+      for (const disclosure of disclosures) {
+        if (!disclosure.open) continue;
+        const hadFocus = disclosure.contains(document.activeElement);
+        disclosure.open = false;
+        if (hadFocus) disclosure.querySelector("summary")?.focus();
+        closed = true;
+      }
+      if (closed) event.preventDefault();
+    });
+
+    for (const disclosure of disclosures) {
+      disclosure.addEventListener("toggle", () => {
+        if (!disclosure.open) return;
+        for (const other of disclosures) {
+          if (other !== disclosure && other.open) other.open = false;
+        }
+      });
+    }
+
+    // The link controls' confirmation window: long enough to be noticed, short
+    // enough that the glyph is a check rather than a second state.
+    const COPIED_MS = 1500;
+    const shareMenus = bar.querySelectorAll("[data-share-menu]");
+    const linkStatus = bar.querySelector("[data-link-status]");
+    let copiedTimer = 0;
+
+    // Both successful actions use one confirmation: the check on the trigger and
+    // the announced sentence for the same 1.5 s. The menu's open state is not
+    // consulted, so opening or closing it while the check shows neither clears
+    // the confirmation nor restarts its timer.
+    const confirmLink = (message) => {
+      clearTimeout(copiedTimer);
+      for (const menu of shareMenus) menu.dataset.copied = "";
+      if (linkStatus) linkStatus.textContent = message;
+
+      copiedTimer = setTimeout(() => {
+        for (const menu of shareMenus) delete menu.dataset.copied;
+        if (linkStatus) linkStatus.textContent = "";
+      }, COPIED_MS);
+    };
+
+    // `location.href` is the address the reader sees, hash and all: a reader who
+    // followed a contents entry has a URL worth sharing.
+    const copyUrl = async (menu) => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+      } catch {
+        // A refused clipboard leaves the dropup as it was. Claiming a copy that
+        // did not happen is worse than saying nothing.
+        return;
+      }
+
+      menu.open = false;
+      confirmLink(linkStatus?.dataset.copyMessage ?? "");
+    };
+
+    const share = async (menu) => {
+      // Closed at once, because the system sheet now owns the interaction.
+      menu.open = false;
+
+      // Called here without an earlier `await`, so the share still runs inside
+      // the user gesture the API requires.
+      try {
+        await navigator.share({
+          title: document.title,
+          text: menu.dataset.shareText ?? "",
+          url: location.href,
+        });
+      } catch {
+        // A dismissed sheet and a refused share are silent: no failure the
+        // reader has to act on.
+        return;
+      }
+
+      confirmLink(linkStatus?.dataset.shareMessage ?? "");
+    };
+
+    // The face hides nothing: the pressed button is still on screen afterwards,
+    // so focus stays where the reader put it. The view toggle keeps focus for
+    // the same reason, now that one node serves both views.
+    const faceToggles = bar.querySelectorAll("[data-face-toggle]");
+
+    const setFace = (serif) => {
+      if (serif) {
+        root.dataset.readingFace = "serif";
+      } else {
+        delete root.dataset.readingFace;
+      }
+
+      for (const toggle of faceToggles) {
+        toggle.setAttribute("aria-pressed", String(serif));
+      }
+    };
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const copyButton = target.closest("[data-copy-url]");
+      if (copyButton) {
+        const menu = copyButton.closest("[data-share-menu]");
+        if (menu) copyUrl(menu);
+        return;
+      }
+
+      const shareButton = target.closest("[data-share-link]");
+      if (shareButton) {
+        // `.dropdown-item.disabled` stops a pointer, not a keyboard activation,
+        // so the row is guarded here as well.
+        if (shareButton.getAttribute("aria-disabled") === "true") return;
+        const menu = shareButton.closest("[data-share-menu]");
+        if (menu) share(menu);
+        return;
+      }
+
+      if (target.closest("[data-face-toggle]")) {
+        setFace(root.dataset.readingFace !== "serif");
+        return;
+      }
+
+      if (target.closest("[data-view-toggle]")) {
+        setView(root.dataset.readingView !== "comfort");
+        return;
+      }
+
+      const control = target.closest("[data-reading-step]");
+      if (!control) return;
+
+      // `pointer-events: none` stops a pointer, not a keyboard activation, so the
+      // range is guarded here as well.
+      const next = current() + Number(control.dataset.readingStep);
+      if (next < 0 || next >= steps.length) return;
+      apply(next, true);
+    });
+
+    document.addEventListener("input", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const slider = target.closest("[data-reading-slider]");
+      if (!(slider instanceof HTMLInputElement)) return;
+      apply(Number(slider.value), false);
+    });
+  })();
+</script>
 
 <style>
   /* Sticky, never fixed: the bar stays in flow, so what lifts it is the
      document's own structure rather than an offset someone measured.
 
-     `margin-top: auto` is what puts the bar at the bottom of its containing
-     block, and both placements need it. `position: sticky; bottom: 0` only ever
-     moves an element up - it never pushes one down - so a bar left at the top of
-     an empty stretch would ride up with the document instead of floating.
+     `margin-top: auto` puts the docked bar at the bottom of the growing
+     article container, which is the footer's top on a short page.
+     `position: sticky; bottom: 0` only ever moves an element up - it never
+     pushes one down - so a bar left at the top of an empty stretch would ride
+     up with the document instead of floating.
 
-     The separating `border-top` is the dock copy's alone. Below `xl` the article
-     scrolls under the bar, which is why that copy also needs the opaque
-     background; in the rail nothing ever passes beneath it, and a line across
-     the rail would separate the bar from nothing while standing beside the
-     article's own footer rule at the bottom of the page - half its width, in the
-     neighboring column, reading as two lines that failed to meet. The
-     background stays on the base rule, so the rail copy is opaque; the dock copy
-     overrides it with its band. */
+     The base is the dock: its band, hairline and backdrop are what the article
+     scrolls under. The rail switches them off below, because nothing passes
+     beneath it and a line there would separate the bar from nothing. */
   .article-tools {
     position: sticky;
     bottom: 0;
     flex: none;
+    display: flex;
+    justify-content: space-around;
     margin-top: auto;
     z-index: var(--shar-z-tools);
     height: var(--shar-tools-height);
-    background-color: var(--bs-body-bg);
-    /* The dock's separating rule is a border row, which lies outside the padding
-       box: the band stops at the padding edge so that row shows the page, and
-       the hairline composites over it instead of over our own surface. */
-    background-clip: padding-box;
-  }
-
-  /* Where each copy sits, in one place. The rail copy is the right rail's bar at
-     `xl` and above; the dock copy is the end of `main` below it. */
-  .article-tools--rail {
-    display: none;
-    justify-content: flex-end;
-  }
-
-  .article-tools--dock {
-    display: flex;
-    justify-content: space-around;
-  }
-
-  /* Only the dock copy carries the band: nothing passes beneath the rail copy,
-     so it keeps the opaque base. */
-  .article-tools--dock {
-    /* The rule comes from Bootstrap's `.border-top` utility, which paints with
-       `--bs-border-color` and marks the declaration `!important`; restating the
-       variable is what reaches it. */
-    --bs-border-color: var(--shar-color-hairline);
+    border-block-start: var(--bs-border-width) solid var(--shar-color-hairline);
     background-color: var(--shar-band-background);
     background-image: linear-gradient(
       to top,
@@ -300,15 +529,31 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       rgba(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim))
     );
     backdrop-filter: var(--shar-backdrop-filter);
+    /* The separating rule is a border row, which lies outside the padding box:
+       the band stops at the padding edge so that row shows the page, and the
+       hairline composites over it instead of over our own surface. */
+    background-clip: padding-box;
   }
 
+  /* The rail: the same node is pulled back over the row's bottom 64 px and sized
+     to the third column it lines up with. The 88 px pull cancels the row's 24 px
+     block-end margin and the 64 px bar height, so its bottom is the row's
+     bottom; the container's 24 px padding then restores the gap before the
+     footer. */
   @media (min-width: 1200px) {
-    .article-tools--rail {
-      display: flex;
-    }
-
-    .article-tools--dock {
-      display: none;
+    :root:not([data-reading-view="comfort"]) .article-tools {
+      width: calc(
+        (100% + var(--shar-article-gutter)) / 3 - var(--shar-article-gutter)
+      );
+      margin-inline-start: auto;
+      margin-top: calc(
+        -1 * (var(--shar-tools-height) + var(--shar-article-gutter))
+      );
+      justify-content: flex-end;
+      border-block-start: 0;
+      background-color: var(--bs-body-bg);
+      background-image: none;
+      backdrop-filter: none;
     }
   }
 
@@ -318,12 +563,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
      a toolbar-shaped void rather than a bar beside the article. `width: 100%` is
      load-bearing: with an auto cross-axis margin a flex item stops stretching,
      so without it the bar would shrink onto its own glyphs. */
-  :root[data-reading-view="comfort"] .article-tools--rail {
-    display: none;
-  }
-
-  :root[data-reading-view="comfort"] .article-tools--dock {
-    display: flex;
+  :root[data-reading-view="comfort"] .article-tools {
     width: 100%;
     max-width: var(--shar-measure);
     margin-inline: auto;
@@ -332,7 +572,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   /* The same gate `base.scss` puts in front of its scale rules: the scale has no
      definition until a size is chosen, and a `calc` over a missing custom
      property is invalid, so the plain measure is what applies until then. */
-  :root[data-reading-view="comfort"][data-reading-scale] .article-tools--dock {
+  :root[data-reading-view="comfort"][data-reading-scale] .article-tools {
     max-width: calc(var(--shar-measure) * var(--shar-reading-scale));
   }
 
@@ -341,8 +581,8 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   /* The reading-size disclosure: one summary in the bar's row and a panel that
      opens above it. The panel is absolutely positioned against the sticky bar
-     itself, which is already a containing block, so the placement, the
-     breakpoint and the comfortable view need no measurement. */
+     itself, which is already a containing block, so its geometry needs no
+     measurement. */
   .article-tools-size {
     position: static;
   }
@@ -406,9 +646,8 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   /* Below `md` the panel fills the dock bar. From `md` up it is 20rem and
      centered by its auto margins; the horizontal centering cannot use a
-     transform because the disclosure motion owns `transform`. Only the rail
-     copy, at `xl` and above in the normal view, aligns to the bar's right
-     edge. */
+     transform because the disclosure motion owns `transform`. In the rail, at
+     `xl` and above in the normal view, it aligns to the bar's right edge. */
   @media (min-width: 768px) {
     .article-tools-size-panel {
       width: 20rem;
@@ -418,7 +657,9 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   }
 
   @media (min-width: 1200px) {
-    .article-tools--rail .article-tools-size-panel {
+    :root:not([data-reading-view="comfort"])
+      .article-tools
+      .article-tools-size-panel {
       inset-inline-start: auto;
       inset-inline-end: 0;
       margin-inline: 0;
@@ -619,9 +860,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   /* The share trigger's confirmation: the share/collapse pair inside
      `[data-icon-pair]` and a check layered over it, with `data-copied` on the
-     details deciding which is drawn. Both copies of the dropup carry it,
-     because the state lives on the document rather than in the pressed node, so
-     a reader who switches placement mid-confirmation still sees the check. */
+     details deciding which is drawn. */
   .article-tools-share [data-copied-icon] {
     display: none;
   }
@@ -669,16 +908,16 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     display: none;
   }
 
-  /* Below `md` the view has almost no width to gather, so the button is hidden
-     in both copies. The script's listener mirrors this exact query: whenever
-     the button is hidden by this rule it also clears the comfortable view. */
+  /* Below `md` the view has almost no width to gather, so the button is
+     hidden. The script's listener mirrors this exact query: whenever the button
+     is hidden by this rule it also clears the comfortable view. */
   @media (max-width: 767.98px) {
     .article-tools-control[data-view-toggle] {
       display: none;
     }
   }
 
-  /* The progress indicator, in the form its placement calls for. The rail gets
+  /* The progress indicator, in the form its layout calls for. The rail gets
      no line: its `border-top` was removed because nothing passes beneath that
      bar, so a line there would separate it from nothing - and a progress line is
      that same line in that same place.
@@ -746,7 +985,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     inset-inline: 0;
     inset-block-start: calc(-2 * var(--bs-border-width));
     height: calc(2 * var(--bs-border-width));
-    display: none;
+    display: block;
     background-color: var(--bs-primary);
     transform: scaleX(0);
     transform-origin: left;
@@ -765,28 +1004,31 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     }
   }
 
-  /* Which form exists follows the copy, so the breakpoint and the comfortable
-     view need no rule of their own - they already decide the parent's display.
-     The ring is gated as well as the animation, because its track is decoration
-     that only means something under a moving arc: where the browser cannot
-     animate on a scroll timeline the bar has no progress indicator at all,
-     rather than a ring with nothing in it. The line needs no gate - it rests at
-     zero width, so there it is simply invisible. */
+  /* Which form exists follows the rail selector. The ring is gated as well as
+     the animation, because its track is decoration that only means something
+     under a moving arc: where the browser cannot animate on a scroll timeline
+     the bar has no progress indicator at all, rather than a ring with nothing in
+     it. The line needs no gate - it rests at zero width, so there it is simply
+     invisible. */
   @supports (animation-timeline: scroll()) {
-    .article-tools--rail .article-tools-ring {
-      display: grid;
+    @media (min-width: 1200px) {
+      :root:not([data-reading-view="comfort"]) .article-tools-ring {
+        display: grid;
+      }
     }
   }
 
-  .article-tools--dock .article-tools-line {
-    display: block;
+  @media (min-width: 1200px) {
+    :root:not([data-reading-view="comfort"]) .article-tools-line {
+      display: none;
+    }
   }
 
   /* Forced colors leaves an SVG's strokes alone (the UA's
      `svg|svg { forced-color-adjust: preserve-parent-color }` inherits to the
      circles), so the ring keeps the author's accent while the line's background
      is forced to the palette. Both take `Highlight`, the track `GrayText`, so
-     the two placements state progress the same way; a system color is not
+     the rail and the dock state progress the same way; a system color is not
      forced again. */
   @media (forced-colors: active) {
     .article-tools-ring-arc {

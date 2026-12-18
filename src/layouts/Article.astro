@@ -10,7 +10,6 @@ import TableOfContents from "../components/TableOfContents.astro";
 import { LICENSES, type LicenseId } from "../content.config";
 import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
-import { DEFAULT_READING_SCALE, readingScalePercent } from "../reading";
 import { isIndexable } from "../public-pages";
 import { articleNode, authorNode, localeSite } from "../jsonld";
 import {
@@ -161,19 +160,10 @@ const indexable = isIndexable({ draft: article.data.draft });
     alt={cover?.alt}
     trail={trail}
   />
-  <div class="container pb-4">
-    <div class="article-row row g-4">
-      {/* A flex column so the bar's `margin-top: auto` can reach this column's
-          bottom edge, which is the row's bottom - the end of the article. */}
-      <div class="article-rail col-12 col-xl-4 order-xl-last d-flex flex-column">
+  <div class="article-layout container">
+    <div class="article-row row">
+      <div class="article-rail col-12 col-xl-4 order-xl-last">
         <TableOfContents locale={locale} headings={headings} />
-        {/* The rail copy's sticky containing block is this column, so the bar
-            floats at the viewport bottom and settles where the article ends. */}
-        <ArticleTools
-          locale={locale}
-          placement="rail"
-          shareText={article.data.description}
-        />
       </div>
       <div class="article-wrapper col-12 col-xl-8">
         <article class="article-body" id="article-body">
@@ -226,37 +216,8 @@ const indexable = isIndexable({ draft: article.data.draft });
         )}
       </div>
     </div>
+    <ArticleTools locale={locale} shareText={article.data.description} />
   </div>
-
-  {/* Below `xl` this is the last child of `main`, whose bottom edge is the
-      footer's top edge - which is what makes the footer lift the bar without a
-      script or a measured offset. */}
-  <ArticleTools
-    locale={locale}
-    placement="dock"
-    shareText={article.data.description}
-  />
-
-  {/* Three live regions, one per kind of announcement: a region inside the
-      component would be rendered twice and announce every change twice. They
-      are hidden, so where they sit does not matter. `aria-atomic` on the first
-      makes the caption part of every announcement rather than a bare "110%";
-      the other two are one sentence each, and they start empty because a
-      confirmation only becomes true when a copy or a share succeeds. */}
-  <p class="visually-hidden" aria-live="polite" aria-atomic="true">
-    {t(locale, "text-label-font-scale")}{" "}
-    <span data-reading-status>
-      {readingScalePercent(DEFAULT_READING_SCALE)}%
-    </span>
-  </p>
-
-  <p
-    class="visually-hidden"
-    aria-live="polite"
-    data-link-status
-    data-copy-message={t(locale, "text-status-link-copied")}
-    data-share-message={t(locale, "text-status-link-shared")}
-  ></p>
 
   <p
     class="visually-hidden"
@@ -265,237 +226,16 @@ const indexable = isIndexable({ draft: article.data.draft });
     data-code-copy-message={t(locale, "text-status-code-copied")}
   ></p>
 
-  {/* The bar is rendered twice, so its behavior lives here, once: one delegated
-      handler serves both copies and they cannot disagree. Inline, because the
-      state is attributes on the document and an island would cost the Vue
-      runtime for it. Nothing is stored - a reload is the reset. */}
+  {/* The code-block script reveals the body controls that need it. Inline,
+      because the state is attributes on the document and an island would cost
+      the Vue runtime for it. Nothing is stored - a reload is the reset. */}
   <script is:inline>
     (() => {
-      const bar = document.querySelector("[data-reading-steps]");
-      const status = document.querySelector("[data-reading-status]");
-      const root = document.documentElement;
-      if (!bar) return;
-
-      // The four controls that write document state or the clipboard - the share
-      // dropup, the reading-size disclosure, the face and the view - are the
-      // script's, so the markup ships them hidden and this is what shows them.
-      // The anchor to the document top and the scroll-driven progress indicator
-      // need no script and are not marked, so a reader without one keeps a bar
-      // with those two rather than four controls that do nothing. The bar is
-      // still rendered, which is why its height, `scroll-padding-bottom` and the
-      // contents' `max-height` stay true either way.
-
-      // The Share row ships disabled, because the Web Share API exists on some
-      // platforms only. Enabling it before the reveal keeps a browser without
-      // the API from ever painting the row as usable; the dropup and Copy URL
-      // stay available either way.
-      if (typeof navigator.share === "function") {
-        for (const link of document.querySelectorAll("[data-share-link]")) {
-          link.classList.remove("disabled");
-          link.removeAttribute("aria-disabled");
-        }
-      }
-
-      for (const control of document.querySelectorAll("[data-needs-script]")) {
+      for (const control of document.querySelectorAll(
+        ".article-body [data-needs-script]",
+      )) {
         control.hidden = false;
       }
-
-      const steps = bar.dataset.readingSteps.split(" ").map(Number);
-      const fallback = steps.indexOf(Number(bar.dataset.readingDefault));
-      const readingSliders = document.querySelectorAll("[data-reading-slider]");
-      const readingLabels = document.querySelectorAll("[data-reading-label]");
-      const stepControls = document.querySelectorAll("[data-reading-step]");
-      const disclosures = document.querySelectorAll(
-        ".article-tools-disclosure",
-      );
-
-      // The current step is read back from the document, so the two copies and
-      // a later script share one source of truth. String comparison, because
-      // the attribute holds the scale as written.
-      const current = () => {
-        const index = steps.findIndex(
-          (step) => String(step) === root.dataset.readingScale,
-        );
-        return index === -1 ? fallback : index;
-      };
-
-      const apply = (index, announce) => {
-        const scale = String(steps[index]);
-        const percent = Math.round(steps[index] * 100) + "%";
-        root.dataset.readingScale = scale;
-        root.style.setProperty("--shar-reading-scale", scale);
-
-        for (const control of stepControls) {
-          const direction = Number(control.dataset.readingStep);
-          const done = direction < 0 ? index === 0 : index === steps.length - 1;
-          control.setAttribute("aria-disabled", String(done));
-        }
-
-        for (const slider of readingSliders) {
-          slider.value = String(index);
-          slider.setAttribute("aria-valuetext", percent);
-        }
-
-        for (const label of readingLabels) {
-          label.dataset.current = String(
-            Number(label.dataset.readingLabel) === index,
-          );
-        }
-
-        // The range already announces its own value through `aria-valuetext`;
-        // writing the shared live region on every slider input would say the
-        // same change twice. Only the step buttons pass `true`.
-        if (announce && status) status.textContent = percent;
-      };
-
-      // The view is a second branch of the same handler, for the same reason as
-      // the first: the bar is rendered twice. The attribute's absence is the
-      // normal view, so nothing has to be initialized.
-      const viewToggles = document.querySelectorAll("[data-view-toggle]");
-
-      const setView = (comfort) => {
-        const pressed = document.activeElement.closest("[data-view-toggle]");
-
-        for (const disclosure of disclosures) disclosure.open = false;
-
-        if (comfort) {
-          root.dataset.readingView = "comfort";
-        } else {
-          delete root.dataset.readingView;
-        }
-
-        for (const toggle of viewToggles) {
-          toggle.setAttribute("aria-pressed", String(comfort));
-        }
-
-        // The copy that was pressed is the one the new view hides - the rail
-        // above `xl`, the dock below it - so focus would fall back to the
-        // document and a keyboard reader would start over. The same control in
-        // the visible copy takes it instead.
-        if (pressed) {
-          for (const toggle of viewToggles) {
-            if (toggle.getClientRects().length > 0) {
-              toggle.focus();
-              break;
-            }
-          }
-        }
-      };
-
-      // The view toggle is hidden below `md` while the comfortable view can
-      // still differ at some reading sizes, so the same breakpoint that hides
-      // the button clears the view. The query mirrors `ArticleTools.astro`'s
-      // media query exactly; at a width where the button is hidden, the view
-      // cannot be left on without a visible control.
-      const narrow = matchMedia("(max-width: 767.98px)");
-
-      narrow.addEventListener("change", () => {
-        if (narrow.matches && root.dataset.readingView === "comfort") {
-          setView(false);
-        }
-      });
-
-      // Both bar disclosures are native `<details>`, so they open and close
-      // without this script. A press outside, Escape, the other copy opening and
-      // a change of the copy layout close them here. `pointerdown` rather than
-      // `click` keeps a slider drag from closing the panel when the pointer is
-      // released outside it.
-      document.addEventListener("pointerdown", (event) => {
-        const target = event.target instanceof Node ? event.target : null;
-        if (!target) return;
-        for (const disclosure of disclosures) {
-          if (disclosure.open && !disclosure.contains(target))
-            disclosure.open = false;
-        }
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") return;
-        let closed = false;
-        for (const disclosure of disclosures) {
-          if (!disclosure.open) continue;
-          const hadFocus = disclosure.contains(document.activeElement);
-          disclosure.open = false;
-          if (hadFocus) disclosure.querySelector("summary")?.focus();
-          closed = true;
-        }
-        if (closed) event.preventDefault();
-      });
-
-      for (const disclosure of disclosures) {
-        disclosure.addEventListener("toggle", () => {
-          if (!disclosure.open) return;
-          for (const other of disclosures) {
-            if (other !== disclosure && other.open) other.open = false;
-          }
-        });
-      }
-
-      // The rail copy only exists above `xl` in the normal view; closing both
-      // copies at the crossing keeps a panel opened in one copy from
-      // reappearing open when the reader widens or narrows again.
-      const wide = matchMedia("(min-width: 1200px)");
-      wide.addEventListener("change", () => {
-        for (const disclosure of disclosures) disclosure.open = false;
-      });
-
-      // The link controls' confirmation window: long enough to be noticed,
-      // short enough that the glyph is a check rather than a second state.
-      const COPIED_MS = 1500;
-      const shareMenus = document.querySelectorAll("[data-share-menu]");
-      const linkStatus = document.querySelector("[data-link-status]");
-      let copiedTimer = 0;
-
-      // Both successful actions use one confirmation: the check on both copies
-      // of the trigger and the announced sentence for the same 1.5 s. The menu's
-      // open state is not consulted, so opening or closing it while the check
-      // shows neither clears the confirmation nor restarts its timer.
-      const confirmLink = (message) => {
-        clearTimeout(copiedTimer);
-        for (const menu of shareMenus) menu.dataset.copied = "";
-        if (linkStatus) linkStatus.textContent = message;
-
-        copiedTimer = setTimeout(() => {
-          for (const menu of shareMenus) delete menu.dataset.copied;
-          if (linkStatus) linkStatus.textContent = "";
-        }, COPIED_MS);
-      };
-
-      // `location.href` is the address the reader sees, hash and all: a reader
-      // who followed a contents entry has a URL worth sharing.
-      const copyUrl = async (menu) => {
-        try {
-          await navigator.clipboard.writeText(location.href);
-        } catch {
-          // A refused clipboard leaves the dropup as it was. Claiming a copy
-          // that did not happen is worse than saying nothing.
-          return;
-        }
-
-        menu.open = false;
-        confirmLink(linkStatus?.dataset.copyMessage ?? "");
-      };
-
-      const share = async (menu) => {
-        // Closed at once, because the system sheet now owns the interaction.
-        menu.open = false;
-
-        // Called here without an earlier `await`, so the share still runs
-        // inside the user gesture the API requires.
-        try {
-          await navigator.share({
-            title: document.title,
-            text: menu.dataset.shareText ?? "",
-            url: location.href,
-          });
-        } catch {
-          // A dismissed sheet and a refused share are silent: no failure the
-          // reader has to act on.
-          return;
-        }
-
-        confirmLink(linkStatus?.dataset.shareMessage ?? "");
-      };
 
       // The code block's copy control. The bar is the figure's figcaption, so
       // the payload is the `pre` in the same figure and nothing else: the label
@@ -714,44 +454,9 @@ const indexable = isIndexable({ draft: article.data.draft });
         }
       }
 
-      // The face is a third branch of the same handler, and it hides nothing:
-      // the pressed button is still on screen afterwards, so focus stays where
-      // the reader put it. Only the view toggle needs the hand-off above,
-      // because switching it can hide the copy that was pressed.
-      const faceToggles = document.querySelectorAll("[data-face-toggle]");
-
-      const setFace = (serif) => {
-        if (serif) {
-          root.dataset.readingFace = "serif";
-        } else {
-          delete root.dataset.readingFace;
-        }
-
-        for (const toggle of faceToggles) {
-          toggle.setAttribute("aria-pressed", String(serif));
-        }
-      };
-
       document.addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target : null;
         if (!target) return;
-
-        const copyButton = target.closest("[data-copy-url]");
-        if (copyButton) {
-          const menu = copyButton.closest("[data-share-menu]");
-          if (menu) copyUrl(menu);
-          return;
-        }
-
-        const shareButton = target.closest("[data-share-link]");
-        if (shareButton) {
-          // `.dropdown-item.disabled` stops a pointer, not a keyboard
-          // activation, so the row is guarded here as well.
-          if (shareButton.getAttribute("aria-disabled") === "true") return;
-          const menu = shareButton.closest("[data-share-menu]");
-          if (menu) share(menu);
-          return;
-        }
 
         const codeButton = target.closest("[data-copy-code]");
         if (codeButton) {
@@ -764,35 +469,7 @@ const indexable = isIndexable({ draft: article.data.draft });
           const frame = pinButton.closest(".code-block-frame");
           const block = frame ? codeBlocks.get(frame) : undefined;
           if (block) toggleCodeBlockPin(block);
-          return;
         }
-
-        if (target.closest("[data-face-toggle]")) {
-          setFace(root.dataset.readingFace !== "serif");
-          return;
-        }
-
-        if (target.closest("[data-view-toggle]")) {
-          setView(root.dataset.readingView !== "comfort");
-          return;
-        }
-
-        const control = target.closest("[data-reading-step]");
-        if (!control) return;
-
-        // `pointer-events: none` stops a pointer, not a keyboard activation, so
-        // the range is guarded here as well.
-        const next = current() + Number(control.dataset.readingStep);
-        if (next < 0 || next >= steps.length) return;
-        apply(next, true);
-      });
-
-      document.addEventListener("input", (event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        if (!target) return;
-        const slider = target.closest("[data-reading-slider]");
-        if (!(slider instanceof HTMLInputElement)) return;
-        apply(Number(slider.value), false);
       });
     })();
 
@@ -900,9 +577,33 @@ const indexable = isIndexable({ draft: article.data.draft });
     scroll-padding-bottom: var(--shar-tools-height);
   }
 
+  .article-layout {
+    --shar-article-gutter: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .article-row {
+    --bs-gutter-x: var(--shar-article-gutter);
+    --bs-gutter-y: var(--shar-article-gutter);
+    flex-grow: 1;
+    margin-block-end: var(--shar-article-gutter);
+  }
+
   @media (max-width: 1199.98px) {
     .article-wrapper {
       margin-top: var(--shar-space-xl);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    :root:not([data-reading-view="comfort"]) .article-layout {
+      padding-block-end: var(--shar-article-gutter);
+    }
+
+    :root:not([data-reading-view="comfort"]) .article-rail {
+      padding-block-end: var(--shar-tools-height);
     }
   }
 
@@ -926,10 +627,10 @@ const indexable = isIndexable({ draft: article.data.draft });
     margin-inline: 0;
   }
 
-  /* `padding-inline: 0` is what makes the measure the width of the text: `g-4`
-     gives each column a 0.75rem gutter, so a 528px box would otherwise hold
-     504px of prose. Both columns keep their own display mode, so the rail
-     column stays the flex column the bar's `margin-top: auto` needs. */
+  /* `padding-inline: 0` is what makes the measure the width of the text:
+     `--bs-gutter-x` gives each column a 0.75rem gutter, so a 528px box would
+     otherwise hold 504px of prose. Both columns keep their own display mode,
+     and the bar stays a child of the container rather than either column. */
   :root[data-reading-view="comfort"] .article-rail,
   :root[data-reading-view="comfort"] .article-wrapper {
     width: 100%;
