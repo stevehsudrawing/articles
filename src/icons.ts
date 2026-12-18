@@ -42,48 +42,64 @@ import smsFailed from "./assets/icons/sms_failed.svg?raw";
 import update from "./assets/icons/update.svg?raw";
 import warning from "./assets/icons/warning.svg?raw";
 
+/**
+ * Strips the layout whitespace around a raw SVG glyph.
+ *
+ * The extracted files put the provenance comment on one line, start the root
+ * `<svg>` on the next and end with a newline. Inside an inline wrapper those
+ * newlines become whitespace text nodes and show as a space beside the glyph,
+ * so trim the ends and the whitespace between the comment and the root element
+ * while leaving the comment and the SVG body unchanged.
+ *
+ * @param svg - The raw contents of an icon SVG file.
+ * @returns The fragment with no surrounding whitespace.
+ */
+function normalizeIcon(svg: string): string {
+  return svg.trim().replace(/^(<!--[\s\S]*?-->)\s+(?=<svg\b)/, "$1");
+}
+
 /** The glyphs the site uses, by the name the extraction tool wrote. */
 export const ICONS = {
-  add,
-  arrowDropDown,
-  arrowOutward,
-  arrowUpward,
-  calendarToday,
-  check,
-  checkBox,
-  checkBoxOutlineBlank,
-  chevronLeft,
-  chevronRight,
-  close,
-  closeFullscreen,
-  contentCopy,
-  contrast,
-  darkMode,
-  firstPage,
-  formatSize,
-  info,
-  keyboardArrowDown,
-  keyboardReturn,
-  language,
-  lastPage,
-  lightMode,
-  lightbulb,
-  link2,
-  mail,
-  menu,
-  openInFull,
-  openInNew,
-  person,
-  remove,
-  report,
-  rssFeed,
-  serifFill,
-  serif,
-  settingsFill,
-  share,
-  smsFailed,
-  update,
-  warning,
+  add: normalizeIcon(add),
+  arrowDropDown: normalizeIcon(arrowDropDown),
+  arrowOutward: normalizeIcon(arrowOutward),
+  arrowUpward: normalizeIcon(arrowUpward),
+  calendarToday: normalizeIcon(calendarToday),
+  check: normalizeIcon(check),
+  checkBox: normalizeIcon(checkBox),
+  checkBoxOutlineBlank: normalizeIcon(checkBoxOutlineBlank),
+  chevronLeft: normalizeIcon(chevronLeft),
+  chevronRight: normalizeIcon(chevronRight),
+  close: normalizeIcon(close),
+  closeFullscreen: normalizeIcon(closeFullscreen),
+  contentCopy: normalizeIcon(contentCopy),
+  contrast: normalizeIcon(contrast),
+  darkMode: normalizeIcon(darkMode),
+  firstPage: normalizeIcon(firstPage),
+  formatSize: normalizeIcon(formatSize),
+  info: normalizeIcon(info),
+  keyboardArrowDown: normalizeIcon(keyboardArrowDown),
+  keyboardReturn: normalizeIcon(keyboardReturn),
+  language: normalizeIcon(language),
+  lastPage: normalizeIcon(lastPage),
+  lightMode: normalizeIcon(lightMode),
+  lightbulb: normalizeIcon(lightbulb),
+  link2: normalizeIcon(link2),
+  mail: normalizeIcon(mail),
+  menu: normalizeIcon(menu),
+  openInFull: normalizeIcon(openInFull),
+  openInNew: normalizeIcon(openInNew),
+  person: normalizeIcon(person),
+  remove: normalizeIcon(remove),
+  report: normalizeIcon(report),
+  rssFeed: normalizeIcon(rssFeed),
+  serifFill: normalizeIcon(serifFill),
+  serif: normalizeIcon(serif),
+  settingsFill: normalizeIcon(settingsFill),
+  share: normalizeIcon(share),
+  smsFailed: normalizeIcon(smsFailed),
+  update: normalizeIcon(update),
+  warning: normalizeIcon(warning),
 } as const;
 
 /** The name of a glyph in `ICONS`. */

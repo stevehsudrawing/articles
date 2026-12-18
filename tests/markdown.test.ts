@@ -1007,9 +1007,13 @@ describe("the rendered pipeline", () => {
     expect(html).toContain(
       '<a href="https://www.deviantart.com/name" target="_blank" rel="noopener">',
     );
-    expect(html).toContain(
-      'aria-hidden="true"><!-- Material Symbols: arrow_outward -->',
+    const indicator = html.match(
+      /<span class="link-indicator" aria-hidden="true">[\s\S]*?<\/span>/,
+    )?.[0];
+    expect(indicator).toMatch(
+      /^<span class="link-indicator" aria-hidden="true"><!-- Material Symbols: arrow_outward --><svg\b/,
     );
+    expect(indicator).toMatch(/<\/svg><\/span>$/);
     expect(html).toContain('<a href="https://stevehsu.link">');
   });
 
@@ -1176,6 +1180,21 @@ describe("markdownRawHtml", () => {
     expect(nodes.map((node) => node.type)).toContain("element");
     expect(svg?.properties?.xmlns).toBe("http://www.w3.org/2000/svg");
     expect(svg?.properties?.viewBox).toBe("0 0 24 24");
+  });
+
+  it("exposes every icon without surrounding whitespace", () => {
+    for (const svg of Object.values(ICONS)) {
+      expect(svg).toMatch(/^(?:<!--[\s\S]*?-->)?<svg\b/);
+      expect(svg).not.toMatch(/-->\s+<svg\b/);
+      expect(svg.endsWith("</svg>")).toBe(true);
+    }
+  });
+
+  it("parses an icon into its comment and element without text nodes", () => {
+    expect(parse(ICONS.arrowOutward).map((node) => node.type)).toEqual([
+      "comment",
+      "element",
+    ]);
   });
 
   it("writes the parser's namespaced key as the attribute it names", () => {
