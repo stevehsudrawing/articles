@@ -6,8 +6,7 @@
 
 @include giscus-theme($giscus-light);
 @include giscus-loading(
-  "https://github.com/images/modules/pulls/progressive-disclosure-line.svg",
-  "https://github.githubassets.com/images/mona-loading-default.gif"
+  "https://github.githubassets.com/images/modules/pulls/progressive-disclosure-line.svg"
 );
 @include giscus-font-stacks;
 @include giscus-selection($giscus-selection-light);

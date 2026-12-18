@@ -94,12 +94,13 @@ const SHARED_VARIABLES = [
   "color-social-reaction-bg-reacted-hover",
 ];
 
-/** The theme-specific scale variables and the loading image suffix. */
+/** The theme-specific scale variables, pagination URL and selection rules. */
 const THEMES = {
   light: {
     entry: "light.scss",
     scale: ["color-scale-gray-1", "color-scale-blue-1"],
-    images: ["progressive-disclosure-line.svg", "mona-loading-default.gif"],
+    pagination:
+      "https://github.githubassets.com/images/modules/pulls/progressive-disclosure-line.svg",
     selection: "*::selection{background:#318700;color:#fff}",
     codeSelection:
       "pre::selection,pre ::selection{background:hsl(230,1%,90%);color:inherit}",
@@ -107,7 +108,8 @@ const THEMES = {
   dark: {
     entry: "dark.scss",
     scale: ["color-scale-gray-7", "color-scale-blue-8"],
-    images: ["progressive-disclosure-line-dark.svg", "mona-loading-dark.gif"],
+    pagination:
+      "https://github.githubassets.com/images/modules/pulls/progressive-disclosure-line-dark.svg",
     selection: "*::selection{background:#49bf00;color:#000}",
     codeSelection:
       "pre::selection,pre ::selection{background:hsl(220,13%,28%);color:inherit}",
@@ -153,14 +155,49 @@ describe.each(["light", "dark"] as const)("the %s giscus theme", (theme) => {
   });
 
   it("resolves every value, without a reference to a page token", () => {
-    expect(css).not.toContain("var(--shar-");
+    const sharReferences = css.match(/var\(--shar-[a-z0-9-]+\)/g) ?? [];
+    for (const reference of sharReferences) {
+      expect(reference.startsWith("var(--shar-giscus-")).toBe(true);
+    }
     expect(css).not.toContain("var(--bs-");
   });
 
-  it("carries both loading-image rules", () => {
+  it("paints the loading state with an accent arc spinner", () => {
     expect(css).toContain("main .pagination-loader-container");
+    expect(css).toContain(`background-image:url(${spec.pagination})`);
     expect(css).toContain("main .gsc-loading-image");
-    for (const image of spec.images) expect(css).toContain(image);
+    expect(css).not.toContain("github.com/images/modules/pulls");
+    expect(css).not.toContain("mona-loading");
+    expect(css).toContain("--shar-giscus-accent: var(--color-accent-fg)");
+    expect(css).toContain(
+      "conic-gradient(from calc(var(--shar-giscus-start) - var(--shar-giscus-sweep) / 2)",
+    );
+    expect(css).toContain(
+      "var(--shar-giscus-accent) 0 var(--shar-giscus-sweep)",
+    );
+    expect(css).toMatch(/;-webkit-mask-image:radial-gradient\(farthest-side,/);
+    expect(css).toMatch(/;mask-image:radial-gradient\(farthest-side,/);
+    expect(css).toContain("clip-path:circle(50%)");
+    expect(css).toContain(
+      '@property --shar-giscus-start{syntax:"<angle>";inherits:false;initial-value:0deg}',
+    );
+    expect(css).toContain(
+      '@property --shar-giscus-sweep{syntax:"<angle>";inherits:false;initial-value:270deg}',
+    );
+    expect(css).toContain(
+      "@keyframes shar-giscus-spin{to{transform:rotate(360deg)}}",
+    );
+    expect(css).toContain("12.5%{--shar-giscus-start: 135deg}");
+    expect(css).toContain("100%{--shar-giscus-start: 1080deg}");
+    expect(css).toContain(
+      "@keyframes shar-giscus-expand{0%,100%{--shar-giscus-sweep: 10deg}50%{--shar-giscus-sweep: 270deg}}",
+    );
+    expect(css).toContain(
+      "@media(prefers-reduced-motion: no-preference){main .gsc-loading-image{animation:shar-giscus-spin 1568.235ms linear infinite,shar-giscus-rotate 5332ms cubic-bezier(0.4, 0, 0.2, 1) infinite,shar-giscus-expand 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite}}",
+    );
+    expect(css).toContain(
+      "@media(forced-colors: active){main .gsc-loading-image{--shar-giscus-accent: Highlight;forced-color-adjust:none}}",
+    );
   });
 
   it("sets both giscus font families from the site stacks", () => {

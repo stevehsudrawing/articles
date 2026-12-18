@@ -6,8 +6,7 @@
 
 @include giscus-theme($giscus-dark);
 @include giscus-loading(
-  "https://github.com/images/modules/pulls/progressive-disclosure-line-dark.svg",
-  "https://github.githubassets.com/images/mona-loading-dark.gif"
+  "https://github.githubassets.com/images/modules/pulls/progressive-disclosure-line-dark.svg"
 );
 @include giscus-font-stacks;
 @include giscus-selection($giscus-selection-dark);

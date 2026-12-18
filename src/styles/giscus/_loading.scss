@@ -1,13 +1,105 @@
 // giscus paints its loading placeholders with background images rather than
-// variables; without these two rules the placeholders show no art. The URLs are
-// giscus's own assets, hotlinked from its asset host, so nothing is
-// redistributed here.
-@mixin giscus-loading($progressive, $mona) {
+// variables; without these rules the placeholders show no art. The pagination
+// line is hotlinked from GitHub's asset host, so nothing is redistributed here.
+$accent: color-accent-fg;
+
+@mixin giscus-loading($progressive) {
   main .pagination-loader-container {
     background-image: url(#{$progressive});
   }
 
+  @property --shar-giscus-start {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @property --shar-giscus-sweep {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 270deg;
+  }
+
   main .gsc-loading-image {
-    background-image: url(#{$mona});
+    --shar-giscus-accent: var(--#{$accent});
+    // --shar-giscus-start is the arc's center, so both ends expand and
+    // contract symmetrically and neither end drifts backwards.
+    background-image: conic-gradient(
+      from calc(var(--shar-giscus-start) - var(--shar-giscus-sweep) / 2),
+      var(--shar-giscus-accent) 0 var(--shar-giscus-sweep),
+      transparent var(--shar-giscus-sweep)
+    );
+    -webkit-mask-image: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 4px)
+    );
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 4px)
+    );
+    // The corner rule zeroes every border-radius; clip the ring to a circle.
+    clip-path: circle(50%);
+  }
+
+  @keyframes shar-giscus-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes shar-giscus-rotate {
+    12.5% {
+      --shar-giscus-start: 135deg;
+    }
+    25% {
+      --shar-giscus-start: 270deg;
+    }
+    37.5% {
+      --shar-giscus-start: 405deg;
+    }
+    50% {
+      --shar-giscus-start: 540deg;
+    }
+    62.5% {
+      --shar-giscus-start: 675deg;
+    }
+    75% {
+      --shar-giscus-start: 810deg;
+    }
+    87.5% {
+      --shar-giscus-start: 945deg;
+    }
+    100% {
+      --shar-giscus-start: 1080deg;
+    }
+  }
+
+  @keyframes shar-giscus-expand {
+    0%,
+    100% {
+      --shar-giscus-sweep: 10deg;
+    }
+    50% {
+      --shar-giscus-sweep: 270deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    main .gsc-loading-image {
+      animation:
+        shar-giscus-spin 1568.235ms linear infinite,
+        shar-giscus-rotate 5332ms cubic-bezier(0.4, 0, 0.2, 1) infinite,
+        shar-giscus-expand 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+  }
+
+  @media (forced-colors: active) {
+    main .gsc-loading-image {
+      --shar-giscus-accent: Highlight;
+      // Chromium drops gradient backgrounds in forced colors; keep the arc.
+      forced-color-adjust: none;
+    }
   }
 }
