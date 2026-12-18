@@ -276,6 +276,24 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     const sizeDisclosure = bar.querySelector(".article-tools-size");
     const viewToggle = bar.querySelector("[data-view-toggle]");
 
+    // The bar's bottom is the layout's bottom in the dock and comfort views, so
+    // the bar starts to lift when the layout's end enters the viewport. A
+    // zero-height sentinel after the bar tracks that edge; the attribute hides
+    // the side hairlines while the bar rests above the footer.
+    const sentinel = document.createElement("span");
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.style.cssText = "display: block; block-size: 0";
+    bar.after(sentinel);
+
+    const lifted = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        bar.toggleAttribute("data-lifted", entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    lifted.observe(sentinel);
+
     // The current step is read back from the document, so the controls and a
     // later script share one source of truth. String comparison, because the
     // attribute holds the scale as written.
@@ -533,6 +551,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
      scrolls under. The rail switches them off below, because nothing passes
      beneath it and a line there would separate the bar from nothing. */
   .article-tools {
+    --shar-border-article-tools: var(--bs-border-width) solid
+      var(--shar-color-hairline);
+    --shar-border-article-tools-block-start: var(--shar-border-article-tools);
+    --shar-border-article-tools-inline: 0;
+
     position: sticky;
     bottom: 0;
     flex: none;
@@ -541,7 +564,8 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     margin-top: auto;
     z-index: var(--shar-z-tools);
     height: var(--shar-tools-height);
-    border-block-start: var(--bs-border-width) solid var(--shar-color-hairline);
+    border-block-start: var(--shar-border-article-tools-block-start);
+    border-inline: var(--shar-border-article-tools-inline);
     background-color: var(--shar-band-background);
     background-image: linear-gradient(
       to top,
@@ -553,6 +577,19 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
        the band stops at the padding edge so that row shows the page, and the
        hairline composites over it instead of over our own surface. */
     background-clip: padding-box;
+  }
+
+  @media (min-width: 576px) {
+    .article-tools {
+      --shar-border-article-tools-inline: var(--shar-border-article-tools);
+    }
+  }
+
+  /* At the layout's end the bar lifts above the footer; its side hairlines
+     would hang above a free bottom edge, so the sentinel-driven state removes
+     them while keeping the top hairline. */
+  .article-tools[data-lifted] {
+    --shar-border-article-tools-inline: 0;
   }
 
   /* From `md` up the ring leads and the five controls sit compact at the right;
@@ -570,6 +607,8 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
      footer. */
   @media (min-width: 1200px) {
     :root:not([data-reading-view="comfort"]) .article-tools {
+      --shar-border-article-tools: 0;
+
       width: calc(
         (100% + var(--shar-article-gutter)) / 3 - var(--shar-article-gutter)
       );
@@ -577,7 +616,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       margin-top: calc(
         -1 * (var(--shar-tools-height) + var(--shar-article-gutter))
       );
-      border-block-start: 0;
       background-color: var(--bs-body-bg);
       background-image: none;
       backdrop-filter: none;
