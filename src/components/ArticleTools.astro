@@ -52,7 +52,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 ---
 
 <div
-  class="article-tools align-items-center px-2 px-xl-0"
+  class="article-tools align-items-center"
   data-reading-steps={readingSteps}
   data-reading-default={readingDefault}
 >
@@ -577,6 +577,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
        the band stops at the padding edge so that row shows the page, and the
        hairline composites over it instead of over our own surface. */
     background-clip: padding-box;
+    padding-inline: var(--shar-space-md);
   }
 
   @media (min-width: 576px) {
@@ -619,6 +620,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       background-color: var(--bs-body-bg);
       background-image: none;
       backdrop-filter: none;
+      padding-inline: 0;
     }
   }
 
