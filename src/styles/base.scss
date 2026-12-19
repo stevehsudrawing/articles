@@ -1149,6 +1149,14 @@ code.color-code::after {
   inline-size: var(--shar-code-block-full);
 }
 
+.code-block-frame[data-code-block-overlay][data-code-block-expanded]:not(
+    [data-code-block-pinned]
+  )
+  .code-block {
+  outline: var(--bs-border-width) solid var(--shar-color-hairline);
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
 /* While measuring, the figure returns to its in-flow state for an instant
    without a transition, so a remeasure reads the narrowed geometry rather
    than the current overlay width. */
@@ -1171,7 +1179,9 @@ code.color-code::after {
 
 @media (prefers-reduced-motion: no-preference) {
   .code-block-frame[data-code-block-overlay] .code-block {
-    transition: inline-size var(--shar-duration-md) ease;
+    transition:
+      inline-size var(--shar-duration-md) ease,
+      box-shadow var(--shar-duration-md) ease;
   }
 }
 
