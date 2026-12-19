@@ -314,9 +314,13 @@ const currentLanguage =
                 </span>
               </li>
               <li>
-                <label class="dropdown-item site-comments-toggle d-flex align-items-center gap-2 justify-content-between">
+                <label
+                  for="site-settings-comments-toggle-dropdown"
+                  class="dropdown-item site-comments-toggle d-flex align-items-center gap-2 justify-content-between"
+                >
                   <span>{t(locale, "text-action-enable-comments")}</span>
                   <input
+                    id="site-settings-comments-toggle-dropdown"
                     class="form-check-input m-0"
                     type="checkbox"
                     role="switch"
@@ -423,21 +427,19 @@ const currentLanguage =
             </h6>
             <ul class="navbar-nav">
               <li class="nav-item">
-                <div class="nav-link form-switch d-flex flex-row justify-content-between align-items-center">
-                  <label
-                    class="form-check-label"
-                    for="site-settings-comments-toggle"
-                  >
-                    {t(locale, "text-action-enable-comments")}
-                  </label>
+                <label
+                  for="site-settings-comments-toggle-panel"
+                  class="nav-link form-switch d-flex flex-row justify-content-between align-items-center form-check-label"
+                >
+                  <span>{t(locale, "text-action-enable-comments")}</span>
                   <input
+                    id="site-settings-comments-toggle-panel"
                     class="form-check-input m-0"
                     type="checkbox"
                     role="switch"
-                    id="site-settings-comments-toggle"
                     data-comments-toggle
                   />
-                </div>
+                </label>
               </li>
               <li class="nav-item">
                 <a
