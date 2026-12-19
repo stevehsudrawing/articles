@@ -622,6 +622,8 @@ const currentLanguage =
      apart - which is why the narrow layout is a panel rather than something that
      grows the bar. */
   .site-header {
+    --shar-size-site-header-border-bottom: var(--bs-border-width);
+
     height: var(--shar-header-height);
     z-index: var(--shar-z-header);
   }
@@ -649,7 +651,7 @@ const currentLanguage =
     /* The width is always present and only the color moves, so the bar's height
        never changes and `--shar-header-height` stays the one number the sticky
        offset, the contents' `max-height` and `scroll-padding-top` read. */
-    border-bottom: var(--bs-border-width) solid transparent;
+    border-bottom: var(--shar-size-site-header-border-bottom) solid transparent;
   }
 
   /* The wrapper and the name exist only below the breakpoint, where the wrapper
@@ -692,6 +694,10 @@ const currentLanguage =
        box is not clipped by an ancestor's overflow. */
     .site-header {
       overflow: hidden;
+    }
+
+    .site-header:has(details.site-menu-panel[open]) {
+      --shar-size-site-header-border-bottom: 0;
     }
 
     .site-brand {
@@ -750,6 +756,46 @@ const currentLanguage =
      only animation declarations: the structure above is valid CSS and runs in
      every browser. */
   @supports (animation-timeline: scroll()) {
+    @keyframes shar-header-edge {
+      from {
+        border-bottom-color: transparent;
+      }
+
+      to {
+        border-bottom-color: var(--shar-color-hairline);
+      }
+    }
+
+    @keyframes shar-brand-mark-out {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(calc(-1 * var(--shar-header-height)));
+        visibility: hidden;
+      }
+    }
+
+    @keyframes shar-brand-name-in {
+      from {
+        transform: translateY(var(--shar-header-height));
+        visibility: hidden;
+      }
+
+      /* The name's first pixel enters the bar at 30 % of the ramp, so the link
+         joins the tab order exactly there rather than offering a focus stop
+         nobody can see. */
+      30% {
+        visibility: hidden;
+      }
+
+      to {
+        transform: translateY(0);
+        visibility: visible;
+      }
+    }
+
     .site-header::before {
       /* `animation-range: 0 1px` compresses the whole timeline into the page's
          first pixel, which makes "scrolled past the top" and "progress 100%" the
@@ -793,46 +839,6 @@ const currentLanguage =
         animation-timeline: scroll(root block);
         animation-range: 0 16rem;
       }
-    }
-  }
-
-  @keyframes shar-header-edge {
-    from {
-      border-bottom-color: transparent;
-    }
-
-    to {
-      border-bottom-color: var(--shar-color-hairline);
-    }
-  }
-
-  @keyframes shar-brand-mark-out {
-    from {
-      transform: translateY(0);
-    }
-
-    to {
-      transform: translateY(calc(-1 * var(--shar-header-height)));
-      visibility: hidden;
-    }
-  }
-
-  @keyframes shar-brand-name-in {
-    from {
-      transform: translateY(var(--shar-header-height));
-      visibility: hidden;
-    }
-
-    /* The name's first pixel enters the bar at 30 % of the ramp, so the link
-       joins the tab order exactly there rather than offering a focus stop
-       nobody can see. */
-    30% {
-      visibility: hidden;
-    }
-
-    to {
-      transform: translateY(0);
-      visibility: visible;
     }
   }
 
@@ -1031,11 +1037,13 @@ const currentLanguage =
   .site-menu-nav > .site-panel {
     inset-inline-end: 0;
     border-inline-start: var(--shar-border);
+    border-block-start: var(--shar-border);
   }
 
   .site-menu-settings > .site-panel {
     inset-inline-end: 0;
     border-inline-start: var(--shar-border);
+    border-block-start: var(--shar-border);
   }
 
   @media (prefers-reduced-motion: no-preference) {
