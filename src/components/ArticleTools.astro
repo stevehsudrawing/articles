@@ -169,24 +169,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     </div>
   </details>
 
-  <button
-    class="article-tools-control"
-    type="button"
-    data-view-toggle
-    data-needs-script
-    hidden
-    aria-pressed="false"
-    aria-label={comfortView}
-    title={comfortView}
-  >
-    <span class="article-tools-icon" data-view-collapse aria-hidden="true">
-      <Icon name="closeFullscreen" />
-    </span>
-    <span class="article-tools-icon" data-view-expand aria-hidden="true">
-      <Icon name="openInFull" />
-    </span>
-  </button>
-
   <details
     class="article-tools-disclosure article-tools-share disclosure-motion"
     data-share-menu
@@ -225,6 +207,24 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       </li>
     </ul>
   </details>
+
+  <button
+    class="article-tools-control"
+    type="button"
+    data-view-toggle
+    data-needs-script
+    hidden
+    aria-pressed="false"
+    aria-label={comfortView}
+    title={comfortView}
+  >
+    <span class="article-tools-icon" data-view-collapse aria-hidden="true">
+      <Icon name="closeFullscreen" />
+    </span>
+    <span class="article-tools-icon" data-view-expand aria-hidden="true">
+      <Icon name="openInFull" />
+    </span>
+  </button>
 
   <div class="article-tools-line" aria-hidden="true"></div>
 
@@ -580,25 +580,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     padding-inline: var(--shar-space-md);
   }
 
-  @media (min-width: 576px) {
-    .article-tools {
-      --shar-border-article-tools-inline: var(--shar-border-article-tools);
-    }
-  }
-
   /* At the layout's end the bar lifts above the footer; its side hairlines
      would hang above a free bottom edge, so the sentinel-driven state removes
      them while keeping the top hairline. */
   .article-tools[data-lifted] {
     --shar-border-article-tools-inline: 0;
-  }
-
-  /* From `md` up the ring leads and the five controls sit compact at the right;
-     below `md` the base `space-around` spreads the flat dock's controls. */
-  @media (min-width: 768px) {
-    .article-tools {
-      justify-content: flex-end;
-    }
   }
 
   /* The rail: the same node is pulled back over the row's bottom 64 px and sized
@@ -718,19 +704,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   .article-tools-size-panel > .article-tools-control {
     flex: none;
-  }
-
-  /* Below `md` the panel fills the dock bar. From `md` up it is 20rem and
-     aligned to the bar's right edge in every view; the placement cannot use a
-     transform because the disclosure motion owns `transform`. */
-  @media (min-width: 768px) {
-    .article-tools-size-panel {
-      width: 20rem;
-      max-inline-size: calc(100vw - 2 * var(--shar-space-lg));
-      inset-inline-start: auto;
-      inset-inline-end: 0;
-      margin-inline: 0;
-    }
   }
 
   .article-tools-size-track {
@@ -975,15 +948,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     display: none;
   }
 
-  /* Below `md` the view has almost no width to gather, so the button is
-     hidden. The script's listener mirrors this exact query: whenever the button
-     is hidden by this rule it also clears the comfortable view. */
-  @media (max-width: 767.98px) {
-    .article-tools-control[data-view-toggle] {
-      display: none;
-    }
-  }
-
   /* The progress indicator, in the form its layout calls for. Below `md` the
      dock carries the line across its top edge; from `md` up the bar carries the
      ring at its far left instead.
@@ -1019,73 +983,106 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     stroke-width: 1;
   }
 
-  .article-tools-ring-arc {
-    stroke: var(--bs-primary);
-    stroke-width: 2;
-    stroke-linecap: butt;
-    stroke-dasharray: 69.115;
-    stroke-dashoffset: 69.115;
-    animation-name: shar-article-tools-ring;
-    animation-timing-function: linear;
-    animation-timeline: scroll(root block);
-  }
-
-  @keyframes shar-article-tools-ring {
-    from {
-      stroke-dashoffset: 69.115;
-    }
-
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  /* The line covers the dock's own border rather than stacking a second hairline
-     beside it: `inset-block-start` is the border's row, and a positioned
-     descendant paints over its containing block's border. It is twice the border
-     so the accent reads at a glance, which puts one of its pixels over the bar's
-     outer edge. The bar is `position: sticky`, which is already a containing
-     block, so no wrapper is added. */
-  .article-tools-line {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: calc(-2 * var(--bs-border-width));
-    height: calc(2 * var(--bs-border-width));
-    display: block;
-    background-color: var(--bs-primary);
-    transform: scaleX(0);
-    transform-origin: left;
-    animation-name: shar-article-tools-line;
-    animation-timing-function: linear;
-    animation-timeline: scroll(root block);
-  }
-
-  @keyframes shar-article-tools-line {
-    from {
-      transform: scaleX(0);
-    }
-
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  /* Which form exists follows the `md` breakpoint. The ring is gated as well as
-     the animation, because its track is decoration that only means something
-     under a moving arc: where the browser cannot animate on a scroll timeline
-     the bar has no progress indicator at all, rather than a ring with nothing in
-     it. The line needs no gate - it rests at zero width, so there it is simply
-     invisible. */
   @supports (animation-timeline: scroll()) {
+    /* The line covers the dock's own border rather than stacking a second
+       hairline beside it: `inset-block-start` is the border's row, and a
+       positioned descendant paints over its containing block's border. It is
+       twice the border so the accent reads at a glance, which puts one of its
+       pixels over the bar's outer edge. The bar is `position: sticky`, which is
+       already a containing block, so no wrapper is added. */
+    @keyframes shar-article-tools-line {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .article-tools-line {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(-2 * var(--bs-border-width));
+      height: calc(2 * var(--bs-border-width));
+      display: block;
+      background-color: var(--bs-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation-name: shar-article-tools-line;
+      animation-timing-function: linear;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Which form exists follows the `md` breakpoint. The ring is gated as well
+       as the animation, because its track is decoration that only means
+       something　under a moving arc: where the browser cannot animate on a
+       scroll timeline　the bar has no progress indicator at all, rather than a
+       ring with nothing in it. The line needs no gate - it rests at zero width,
+       so there it is simply invisible. */
     @media (min-width: 768px) {
       .article-tools-ring {
         display: grid;
       }
+
+      @keyframes shar-article-tools-ring {
+        from {
+          stroke-dashoffset: 69.115;
+        }
+
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      .article-tools-ring-arc {
+        stroke: var(--bs-primary);
+        stroke-width: 2;
+        stroke-linecap: butt;
+        stroke-dasharray: 69.115;
+        stroke-dashoffset: 69.115;
+        animation-name: shar-article-tools-ring;
+        animation-timing-function: linear;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @media (min-width: 576px) {
+    .article-tools {
+      --shar-border-article-tools-inline: var(--shar-border-article-tools);
     }
   }
 
   @media (min-width: 768px) {
+    /* From `md` up the ring leads and the five controls sit compact at the
+       right; below `md` the base `space-around` spreads the flat dock's
+       controls. */
+    .article-tools {
+      justify-content: flex-end;
+    }
+
+    /* Below `md` the panel fills the dock bar. From `md` up it is 20rem and
+       aligned to the bar's right edge in every view; the placement cannot use a
+       transform because the disclosure motion owns `transform`. */
+    .article-tools-size-panel {
+      width: 20rem;
+      max-inline-size: calc(100vw - 2 * var(--shar-space-lg));
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      margin-inline: 0;
+    }
+
     .article-tools-line {
+      display: none;
+    }
+  }
+
+  /* Below `md` the view has almost no width to gather, so the button is
+     hidden. The script's listener mirrors this exact query: whenever the button
+     is hidden by this rule it also clears the comfortable view. */
+  @media (max-width: 767.98px) {
+    .article-tools-control[data-view-toggle] {
       display: none;
     }
   }
