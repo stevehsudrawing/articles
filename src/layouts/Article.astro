@@ -240,6 +240,7 @@ const indexable = isIndexable({ draft: article.data.draft });
       // The code block's copy control. The bar is the figure's figcaption, so
       // the payload is the `pre` in the same figure and nothing else: the label
       // and the buttons stay behind.
+      const COPIED_MS = 1500;
       const codeCopyButtons = document.querySelectorAll("[data-copy-code]");
       const codeCopyStatus = document.querySelector("[data-code-copy-status]");
       let codeCopiedTimer = 0;
