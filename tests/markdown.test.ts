@@ -507,13 +507,23 @@ function barOf(frame: InsertedNode): InsertedNode {
 }
 
 /**
+ * Reads the controls wrapper out of a frame's bar.
+ *
+ * @param frame - The frame node.
+ * @returns The buttons wrapper node.
+ */
+function buttonsOf(frame: InsertedNode): InsertedNode {
+  return (barOf(frame).children as InsertedNode[])[0];
+}
+
+/**
  * Reads the label out of a frame's bar.
  *
  * @param frame - The frame node.
  * @returns The label's text.
  */
 function labelOf(frame: InsertedNode): string {
-  const [span] = barOf(frame).children as InsertedNode[];
+  const [, span] = barOf(frame).children as InsertedNode[];
   const [text] = span.children as { type: string; value: string }[];
 
   return text.value;
@@ -529,7 +539,7 @@ describe("markdownCodeBlocks", () => {
     const frame = runCodeBlock({ dataLanguage: "JavaScript" });
     const figure = figureOf(frame);
     const [bar, pre] = figure.children as InsertedNode[];
-    const [label] = bar.children as InsertedNode[];
+    const [buttons, label] = bar.children as InsertedNode[];
     const [code] = pre.children as InsertedNode[];
 
     expect(frame).toMatchObject({
@@ -547,6 +557,12 @@ describe("markdownCodeBlocks", () => {
       tagName: "figcaption",
       properties: { className: ["code-block-bar"] },
     });
+    expect(bar.children).toHaveLength(2);
+    expect(buttons).toMatchObject({
+      type: "element",
+      tagName: "div",
+      properties: { className: ["code-block-buttons"] },
+    });
     expect(pre.tagName).toBe("pre");
     expect(code.tagName).toBe("code");
     expect(label).toEqual({
@@ -557,9 +573,18 @@ describe("markdownCodeBlocks", () => {
     });
   });
 
+  it("puts the pin before the copy in the controls wrapper", () => {
+    const buttons = buttonsOf(runCodeBlock({ dataLanguage: "yaml" }));
+    const [pin, copy] = buttons.children as InsertedNode[];
+
+    expect(buttons.children).toHaveLength(2);
+    expect(pin.properties?.className).toEqual(["code-block-pin"]);
+    expect(copy.properties?.className).toEqual(["code-block-copy"]);
+  });
+
   it("puts a copy button in the bar, hidden and named", () => {
-    const bar = barOf(runCodeBlock({ dataLanguage: "yaml" }));
-    const [, button] = bar.children as InsertedNode[];
+    const buttons = buttonsOf(runCodeBlock({ dataLanguage: "yaml" }));
+    const [, button] = buttons.children as InsertedNode[];
 
     expect(button).toEqual({
       type: "element",
@@ -599,8 +624,8 @@ describe("markdownCodeBlocks", () => {
   });
 
   it("puts a pin button in the bar, hidden and named", () => {
-    const bar = barOf(runCodeBlock({ dataLanguage: "yaml" }));
-    const [, , button] = bar.children as InsertedNode[];
+    const buttons = buttonsOf(runCodeBlock({ dataLanguage: "yaml" }));
+    const [button] = buttons.children as InsertedNode[];
 
     expect(button).toEqual({
       type: "element",
@@ -641,24 +666,24 @@ describe("markdownCodeBlocks", () => {
   });
 
   it("names the copy button in the article's locale", () => {
-    const bar = barOf(
+    const buttons = buttonsOf(
       runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx"),
     );
-    const [, button] = bar.children as InsertedNode[];
+    const [, button] = buttons.children as InsertedNode[];
 
     expect(button.properties?.ariaLabel).toBe("Copy code");
     expect(button.properties?.title).toBe("Copy code");
   });
 
   it("names the pin button in the article's locale", () => {
-    const en = barOf(
+    const en = buttonsOf(
       runCodeBlock({}, "file:///content/2026-10-11-seed/en.mdx"),
     );
-    const zhHant = barOf(
+    const zhHant = buttonsOf(
       runCodeBlock({}, "file:///content/2026-10-11-seed/zh-hant.mdx"),
     );
-    const [, , enButton] = en.children as InsertedNode[];
-    const [, , zhHantButton] = zhHant.children as InsertedNode[];
+    const [enButton] = en.children as InsertedNode[];
+    const [zhHantButton] = zhHant.children as InsertedNode[];
 
     expect(enButton.properties?.ariaLabel).toBe("Pin code block");
     expect(enButton.properties?.title).toBe("Pin code block");
@@ -1032,13 +1057,22 @@ describe("the rendered pipeline", () => {
     expect(en).not.toContain("返回引用");
   });
 
-  it("puts the bar and the code in one figure inside a frame", async () => {
+  it("puts the controls, label and code in one figure inside a frame", async () => {
     const html = await render("```yaml\nloader: glob\n```\n", "zh-hans");
     const captionEnd = html.indexOf("</figcaption>");
 
     expect(html).toContain('<div class="code-block-frame">');
     expect(html).toContain('<figure class="code-block" data-code-block');
     expect(html).toContain('<figcaption class="code-block-bar">');
+    const buttons = html.indexOf('<div class="code-block-buttons">');
+    const pin = html.indexOf('class="code-block-pin"');
+    const copy = html.indexOf('class="code-block-copy"');
+    const label = html.indexOf('<span class="code-block-language">');
+
+    expect(buttons).toBeGreaterThan(-1);
+    expect(pin).toBeGreaterThan(buttons);
+    expect(copy).toBeGreaterThan(pin);
+    expect(label).toBeGreaterThan(copy);
     expect(html).toContain('<span class="code-block-language">yaml</span>');
     expect(html).toContain('class="code-block-copy"');
     expect(html).toContain("data-copy-code");

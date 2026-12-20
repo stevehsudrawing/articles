@@ -1052,7 +1052,7 @@ html:has(.figure-lightbox[open]) {
    from being hard-wrapped: it is the more specific selector. */
 
 code {
-  font-size: 0.9em;
+  font-size: 0.875em;
   padding: 0.05em 0.1em;
   word-break: break-all;
   color: inherit;
@@ -1120,6 +1120,8 @@ code.color-code::after {
 }
 
 .code-block {
+  --shar-size-sidebar-width: 4em;
+
   display: flow-root;
   margin: 0;
 }
@@ -1186,63 +1188,78 @@ code.color-code::after {
 }
 
 /* --- The code block's bar ---
-   The language a fence's author wrote, above the code and on the block's own
-   surface, so bar and code read as one panel. The hairline is the inline
-   chip's: it is the one line weight that works in both themes.
+   The bar is the code block's header row: its controls slot and its language
+   label sit on the same 4em sidebar grid as the line numbers below, so the
+   label's left border and the `pre::after` divider meet at the same x. The
+   label names the language a fence's author wrote, above the code and on the
+   block's own surface, so bar and code read as one panel. The hairline is the
+   inline chip's: it is the one line weight that works in both themes.
 
    Sizes are in `em` because the reading scale sets `--shar-reading-scale` on
    `.article-body`, so the bar has to move with the prose it belongs to - the
-   same reason Bootstrap's own `pre` rule is in `em`. The label takes the body's
-   face rather than the monospace stack, which has no CJK member and would draw
-   the unnamed case's 代码块 in whatever the browser fell back to; its capitals
-   are drawn here rather than written into the markup.
-
-   The inline start is `0.875em` rather than `1em` because `pre` draws its own
-   `1em` of padding at Bootstrap's `0.875em` type size; this puts the label on
-   the code's first column instead of 2px to its right. */
+   same reason Bootstrap's own `pre` rule is in `em`. The label takes the
+   monospace stack to match the code; the unnamed case's 代码块 falls back
+   through that stack to the browser's CJK face. Its capitals are drawn here
+   rather than written into the markup. The 2em content-box height is the two
+   button slots' height, and the border sits outside it. */
 
 .code-block-bar {
+  --shar-border-code-block-bar: var(--bs-border-width) solid
+    var(--shar-color-hairline);
+
+  /* Follow the `font-size` of `code` */
+  font-size: 0.875em;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--shar-space-2xs) var(--shar-space-sm) var(--shar-space-2xs)
-    0.875em;
+  height: 2em;
+  box-sizing: content-box;
   background-color: var(--shar-syntax-surface);
-  border-bottom: 1px solid var(--shar-color-hairline);
+  border-bottom: var(--shar-border-code-block-bar);
 }
 
 .code-block-language {
-  font-size: 0.75em;
-  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex-grow: 1;
+  padding: 0 1ch;
+  font-family: var(--bs-font-monospace);
   text-transform: uppercase;
   color: var(--shar-syntax-comment);
+  border-left: var(--shar-border-code-block-bar);
 }
 
-/* The bar's controls: glyphs rather than words, so the bar keeps its height at
-   the reading scale's largest step. The UA chrome a `<button>` carries is
-   removed here for the tools bar's reason. The confirmation swaps two glyphs
-   through one attribute, which repeats that bar's pattern rather than sharing
-   it: its copy is scoped to its component and this one is rendered into a code
-   block, so neither can reach the other. The copy's auto inline start keeps
-   the controls together at the bar's end, beside the label when there is no
-   pin to show. */
+/* The bar's controls fill the 4em sidebar column with glyphs rather than
+   words, so the bar keeps its height at the reading scale's largest step. The
+   wrapper is a row aligned to the end: with the pin first in the markup, the
+   visual and Tab order are both pin then copy, and `flex-end` keeps the copy
+   on the right when the hidden pin drops out of layout. The buttons fill the
+   wrapper's height as squares. The UA chrome a `<button>` carries is removed
+   here for the tools bar's reason. The confirmation swaps two glyphs through
+   one attribute, which repeats that bar's pattern rather than sharing it: its
+   copy is scoped to its component and this one is rendered into a code block,
+   so neither can reach the other. */
+
+.code-block-buttons {
+  width: var(--shar-size-sidebar-width);
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
 
 .code-block-copy,
 .code-block-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  height: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   color: var(--shar-syntax-comment);
   background-color: transparent;
   cursor: pointer;
-}
-
-.code-block-copy {
-  margin-inline-start: auto;
 }
 
 .code-block-pin {

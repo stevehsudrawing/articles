@@ -614,13 +614,15 @@ export const markdownFootnotes = {
 };
 
 /**
- * The frame's class, the figure's, the bar's, the label's, the copy button's,
- * the pin button's, and the marker the pipeline uses for none.
+ * The frame's class, the figure's, the bar's, the controls wrapper's, the
+ * label's, the copy button's, the pin button's, and the marker the pipeline
+ * uses for none.
  */
 const CODE_BLOCK_FRAME = "code-block-frame";
 const CODE_BLOCK_FIGURE = "code-block";
 const CODE_BLOCK_BAR = "code-block-bar";
 const CODE_BLOCK_LANGUAGE = "code-block-language";
+const CODE_BLOCK_BUTTONS = "code-block-buttons";
 const CODE_BLOCK_COPY = "code-block-copy";
 const CODE_BLOCK_PIN = "code-block-pin";
 const UNNAMED_LANGUAGES = ["plaintext", "text"];
@@ -666,7 +668,7 @@ function codeBlockGlyph(svg: string, marker: string): unknown {
  * a press would copy nothing.
  *
  * @param locale - The article's locale, for the button's name and its tooltip.
- * @returns The button element, to place after the bar's label.
+ * @returns The button element, to place at the end of the bar's controls.
  */
 function codeBlockCopy(locale: Locale): unknown {
   const label = t(locale, "text-action-copy-code");
@@ -697,7 +699,7 @@ function codeBlockCopy(locale: Locale): unknown {
  * and without a script it stays out of the bar.
  *
  * @param locale - The article's locale, for the button's name and its tooltip.
- * @returns The button element, to place last in the bar.
+ * @returns The button element, to place before the copy button.
  */
 function codeBlockPin(locale: Locale): unknown {
   const label = t(locale, "text-action-pin-code");
@@ -771,12 +773,16 @@ export const markdownCodeBlocks = {
         children: [
           {
             type: "element",
+            tagName: "div",
+            properties: { className: [CODE_BLOCK_BUTTONS] },
+            children: [codeBlockPin(locale), codeBlockCopy(locale)],
+          },
+          {
+            type: "element",
             tagName: "span",
             properties: { className: [CODE_BLOCK_LANGUAGE] },
             children: [{ type: "text", value: label }],
           },
-          codeBlockCopy(locale),
-          codeBlockPin(locale),
         ],
       };
       const figure = {

@@ -14,14 +14,19 @@
  * the stylesheets of the code-toolbar, line-highlight, line-numbers,
  * diff-highlight, show-invisibles and previewer plugins are gone, since none of
  * them is installed; the gutter further down is drawn from the build's own
- * split into lines, not from the line-numbers plugin. One rule the originals color with a hue of its own -
- * JavaScript template-string interpolation punctuation - is mapped onto the tag
- * role instead of adding an eleventh token, and several role values are shifted
- * in lightness in theme.css to keep every role at 4.5:1 on this surface
- * (`selection` is a background, so it stays close to the surface instead).
+ * split into lines, not from the line-numbers plugin. It is a 4em sidebar,
+ * shared with the bar's controls, whose single `pre::after` divider spans the
+ * pre's vertical padding and scrolls with the lines. One rule the originals
+ * color with a hue of its own - JavaScript template-string interpolation
+ * punctuation - is mapped onto the tag role instead of adding an eleventh
+ * token, and several role values are shifted in lightness in theme.css to keep
+ * every role at 4.5:1 on this surface (`selection` is a background, so it
+ * stays close to the surface instead).
  */
 
-/* The base block: what a fenced block looks like before any token is colored. */
+/* The base block: the fenced surface and type before any token is colored; the
+   pre is also the scroll container that carries the vertical padding and the
+   gutter divider drawn over it. */
 
 code[class*="language-"],
 pre[class*="language-"] {
@@ -45,21 +50,38 @@ pre[class*="language-"] *::selection {
 }
 
 pre[class*="language-"] {
-  padding: 0.5em 0.875em;
+  position: relative;
   overflow: auto;
+  padding-block: var(--shar-space-2xs);
+}
+
+/* The gutter divider is part of the scroll content, so it scrolls sideways
+   with the lines; its border spans the pre's vertical padding. */
+
+pre[class*="language-"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--shar-size-sidebar-width);
+  inline-size: 0;
+  border-inline-start: 1px solid var(--shar-color-hairline);
+  pointer-events: none;
 }
 
 /* ---- The line gutter ----------------------------------------------------
    Every fenced block is numbered. The build splits the block's text into one
-   `.line` per line (`src/markdown.ts`); the number is drawn here, counted by the
-   block and shown before the line, so it is a decoration: it is not selected
-   with the code, not copied with it, and not read out by a screen reader.
+   `.line` per line (`src/markdown.ts`); the number is drawn here, counted by
+   the block and shown before the line, so it is a decoration: it is not
+   selected with the code, not copied with it, and not read out by a screen
+   reader.
 
-   The number column is a fixed `4ch` - three digits and the gap that keeps a
-   number off the pipe - so the pipe stands at the same place in every block of
-   the page; three digits hold a block of up to 999 lines. The text column is
-   the rest of the line. The pipe is that column's own border, so a line wrapped
-   on paper repeats it down its continuation. */
+   The number column is the 4em sidebar shared with the bar's controls, so the
+   divider stands at the same place in every block of the page; it holds three
+   digits and the gap that keeps a number off the divider. The text column is
+   the rest of the line, with a `1ch` gap after its end for horizontal
+   scrolling. The divider itself is the `pre::after` hairline above, not a
+   border on each line, so it stays one stroke through the pre's vertical
+   padding and across a wrapped line on paper. */
 
 pre > code {
   display: block;
@@ -68,7 +90,7 @@ pre > code {
 
 .line {
   display: grid;
-  grid-template-columns: 4ch 1fr;
+  grid-template-columns: var(--shar-size-sidebar-width) 1fr;
 }
 
 .line::before {
@@ -80,8 +102,7 @@ pre > code {
 }
 
 .line-text {
-  padding-left: 1ch;
-  border-left: 1px solid var(--shar-color-hairline);
+  padding-inline: 1ch;
 }
 
 /* The newline each line ends with stays in the tree, so `pre.textContent` - what
