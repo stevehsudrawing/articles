@@ -1029,7 +1029,7 @@ html:has(.figure-lightbox[open]) {
 }
 
 /* An alert's box is padded, so a last child's bottom margin reads as doubled
-   padding at the bottom only: `.article-body p` gives it 0.5rem, another 8px
+   padding at the bottom only: `.article-body p` gives it 1rem, another 8px
    below the 12.8px the box already has, and Bootstrap has no `:last-child` rule
    of its own to cancel it. With this rule the box measures 12.79px from its
    text above and below. */
@@ -1408,8 +1408,6 @@ code.color-code::after {
 
 .article-body {
   --shar-line-height: 1.75;
-
-  margin-top: var(--shar-space-xl);
   line-height: var(--shar-line-height);
 }
 
@@ -1581,13 +1579,6 @@ code.color-code::after {
 
 :root[data-reading-face="serif"] .article-body {
   font-family: var(--shar-font-serif);
-}
-
-/* Tighter than Bootstrap's 1rem: the prose is long, and a full line of air
-   between paragraphs reads as a section break rather than as a paragraph. */
-
-.article-body p {
-  margin-bottom: var(--shar-space-md);
 }
 
 /* A Markdown table arrives without a wrapper, and its natural width is set by
