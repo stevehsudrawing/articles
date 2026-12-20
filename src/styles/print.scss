@@ -238,6 +238,11 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     display: none !important;
   }
 
+  /* The return mark is a screen affordance; paper already wraps the line. */
+  .code-block-frame .line-text::after {
+    display: none !important;
+  }
+
   /* ---- The column --------------------------------------------------------
      One full-width column at the page's own margin. The rail is gone, so the
      wrapper spans the content box instead of a Bootstrap column. */

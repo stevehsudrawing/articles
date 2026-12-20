@@ -14,9 +14,10 @@
  * the stylesheets of the code-toolbar, line-highlight, line-numbers,
  * diff-highlight, show-invisibles and previewer plugins are gone, since none of
  * them is installed; the gutter further down is drawn from the build's own
- * split into lines, not from the line-numbers plugin. It is a 4em sidebar,
- * shared with the bar's controls, whose single `pre::after` divider spans the
- * pre's vertical padding and scrolls with the lines. One rule the originals
+ * split into lines, not from the line-numbers plugin. It is a 3em sidebar in
+ * wrapped views and on paper and 4em on desktop screens outside the comfort
+ * view, shared with the bar's controls; its single `pre::after` divider spans
+ * the pre's vertical padding and scrolls with the lines. One rule the originals
  * color with a hue of its own - JavaScript template-string interpolation
  * punctuation - is mapped onto the tag role instead of adding an eleventh
  * token, and several role values are shifted in lightness in theme.css to keep
@@ -75,13 +76,15 @@ pre[class*="language-"]::after {
    selected with the code, not copied with it, and not read out by a screen
    reader.
 
-   The number column is the 4em sidebar shared with the bar's controls, so the
-   divider stands at the same place in every block of the page; it holds three
-   digits and the gap that keeps a number off the divider. The text column is
-   the rest of the line, with a `1ch` gap after its end for horizontal
-   scrolling. The divider itself is the `pre::after` hairline above, not a
-   border on each line, so it stays one stroke through the pre's vertical
-   padding and across a wrapped line on paper. */
+   The number column is the sidebar shared with the bar's controls (3em in
+   wrapped views and on paper, 4em on desktop screens outside the comfort
+   view), so the divider stands at the same place in every block of the page;
+   it holds three digits and the gap that keeps a number off the divider. The
+   text column is the rest of the line, with a `1ch` gap at its end;
+   `.line-text` pads it `1ch` on each side, and in wrapped views the line-end
+   return mark sits in that end gap. The divider itself is the `pre::after`
+   hairline above, not a border on each line, so it stays one stroke through
+   the pre's vertical padding and across a wrapped line on paper. */
 
 pre > code {
   display: block;

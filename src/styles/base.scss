@@ -1107,6 +1107,11 @@ code.color-code::after {
    whole panel - bar and code together - instead of squeezing the bar while
    the code drops below the float.
 
+   Below `lg` and in the comfort view the panel wraps its code instead of
+   scrolling it, and its sidebar is 3em; paper shares both. The screen-only
+   override at the end of this section restores the 4em sidebar and horizontal
+   scrolling at `lg`+ outside the comfort view.
+
    The script lifts the figure out of flow only while a float narrows it: the
    frame keeps the narrow block's height and the figure grows from the narrow
    width to the column's full width, so nothing after the block moves. The
@@ -1120,7 +1125,7 @@ code.color-code::after {
 }
 
 .code-block {
-  --shar-size-sidebar-width: 4em;
+  --shar-size-sidebar-width: 3em;
 
   display: flow-root;
   margin: 0;
@@ -1128,6 +1133,51 @@ code.color-code::after {
 
 .code-block-frame pre {
   margin-block: 0;
+}
+
+/* The wrapped layout: below `lg`, in the comfort view and on paper, code
+   wraps at word boundaries and long tokens break anywhere, so the pre stops
+   being a scroll container. These selectors outrank `syntax.css`'s
+   `pre[class*="language-"]` and `code[class*="language-"]` rules. */
+
+.code-block-frame pre[class*="language-"] {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.code-block-frame pre code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The universal `overflow-wrap: break-word` applies to every element and
+   outranks the inherited `anywhere`; without a zero minimum the grid item
+   would hold the column at the longest token's width. */
+
+.code-block-frame .line-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Every hard source line ends with the return key, drawn after the line's text
+   as generated content: it stays out of the markup, the copied text and the
+   accessibility tree. The negative end margin uses the line's 1ch end padding
+   so a full row does not push the mark alone onto a new visual row. The
+   screen-only override below and the print sheet hide it. */
+
+.code-block-frame .line-text::after {
+  content: "";
+  display: inline-block;
+  inline-size: 1ch;
+  block-size: 1ch;
+  margin-inline-end: -1ch;
+  vertical-align: -0.15em;
+  background-color: var(--shar-syntax-comment);
+  -webkit-mask: url("../assets/icons/keyboard_return.svg") center / contain
+    no-repeat;
+  mask: url("../assets/icons/keyboard_return.svg") center / contain no-repeat;
+  pointer-events: none;
 }
 
 .code-block-frame[data-code-block-overlay] {
@@ -1189,7 +1239,7 @@ code.color-code::after {
 
 /* --- The code block's bar ---
    The bar is the code block's header row: its controls slot and its language
-   label sit on the same 4em sidebar grid as the line numbers below, so the
+   label sit on the same sidebar grid as the line numbers below, so the
    label's left border and the `pre::after` divider meet at the same x. The
    label names the language a fence's author wrote, above the code and on the
    block's own surface, so bar and code read as one panel. The hairline is the
@@ -1230,7 +1280,7 @@ code.color-code::after {
   border-left: var(--shar-border-code-block-bar);
 }
 
-/* The bar's controls fill the 4em sidebar column with glyphs rather than
+/* The bar's controls fill the sidebar column with glyphs rather than
    words, so the bar keeps its height at the reading scale's largest step. The
    wrapper is a row aligned to the end: with the pin first in the markup, the
    visual and Tab order are both pin then copy, and `flex-end` keeps the copy
@@ -1288,6 +1338,36 @@ code.color-code::after {
 .code-block-copy[data-copied] [data-copy-icon],
 .code-block-pin[aria-pressed="true"] [data-pin-icon] {
   display: none;
+}
+
+/* At `lg`+ outside the comfort view the block is a horizontal scroll container
+   again with the 4em sidebar that holds both buttons. Screen-only so a printed
+   page that reaches `lg` keeps the wrapped 3em layout. The mark hide below
+   sits after the base mark rule, so equal specificity resolves in its favor. */
+
+@media screen {
+  @include media-breakpoint-up(lg) {
+    :root:not([data-reading-view="comfort"]) {
+      .code-block {
+        --shar-size-sidebar-width: 4em;
+      }
+
+      .code-block-frame pre[class*="language-"] {
+        overflow: auto;
+        overflow-wrap: normal;
+        white-space: pre;
+      }
+
+      .code-block-frame pre code {
+        overflow-wrap: normal;
+        white-space: pre;
+      }
+
+      .code-block-frame .line-text::after {
+        display: none;
+      }
+    }
+  }
 }
 
 /* --- Larger headings punctuation compression ---
