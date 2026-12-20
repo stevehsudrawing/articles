@@ -388,8 +388,9 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   }
 
   /* ---- Paper boundaries --------------------------------------------------
-     Headings stay with what follows them, blocks stay whole, and a table
-     header repeats on every sheet it spans. */
+     Headings stay with what follows them, blocks stay whole except code
+     blocks, which may cross sheets, and a table header repeats on every
+     sheet it spans. */
   h1,
   h2,
   h3,
@@ -405,13 +406,28 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     widows: 3;
   }
 
-  .code-block-frame,
   figure,
   pre,
   blockquote,
   .alert,
   table,
   .footnotes li {
+    break-inside: avoid-page;
+  }
+
+  /* A code block fragments at all three levels. Its wrapped logical lines
+     stay whole, and the bar tries to follow the first line; Chromium can
+     still leave the bar alone when it fits but no code row does. */
+  .code-block-frame .code-block,
+  .code-block-frame pre {
+    break-inside: auto;
+  }
+
+  .code-block-bar {
+    break-after: avoid-page;
+  }
+
+  .code-block-frame .line {
     break-inside: avoid-page;
   }
 
