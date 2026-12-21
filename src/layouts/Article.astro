@@ -278,8 +278,9 @@ const indexable = isIndexable({ draft: article.data.draft });
       // float, so expanding the block never moves what follows it. The lift
       // exists only while a float actually narrows the block; without one the
       // block stays in flow at its full width and the pin stays hidden. A mouse
-      // hovering the figure expands it, keyboard focus on the `pre` expands it
-      // only when visible, and the pin holds it until unpinned.
+      // hovering the figure or visible keyboard focus anywhere inside it
+      // expands it. The pin only keeps the block expanded after both have
+      // ended; unpinning leaves any active hover or focus in control.
       const codeBlocks = new Map();
       const codeBlockArticle = document.querySelector(".article-body");
       const codeBlockFrames =
@@ -290,10 +291,7 @@ const indexable = isIndexable({ draft: article.data.draft });
 
       const renderCodeBlock = (block) => {
         const expanded =
-          block.narrowed &&
-          (block.pinned ||
-            block.keyboard ||
-            (block.hovered && !block.hoverSuppressed));
+          block.narrowed && (block.pinned || block.keyboard || block.hovered);
 
         block.frame.toggleAttribute("data-code-block-overlay", block.narrowed);
         block.frame.toggleAttribute(
@@ -309,7 +307,6 @@ const indexable = isIndexable({ draft: article.data.draft });
         if (!block.narrowed) return;
 
         block.pinned = !block.pinned;
-        if (!block.pinned && block.hovered) block.hoverSuppressed = true;
         renderCodeBlock(block);
       };
 
@@ -359,7 +356,6 @@ const indexable = isIndexable({ draft: article.data.draft });
             );
           } else {
             block.pinned = false;
-            block.hoverSuppressed = false;
             frame.style.removeProperty("--shar-code-block-narrow");
             frame.style.removeProperty("--shar-code-block-full");
             frame.style.removeProperty("--shar-code-block-height");
@@ -393,7 +389,6 @@ const indexable = isIndexable({ draft: article.data.draft });
           narrowed: false,
           pinned: false,
           hovered: false,
-          hoverSuppressed: false,
           keyboard: false,
         };
         codeBlocks.set(frame, block);
@@ -401,26 +396,29 @@ const indexable = isIndexable({ draft: article.data.draft });
         figure.addEventListener("pointerenter", (event) => {
           if (event.pointerType !== "mouse" || !block.narrowed) return;
           block.hovered = true;
-          block.hoverSuppressed = false;
           renderCodeBlock(block);
         });
 
         figure.addEventListener("pointerleave", (event) => {
           if (event.pointerType !== "mouse") return;
           block.hovered = false;
-          block.hoverSuppressed = false;
           renderCodeBlock(block);
         });
 
         figure.addEventListener("focusin", (event) => {
-          if (!block.narrowed) return;
           block.keyboard =
-            event.target === pre && pre.matches(":focus-visible");
+            event.target instanceof Element &&
+            event.target.matches(":focus-visible");
           renderCodeBlock(block);
         });
 
         figure.addEventListener("focusout", (event) => {
-          if (event.target !== pre) return;
+          if (
+            event.relatedTarget instanceof Node &&
+            figure.contains(event.relatedTarget)
+          ) {
+            return;
+          }
           block.keyboard = false;
           renderCodeBlock(block);
         });
