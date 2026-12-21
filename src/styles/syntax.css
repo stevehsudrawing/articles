@@ -65,7 +65,7 @@ pre[class*="language-"]::after {
   inset-block: 0;
   inset-inline-start: var(--shar-size-sidebar-width);
   inline-size: 0;
-  border-inline-start: 1px solid var(--shar-color-hairline);
+  border-inline-start: var(--shar-border-hairline);
   pointer-events: none;
 }
 

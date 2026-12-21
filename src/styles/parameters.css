@@ -131,6 +131,12 @@
      keyframes' hold are set as one decision. */
   --shar-duration-target-ring: 2.5s;
 
+  /* The hairline that separates chrome from content, kept translucent so the
+     row it paints takes the color of whatever passes beneath it. `--shar-border`
+     is the other role: a divider on an opaque surface, which must not follow
+     the backdrop. */
+  --shar-color-hairline: rgba(var(--bs-body-color-rgb), 0.2);
+
   /* Bootstrap's border, composed from the three parts it writes inline in its
      `.border-*` utilities and never defines together. Ours, hence the prefix: a
      `--bs-*` name would sit in Bootstrap's namespace and a later release that
@@ -139,11 +145,9 @@
   --shar-border: var(--bs-border-width) var(--bs-border-style)
     var(--bs-border-color);
 
-  /* The hairline that separates chrome from content, kept translucent so the
-     row it paints takes the color of whatever passes beneath it. `--shar-border`
-     is the other role: a divider on an opaque surface, which must not follow
-     the backdrop. */
-  --shar-color-hairline: rgba(var(--bs-body-color-rgb), 0.2);
+  /* Hairline border */
+  --shar-border-hairline: var(--bs-border-width) var(--bs-border-style)
+    var(--shar-color-hairline);
 
   /* The shared surface color, written as an `-rgb` triple so `rgb()` and
      `rgba()` pair it with `--shar-opacity-scrim`. It references Bootstrap's

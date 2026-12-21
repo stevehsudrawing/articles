@@ -1056,7 +1056,7 @@ code {
   word-break: break-all;
   color: inherit;
   background-color: var(--bs-tertiary-bg);
-  outline: 1px solid var(--shar-color-hairline);
+  outline: var(--shar-border-hairline);
 }
 
 /* A fenced block is not a chip. Bootstrap's `pre code` resets only `font-size`,
@@ -1204,7 +1204,7 @@ code.color-code::after {
     [data-code-block-pinned]
   )
   .code-block {
-  outline: var(--bs-border-width) solid var(--shar-color-hairline);
+  outline: var(--shar-border-hairline);
   box-shadow: var(--bs-box-shadow);
 }
 
@@ -1253,8 +1253,7 @@ code.color-code::after {
    button slots' height, and the border sits outside it. */
 
 .code-block-bar {
-  --shar-border-code-block-bar: var(--bs-border-width) solid
-    var(--shar-color-hairline);
+  --shar-border-code-block-bar: var(--shar-border-hairline);
 
   /* Follow the `font-size` of `code` */
   font-size: 0.875em;
