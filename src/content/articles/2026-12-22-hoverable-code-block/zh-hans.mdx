@@ -1,0 +1,288 @@
+---
+title: 网页排版设计心得——悬停时展开的代码块
+author: Steve Hsu (什五), DeepSeek Harness
+description: 在代码块被浮动元素挤压的情况下，尝试找到一种两全其美的解决方法。
+date: "2026-12-22"
+license: CC-BY-4.0
+cover:
+  light: "./assets/cover-light.png"
+  dark: "./assets/cover-dark.png"
+  alt: "一个光标放在悬停即展开的代码块浮层上。"
+tags:
+  - design
+  - webpage
+  - aigc
+---
+
+import ArticleFigure from "../../../components/ArticleFigure.astro";
+import {
+  imageSample,
+  imageLayout1,
+  imageLayout2,
+  imageLayout3,
+  imageLayout4,
+} from "./assets";
+
+## 1. 效果展示
+
+请启用 JavaScript、将浏览器视口宽度调整至 `lg` 断点[^note-1]及以上、关闭「舒适视图」，以查看效果。
+
+---
+
+<ArticleFigure
+  image={{
+    ...imageSample,
+    alt: "示例图像：一个绿色的方块，下方文字内容为「Image（图像）」。",
+  }}
+  align="right"
+  float
+/>
+
+此段落的下方是一个代码块（`div.code-block-frame > figure.code-block > figcaption.code-block-bar + pre[class*="language-"]`）、右边是一个靠右浮动的 `ArticleFigure`（`figure.article-figure.article-figure--right.article-figure--float > div.figure-lightbox-media`）。这个 `figure.code-block` 在预设状态下作为 BFC[^note-2] 被挤压，但你可以将光标悬停/键盘 Tab 聚焦至此以展开。
+
+```markdown
+<!-- 尝试将光标移动/键盘 Tab 聚焦至此代码块上 -->
+
+# Lorem Ipsum
+
+Elit labore et exercitation qui dolor **reprehenderit** duis commodo sint qui labore do. Eu ad non ad esse adipisicing _Lorem_ sint _ipsum_ sunt ut eu est. Aute _Lorem_ incididunt id duis est magna aliquip qui _Lorem_ laborum. Id _Lorem_ esse laborum aute. Sit in ut nisi aliqua aliquip aute consectetur labore.
+
+Culpa aliquip mollit **reprehenderit** _ipsum_ cillum _ipsum_ irure. Aliqua do id non cupidatat est ea occaecat exercitation commodo veniam irure ut. Nisi labore minim velit enim irure cillum occaecat non. Non incididunt irure eu non sunt minim laboris quis laborum cupidatat velit nulla et. Aute ad in ad nulla sint.
+```
+
+你还可以通过下方/右下角工具栏的「字号」设置将字号调整得更大，直至代码块被挤出去，以查看代码块未被挤压时的效果。点击代码块左上角的「图钉」图标以锁定展开状态。
+
+## 2. 为何这样设计
+
+> [!IMPORTANT]
+>
+> 笔者并非专业 UI/UX 设计师，以下只是个人见解。
+
+`<p>` 内的文字内容可以环绕浮动元素，由此看到的文本环绕形状可以是「异形」的。
+
+<ArticleFigure
+  image={{
+    ...imageLayout1,
+    class: "img-fluid",
+    alt: "示例排版：<p> 的文字排列由于环绕浮动元素，呈现出一种「异形」而非长方形。",
+  }}
+  previewable
+/>
+
+但对于代码块来说，情况就有所不同了：代码块必然显示为一个长方形，而没法环绕这个浮动元素变成「异形」。
+
+### 2.1 最简解法
+
+要解决上述问题有以下两个最简解法：
+
+第一种：通过单纯的 `display: flow-root` 将代码块**变成 BFC**，充分利用文档流垂直空间。但由于其顶部碰到了一个浮动元素，整个代码块都变窄了；且浮动元素的下方也出现了空格。
+
+<ArticleFigure
+  image={{
+    ...imageLayout2,
+    class: "img-fluid",
+    alt: "示例排版：代码块使用 display: flow-root 进行排版的效果。浮动元素下方留下了空格。",
+  }}
+  caption="display: flow-root 的效果"
+  previewable
+/>
+
+第二种：通过 `clear: both` 将整个代码块请出去，落到浮动元素的下方，以**得到全宽**。但很显然：一旦浮动元素遇水变大变高[^webpage-1]，代码块和上方元素之间空格也显然会变得更高，文档流垂直空间得不到充分利用，这显然比上一种更要命。
+
+<ArticleFigure
+  image={{
+    ...imageLayout3,
+    class: "img-fluid",
+    alt: "示例排版：代码块使用 clear: both 进行排版的效果。代码块和上方元素之间留下了空格。",
+  }}
+  caption="clear: both 的效果"
+  previewable
+/>
+
+### 2.2 「或」
+
+变成 BFC 或者得到全宽。笔者突然想起：既然「代码块」已经有了一种*网页特有*的交互方式——水平滚动浏览代码（因代码块中的文本不换行），何不再利用一种交互方式——光标悬停呢？于是笔者在两者之间选择了「或」：默认即表现为 BFC 以充分利用文档流垂直空间，但在光标悬停时就以浮层形式展开至全宽，这样便不会影响到现有流式排版。
+
+<ArticleFigure
+  image={{
+    ...imageLayout2,
+    class: "img-fluid",
+    alt: "示例排版：代码块使用 display: flow-root 进行排版的效果。浮动元素下方留下了空格。",
+  }}
+  caption="无光标悬停时"
+  previewable
+/>
+
+<ArticleFigure
+  image={{
+    ...imageLayout4,
+    class: "img-fluid",
+    alt: "示例排版：将光标悬停至代码块处，代码块变成了浮层，遮盖了浮动元素的一部分。",
+  }}
+  caption="有光标悬停时"
+  previewable
+/>
+
+方案定了，于是让肥鱼[^note-3]进行一个 SUPER MEGA COOKING[^webpage-2]，结果便得到了如下的实现。
+
+## 3. 实现
+
+> [!IMPORTANT]
+>
+> 本章节内容含有 AIGC。本章节主要描述的是本站关于代码块收缩与展开逻辑的**核心**实现。
+
+用最直接、最直白、最不绕弯子的方式来描述，整套实现围绕三个问题来展开：代码块怎么包、被挤窄时怎么浮起来、什么时候展开。
+
+### 3.1 构建步骤
+
+为了实现在代码块上方显示语言以及操作按钮，本站的原方案是 `pre` 前面加一个 `div.code-block-bar`，现在则是改成了插入如下结构的 DOM 树：
+
+```text
+div.code-block-frame                 # 留在文档流里占位
++- figure.code-block[data-code-block]
+   +- figcaption.code-block-bar      # 标题栏
+   |  +- div.code-block-buttons      # 按钮组
+   |  |  +- button[data-pin-code]    # 图钉，默认 hidden，被挤窄才显示
+   |  |  +- button[data-copy-code]   # 复制按钮
+   |  +- span.code-block-language
+   +- pre                            # 原 pre 原样复用，复制只读它
+```
+
+构建时只需要一次 `replaceNode`：
+
+```ts
+// bar 是 figcaption.code-block-bar；node 是原来的 pre
+const figure = {
+  type: "element",
+  tagName: "figure",
+  properties: { className: ["code-block"], dataCodeBlock: "" },
+  children: [bar, node],
+};
+const frame = {
+  type: "element",
+  tagName: "div",
+  properties: { className: ["code-block-frame"] },
+  children: [figure],
+};
+context.replaceNode(node, frame);
+```
+
+### 3.2 样式设置
+
+默认状态不加任何展开样式：`frame` 和 `figure` 都是 `display: flow-root`，遇到浮动元素时一起被挤窄。脚本测量到 figure 宽度小于整栏宽度后，才给 frame 加上 `data-code-block-overlay`：
+
+```css
+.code-block-frame,
+.code-block {
+  display: flow-root;
+}
+
+/* 被挤窄：frame 留在原位占住高度，figure 脱离文档流 */
+.code-block-frame[data-code-block-overlay] {
+  position: relative;
+  display: block;
+  block-size: var(--shar-code-block-height);
+  pointer-events: none; /* 右侧空缺处不挡鼠标，float 仍然可以交互 */
+}
+
+.code-block-frame[data-code-block-overlay] .code-block {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: var(--shar-code-block-narrow);
+  pointer-events: auto;
+}
+
+/* 展开：只换宽度 */
+.code-block-frame[data-code-block-overlay][data-code-block-expanded]
+  .code-block {
+  inline-size: var(--shar-code-block-full);
+}
+
+/* 图钉只在覆盖层状态出现 */
+.code-block-frame[data-code-block-overlay] .code-block-pin {
+  display: inline-flex;
+}
+```
+
+`--shar-code-block-narrow`、`--shar-code-block-full` 和 `--shar-code-block-height` 都由脚本写成具体的像素值，所以 `inline-size` 可以直接过渡；过渡只放在 `prefers-reduced-motion: no-preference` 下。frame 固定的是收窄时的高度，因此 figure 展开时只盖住右侧的浮动元素，不会把后面的内容推下去。重新测量前，脚本会先让 figure 瞬间回到文档流，避免把覆盖层的全宽当成收窄宽度。
+
+临时展开（未固定）时，figure 还会多一圈细边框和阴影；固定后取消，看起来就像代码块被「钉住」了一样。
+
+### 3.3 展开逻辑
+
+每个 frame 对应一个状态对象：`narrowed`、`pinned`、`hovered`、`keyboard`。是否展开由 `expanded` 决定：
+
+```js
+const renderCodeBlock = (block) => {
+  // 只有被挤窄的代码块才需要展开
+  const expanded =
+    block.narrowed && (block.pinned || block.keyboard || block.hovered);
+
+  block.frame.toggleAttribute("data-code-block-overlay", block.narrowed);
+  block.frame.toggleAttribute(
+    "data-code-block-pinned",
+    block.narrowed && block.pinned,
+  );
+  block.frame.toggleAttribute("data-code-block-expanded", expanded);
+  block.pin.hidden = !block.narrowed;
+  block.pin.setAttribute("aria-pressed", String(block.pinned));
+};
+```
+
+鼠标和键盘分别这样进入：
+
+```js
+figure.addEventListener("pointerenter", (event) => {
+  // 只受理鼠标事件，不在笔碰到或触摸时展开
+  if (event.pointerType !== "mouse" || !block.narrowed) return;
+  block.hovered = true;
+  block.hoverSuppressed = false;
+  renderCodeBlock(block);
+});
+
+figure.addEventListener("focusin", (event) => {
+  // 键盘 Tab 聚焦至 figure 内任一元素即展开
+  block.keyboard =
+    event.target instanceof Element && event.target.matches(":focus-visible");
+  renderCodeBlock(block);
+});
+```
+
+`pointerleave` 和 `focusout` 负责反向清理，此处略。
+
+点击图钉切换 `pinned` 的状态。但对于数位屏/触摸屏，这个 `pinned` 的含义将有所不同：笔触/触摸 `figure` 不会触发展开，点击「图钉」才会展开。
+
+测量由 `ResizeObserver`、对 `data-reading-*` 属性的 `MutationObserver`、窗口尺寸变化和字体加载共同触发，并统一用 `requestAnimationFrame` 去重。代码块不再被挤窄时（视口变窄、字号变大或切换到舒适阅读视图等），图钉隐藏，`pinned` 和几个 CSS 变量都会清掉。图钉图标用 `push_pin` / `push_pin-fill`，`aria-pressed` 与 `pinned` 同步。
+
+### 3.4 边界状况
+
+- 停用 JavaScript 时，复制和图钉按钮保持 `hidden`，代码块维持普通的流内收窄，不会出现覆盖层或内联 CSS 变量。
+- 打印时强制把覆盖层里的 frame 和 figure 恢复为 `position: static`、`display: block`、宽高 `auto`、关闭过渡，并隐藏复制和图钉按钮。
+
+## 4. 已知局限
+
+那么，古尔丹，代价是什么？[^webpage-3]目前已知的局限有：
+
+- 当代码块被挤压时，只在悬停/聚焦至代码块处或锁定展开状态才能看到最长一行最后的内容。
+- 按钮位置可能会在展开状态变化时偏移。在设计过程中，按钮控件一开始是放在代码块栏右侧的，但这会造成按钮位置随着展开状态而偏移的情况，因此现在将按钮放在了左边（恰巧还能将行号分隔线与控件边界线对齐）。但这只考虑了向右展开的情况。
+
+实际上还有另一条路可以走：让代码块内容自动换行。笔者认为它在一些场景下是必要的，尤其是在：
+
+- 窄视图（例如移动端以及本站提供的「舒适视图」）。这种情况下若保持水平滚动的操作方式而不让文本换行，阅读体验将会大打折扣——读者为了读代码将需要频繁滚动。舒适视图一定要舒适。
+- 打印视图，毕竟你不能指望在纸上左右滑动浏览代码。这有点让笔者想起了「在纸上打印动图」的猎奇需求。
+
+当前本站的做法是：视口在 `lg` 断点[^note-1]以下、处于「舒适视图」或处于打印视图时，代码块改用自动换行而无需水平滚动。
+
+[^note-1]: 即 992px，参考：[iPad mini（第 6 代）](https://support.apple.com/zh-cn/111886 "iPad mini (第 6 代) - 技术规格 - 官方 Apple 支持 (中国)")横屏视口即 1133px。本站样式基于 Bootstrap 5.3.8 修改，详见 [Bootstrap 5.3 文档](https://getbootstrap.com/docs/5.3/layout/breakpoints/#available-breakpoints "Breakpoints · Bootstrap v5.3")。
+
+[^note-2]: 全称即[区块格式化上下文（**B**lock **F**ormatting **C**ontext）](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Guides/Display/Block_formatting_context "区块格式化上下文 - CSS：层叠样式表 | MDN")。
+
+[^note-3]: 即 [DeepSeek Harness](https://www.deepseek.com/harness/)。
+
+[^webpage-1]: [【网梗课代表】矮人科技是什么梗？\_哔哩哔哩\_bilibili](https://www.bilibili.com/video/BV1VW4y147fw/)
+
+[^webpage-2]: [xQc Tries Vibe Coding a Roblox Game #1 - YouTube](https://www.youtube.com/watch?v=uaCyO5FRyyo)
+
+[^webpage-3]: [那么，古尔丹，代价是什么呢\_百度百科](https://baike.baidu.com/item/%E9%82%A3%E4%B9%88%EF%BC%8C%E5%8F%A4%E5%B0%94%E4%B8%B9%EF%BC%8C%E4%BB%A3%E4%BB%B7%E6%98%AF%E4%BB%80%E4%B9%88%E5%91%A2/24677273)
