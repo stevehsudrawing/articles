@@ -227,18 +227,17 @@ a:active {
 /* --- Cards --- */
 
 .card {
-  border: none;
-  margin: calc(var(--bs-card-border-width) / 2);
-  outline: var(--bs-card-border-width) solid var(--bs-card-border-color);
   transition:
-    background-color var(--shar-duration-xs) ease-in-out,
-    outline var(--shar-duration-xs) ease-in-out;
+    border-color var(--shar-duration-sm) ease,
+    box-shadow var(--shar-duration-sm) ease;
 }
 
-.card:hover {
-  background-color: rgba(var(--bs-secondary-rgb), 0.05);
-  z-index: 1005;
-  outline: calc(var(--bs-card-border-width) * 2) solid var(--bs-secondary);
+.card:hover,
+.card:focus-within,
+.card:focus-visible {
+  border-color: var(--bs-tertiary-color);
+  z-index: 1;
+  box-shadow: var(--bs-box-shadow);
 }
 
 /* --- Theme-aware images ---
