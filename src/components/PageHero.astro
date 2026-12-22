@@ -33,27 +33,27 @@ interface Props {
 // one - a cover. The cover is never load-bearing: a page without one renders
 // the same block with the text alone, so no layout shifts between page kinds.
 //
-// The row's gutters are `gx-4 gy-4`, and the horizontal one matters beyond this
-// file: the cover's column is a third of the container, and the article page's
-// table of contents is a third too, so the two share one right-rail width. The
-// two-thirds width the heading gets is then the article body's own width. That
-// is why the article layout's row carries a plain `g-4` - its horizontal half is
-// the same 1.5rem as this `gx-4` - and why the two files say so in their own
-// comments: changing one without the other moves the rails out of line.
+// The row's horizontal gutter is `g-3`, 1rem, matching the article row's
+// `--shar-article-gutter: var(--shar-space-xl)`. Both rows split at `xl`: the
+// cover's column and the article page's table of contents are both a third of
+// the container, so the two share one right-rail width, and the two-thirds
+// width the heading gets is the article body's own width. Changing one gutter
+// without the other moves the rails out of line.
 const { title, description, light, dark, alt = "", trail, meta } = Astro.props;
 const metaItems = meta?.items ?? [];
 const metaTags = meta?.tags ?? [];
 
 // The cover's box, breakpoint by breakpoint, measured on this page: a third of
-// the container less its column's padding, so 416 at the widest. The browser
+// the container less its column's padding, so 359 at `xl` and 419 at `xxl` with
+// the 1rem gutter. Below `xl` the stacked cover is capped at 320px. The browser
 // picks a variant from this rather than from the column it sits in.
 const COVER_SIZES =
-  "(min-width: 1400px) 416px, (min-width: 1200px) 356px, (min-width: 992px) 296px, 320px";
+  "(min-width: 1400px) 419px, (min-width: 1200px) 359px, 320px";
 ---
 
 <div class="page-hero container">
-  <div class="row align-items-end g-3 my-2 my-lg-0">
-    <div class:list={["col-12 mb-4", light ? "col-lg-8" : ""]}>
+  <div class="row align-items-end g-3 my-2 my-xl-0">
+    <div class:list={["col-12 mb-4", light ? "col-xl-8" : ""]}>
       {trail && <Breadcrumbs trail={trail} />}
       <h1>{title}</h1>
       <p class="text-body-secondary mb-0">{description}</p>
@@ -78,7 +78,7 @@ const COVER_SIZES =
       )}
     </div>
     {light && (
-      <div class="page-hero-cover-column col-12 col-lg-4 order-first order-lg-last">
+      <div class="page-hero-cover-column col-12 col-xl-4 order-first order-xl-last">
         <ThemeImage
           light={light}
           dark={dark}
@@ -124,14 +124,14 @@ const COVER_SIZES =
     margin-top: 0;
   }
 
-  /* 4:3 at every breakpoint, and no larger than 320x240 below the wide one -
-     the same crop the list thumbnails use, so an author's "keep content inside
-     the central 70%" rule covers both.
+  /* 4:3 at every breakpoint, and no larger than 320x240 below `xl` - the same
+     crop the list thumbnails use, so an author's "keep content inside the
+     central 70%" rule covers both.
 
-     Above the wide breakpoint the box fills its column instead, which is a
-     third of the container. That is the rule this file shares with the article
-     layout: one right-rail width, so the cover above the fold and the table of
-     contents below it line up. A 4:3 box a third wide is about a quarter of the
+     From `xl` up the box fills its column instead, which is a third of the
+     container. That is the rule this file shares with the article layout: one
+     right-rail width, so the cover above the fold and the table of contents
+     below it line up. A 4:3 box a third wide is about a quarter of the
      container tall - the height the main site's square cover occupies at a
      quarter wide. */
   .page-hero-cover {
@@ -142,28 +142,28 @@ const COVER_SIZES =
     object-fit: cover;
     /* The `<img>` carries the file's own `height` as a presentational hint, and
        an explicit height beats `aspect-ratio` - without this the box would be
-       416x630 instead of 4:3. The card's cover says the same thing. */
+       419x630 instead of 4:3. The card's cover says the same thing. */
     height: auto;
   }
 
-  @media (min-width: 992px) {
+  @media (min-width: 1200px) {
     .page-hero-cover {
       max-width: none;
     }
   }
 
-  /* Below the wide breakpoint the cover is the block's first line and the
-     heading follows it - the order the main site's hero uses. The image starts
-     on the heading's rail rather than at the column's far edge, because a
-     stacked block reads as one column when its two halves share a left edge.
+  /* Below `xl` the cover is the block's first line and the heading follows it
+     - the order the main site's hero uses. The image starts on the heading's
+     rail rather than at the column's far edge, because a stacked block reads as
+     one column when its two halves share a left edge.
 
      The order comes from Bootstrap's utilities on the column rather than from
      the markup, so the heading stays first in the document for a reader and
      for a browser without the stylesheet. The gap is declared here because the
-     row's `gy-4` no longer supplies one: the hero zeroes its children's
+     row's `gy-3` no longer supplies one: the hero zeroes its children's
      `margin-top` to keep Bootstrap's negative row margin from shifting the
      block. */
-  @media (max-width: 991.98px) {
+  @media (max-width: 1199.98px) {
     .page-hero-cover-column {
       margin-bottom: var(--shar-space-2xl);
     }
