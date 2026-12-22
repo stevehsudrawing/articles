@@ -1,10 +1,29 @@
 ---
+import { linkKind, LINK_GLYPHS, LINK_INDICATOR, type LinkKind } from "../links";
 import type { MetaItem } from "../page-meta";
 import Icon from "./Icon.astro";
 
 interface Props {
   /** The facts to render, in display order. */
   items: MetaItem[];
+}
+
+/**
+ * Composes a metadata link's relationship tokens.
+ *
+ * The caller's semantic tokens are kept; an external destination adds
+ * `noopener` once, because it opens a new browsing context.
+ *
+ * @param rel - The caller-supplied relationship tokens.
+ * @param kind - The classified destination.
+ * @returns The attribute value, or `undefined` when there are no tokens.
+ */
+function linkRel(rel: string | undefined, kind: LinkKind): string | undefined {
+  const tokens = rel?.split(/\s+/).filter(Boolean) ?? [];
+  if (kind === "external" && !tokens.includes("noopener")) {
+    tokens.push("noopener");
+  }
+  return tokens.length > 0 ? tokens.join(" ") : undefined;
 }
 
 // One icon-led row of facts, shared by a page hero and an article card. The row
@@ -15,26 +34,38 @@ const { items } = Astro.props;
 
 {items.length > 0 && (
   <div class="meta-row">
-    {items.map((item) => (
-      <span class="meta-item" title={item.label}>
-        <span class="text-icon meta-icon" aria-hidden="true">
-          <Icon name={item.icon} />
+    {items.map((item) => {
+      const kind = item.href ? linkKind(item.href) : undefined;
+      const glyph = kind ? LINK_GLYPHS[kind] : undefined;
+
+      return (
+        <span class="meta-item" title={item.label}>
+          <span class="text-icon meta-icon" aria-hidden="true">
+            <Icon name={item.icon} />
+          </span>
+          <span class="visually-hidden">{item.label}: </span>
+          {item.href && kind ? (
+            <a
+              href={item.href}
+              rel={linkRel(item.rel, kind)}
+              lang={item.lang}
+              target={kind === "external" ? "_blank" : undefined}
+            >
+              {item.value}
+              {glyph && (
+                <span
+                  class={LINK_INDICATOR}
+                  aria-hidden="true"
+                  set:html={glyph}
+                />
+              )}
+            </a>
+          ) : (
+            <span lang={item.lang}>{item.value}</span>
+          )}
         </span>
-        <span class="visually-hidden">{item.label}: </span>
-        {item.href ? (
-          <a
-            href={item.href}
-            rel={item.rel}
-            lang={item.lang}
-            target={item.external ? "_blank" : undefined}
-          >
-            {item.value}
-          </a>
-        ) : (
-          <span lang={item.lang}>{item.value}</span>
-        )}
-      </span>
-    ))}
+      );
+    })}
   </div>
 )}
 

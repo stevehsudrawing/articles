@@ -125,8 +125,7 @@ const meta: PageMeta = {
       label: t(locale, "text-label-license"),
       value: license.label,
       href: licenseUrl || undefined,
-      rel: licenseUrl ? "license noopener" : undefined,
-      external: Boolean(licenseUrl),
+      rel: licenseUrl ? "license" : undefined,
     },
   ],
   tags: article.data.tags?.map((tag) => ({

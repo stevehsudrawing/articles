@@ -6,8 +6,9 @@ import type { IconName } from "./icons";
  *
  * The icon and the visible value are the row's content; `label` names the fact
  * for assistive technology and the hover tooltip. A fact with a link keeps the
- * anchor around its value only, so the value remains the link's accessible
- * name.
+ * anchor around its value and an aria-hidden indicator, so the value remains
+ * the link's accessible name; the destination decides whether the link opens
+ * in a new tab and which indicator it carries.
  */
 export interface MetaItem {
   /** The glyph shown before the value. */
@@ -18,12 +19,14 @@ export interface MetaItem {
   value: string;
   /** Where the value links; omitted when the fact is plain text. */
   href?: string;
-  /** The link relationship, such as `license noopener`. */
+  /**
+   * The link's semantic relationship tokens, such as `license`.
+   *
+   * An external destination gains `noopener` when the row renders the link.
+   */
   rel?: string;
   /** The language of the value, when it differs from the page. */
   lang?: string;
-  /** Whether the link opens in a new browsing context. */
-  external?: boolean;
 }
 
 /**
