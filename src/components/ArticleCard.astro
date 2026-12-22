@@ -60,9 +60,9 @@ const COVER_SIZES =
       <div class="card-text text-body-secondary mb-auto">
         {article.data.description}
       </div>
-      <div class="article-label-container">
+      <div class="meta-row">
         <span>
-          <span class="text-icon card-icon">
+          <span class="text-icon meta-icon">
             <Icon name={updated ? "update" : "calendarToday"} />
           </span>
           <span>{updated ?? date}</span>
@@ -70,7 +70,7 @@ const COVER_SIZES =
 
         {author && author !== t(locale, "text-site-author") && (
           <span>
-            <span class="text-icon card-icon">
+            <span class="text-icon meta-icon">
               <Icon name="person" />
             </span>
             <span>{author}</span>
@@ -79,7 +79,7 @@ const COVER_SIZES =
 
         {language && (
           <span>
-            <span class="text-icon card-icon" aria-hidden="true">
+            <span class="text-icon meta-icon" aria-hidden="true">
               <Icon name="language" />
             </span>
             <span>{language}</span>
@@ -105,26 +105,5 @@ const COVER_SIZES =
     aspect-ratio: 16 / 9;
     height: auto;
     object-fit: cover;
-  }
-
-  /* `.text-icon` in `base.scss` blockifies the glyph and puts it on the text's
-     optical baseline. What is left here is the measured space before the value:
-     in the 14px card text the glyph is 14x14, its box bottom sits 1.75px below
-     the baseline - exactly `-0.125em` at 14px - and the gap to the first digit
-     is 1.75px, which is this margin alone; the whitespace between the two spans
-     does not survive the template compiler. */
-  .card-icon {
-    margin-right: 0.125em;
-  }
-
-  .article-label-container {
-    display: flex;
-    flex-wrap: wrap;
-    color: var(--bs-secondary-color);
-    font-size: var(--shar-font-size-sm);
-    font-feature-settings: "tnum" 1;
-    gap: var(--shar-space-md);
-    margin-bottom: 0;
-    line-height: 1;
   }
 </style>

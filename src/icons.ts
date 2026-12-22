@@ -23,6 +23,7 @@ import keyboardArrowDown from "./assets/icons/keyboard_arrow_down.svg?raw";
 import keyboardReturn from "./assets/icons/keyboard_return.svg?raw";
 import language from "./assets/icons/language.svg?raw";
 import lastPage from "./assets/icons/last_page.svg?raw";
+import license from "./assets/icons/license.svg?raw";
 import lightMode from "./assets/icons/light_mode.svg?raw";
 import lightbulb from "./assets/icons/lightbulb.svg?raw";
 import link2 from "./assets/icons/link_2.svg?raw";
@@ -84,6 +85,7 @@ export const ICONS = {
   keyboardReturn: normalizeIcon(keyboardReturn),
   language: normalizeIcon(language),
   lastPage: normalizeIcon(lastPage),
+  license: normalizeIcon(license),
   lightMode: normalizeIcon(lightMode),
   lightbulb: normalizeIcon(lightbulb),
   link2: normalizeIcon(link2),

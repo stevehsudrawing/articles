@@ -1,8 +1,10 @@
 ---
 import type { Trail } from "../breadcrumbs";
+import type { PageMeta } from "../page-meta";
 import { COVER_WIDTHS } from "../site-assets";
 import type { ImageMetadata } from "astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./Icon.astro";
 import ThemeImage from "./ThemeImage.astro";
 
 interface Props {
@@ -23,6 +25,8 @@ interface Props {
   alt?: string;
   /** Where the page sits, for the kinds that have a trail above the heading. */
   trail?: Trail;
+  /** The facts and tags shown beneath the introduction. */
+  meta?: PageMeta;
 }
 
 // A page opens with a heading, an introduction and - for the kinds that have
@@ -36,7 +40,9 @@ interface Props {
 // is why the article layout's row carries a plain `g-4` - its horizontal half is
 // the same 1.5rem as this `gx-4` - and why the two files say so in their own
 // comments: changing one without the other moves the rails out of line.
-const { title, description, light, dark, alt = "", trail } = Astro.props;
+const { title, description, light, dark, alt = "", trail, meta } = Astro.props;
+const metaItems = meta?.items ?? [];
+const metaTags = meta?.tags ?? [];
 
 // The cover's box, breakpoint by breakpoint, measured on this page: a third of
 // the container less its column's padding, so 416 at the widest. The browser
@@ -51,6 +57,48 @@ const COVER_SIZES =
       {trail && <Breadcrumbs trail={trail} />}
       <h1>{title}</h1>
       <p class="text-body-secondary mb-0">{description}</p>
+      {(metaItems.length > 0 || metaTags.length > 0) && (
+        <div class="page-hero-meta d-flex flex-column gap-2 mt-3">
+          {metaItems.length > 0 && (
+            <div class="meta-row">
+              {metaItems.map((item) => (
+                <span class="meta-item" title={item.label}>
+                  <span class="text-icon meta-icon" aria-hidden="true">
+                    <Icon name={item.icon} />
+                  </span>
+                  <span class="visually-hidden">{item.label}: </span>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      rel={item.rel}
+                      lang={item.lang}
+                      target={item.external ? "_blank" : undefined}
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    <span lang={item.lang}>{item.value}</span>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+          {metaTags.length > 0 && (
+            <ul class="list-inline mb-0">
+              {metaTags.map((tag) => (
+                <li class="list-inline-item">
+                  <a
+                    class="badge text-bg-secondary text-decoration-none"
+                    href={tag.href}
+                  >
+                    {tag.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
     {light && (
       <div class="page-hero-cover-column col-12 col-lg-4 order-first order-lg-last">

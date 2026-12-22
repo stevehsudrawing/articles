@@ -12,6 +12,7 @@ import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { isIndexable } from "../public-pages";
 import { articleNode, authorNode, localeSite } from "../jsonld";
+import type { PageMeta } from "../page-meta";
 import {
   absoluteUrl,
   assertCoverFormat,
@@ -101,6 +102,39 @@ const updated = article.data.updated;
 // `#person`, and so inherits its address, only while the two agree.
 const siteAuthor = t(locale, "text-site-author");
 const author = article.data.author ?? siteAuthor;
+
+const meta: PageMeta = {
+  items: [
+    { icon: "person", label: t(locale, "text-label-author"), value: author },
+    {
+      icon: "calendarToday",
+      label: t(locale, "text-label-publish"),
+      value: article.data.date,
+    },
+    ...(updated
+      ? [
+          {
+            icon: "update" as const,
+            label: t(locale, "text-label-update"),
+            value: updated,
+          },
+        ]
+      : []),
+    {
+      icon: "license",
+      label: t(locale, "text-label-license"),
+      value: license.label,
+      href: licenseUrl || undefined,
+      rel: licenseUrl ? "license noopener" : undefined,
+      external: Boolean(licenseUrl),
+    },
+  ],
+  tags: article.data.tags?.map((tag) => ({
+    label: t(locale, `text-tag-${tag}`),
+    href: tagHref(tag),
+  })),
+};
+
 const site = localeSite(locale);
 
 // The article's own node. `url` is the same derivation `Base.astro` makes for
@@ -159,6 +193,7 @@ const indexable = isIndexable({ draft: article.data.draft });
     dark={heroCover.dark}
     alt={cover?.alt}
     trail={trail}
+    meta={meta}
   />
   <div class="article-layout container">
     <div class="article-row row">
@@ -169,48 +204,6 @@ const indexable = isIndexable({ draft: article.data.draft });
         <article class="article-body" id="article-body">
           <Content />
         </article>
-        <footer class="border-top pt-3 mt-4">
-          {article.data.tags && (
-            <ul class="list-inline mb-2">
-              {article.data.tags.map((tag) => (
-                <li class="list-inline-item">
-                  <a
-                    class="badge text-bg-secondary text-decoration-none"
-                    href={tagHref(tag)}
-                  >
-                    {t(locale, `text-tag-${tag}`)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          <ul class="text-body-secondary mb-0 small list-unstyled">
-            <li>
-              <span>{t(locale, "text-label-author")}: </span>
-              <span class="font-tnum">{author}</span>
-            </li>
-            <li>
-              <span>{t(locale, "text-label-publish")}: </span>
-              <span class="font-tnum">{article.data.date}</span>
-            </li>
-            {updated && (
-              <li>
-                <span>{t(locale, "text-label-update")}: </span>
-                <span class="font-tnum">{updated}</span>
-              </li>
-            )}
-            <li>
-              <span>{t(locale, "text-label-license")}: </span>
-              {licenseUrl ? (
-                <a href={licenseUrl} rel="license noopener" target="_blank">
-                  {license.label}
-                </a>
-              ) : (
-                license.label
-              )}
-            </li>
-          </ul>
-        </footer>
         {indexable && (
           <ArticleComments articleId={article.id} locale={locale} />
         )}

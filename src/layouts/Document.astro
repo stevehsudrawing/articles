@@ -7,6 +7,7 @@ import { documentSlug, documentStamp, type Document } from "../documents";
 import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { licenseMirrorUrl, licenseUrl } from "../licenses";
+import type { PageMeta } from "../page-meta";
 import { policyUrl } from "../policies";
 import Base from "./Base.astro";
 
@@ -25,16 +26,40 @@ interface Props {
 }
 
 // A document is not an article: it has no cover to assert, no reading view, no
-// tools, no tags, no byline and no `BlogPosting`. What it shares with an article
-// is the prose column and the contents rail, and those are one grid row here
-// rather than the article's own classes - the article's row exists for the
-// reading view and the dock, neither of which a document has.
+// tools, no tags, no byline and no `BlogPosting`; its stamp and source link are
+// hero metadata items. What it shares with an article is the prose column and
+// the contents rail, and those are one grid row here rather than the article's
+// own classes - the article's row exists for the reading view and the dock,
+// neither of which a document has.
 const { locale, document, rendered, languages } = Astro.props;
 const { Content, headings } = rendered;
 const licenses = document.collection === "licenses";
 const slug = documentSlug(document);
 const sourceLocale = document.data.sourceLocale as Locale;
 const url = licenses ? licenseUrl : policyUrl;
+
+// The document's facts: its date stamp and, for a translation, the text that
+// governs, linking to that locale's own copy.
+const meta: PageMeta = {
+  items: [
+    {
+      icon: "calendarToday",
+      label: t(locale, "text-label-effective-date"),
+      value: documentStamp(document.data),
+    },
+    ...(sourceLocale !== locale
+      ? [
+          {
+            icon: "language" as const,
+            label: t(locale, "text-label-license-source"),
+            value: getLocale(sourceLocale).name,
+            href: url(sourceLocale, slug),
+            lang: getLocale(sourceLocale).tag,
+          },
+        ]
+      : []),
+  ],
+};
 
 // The alternates, the values the header and the graph read: only a locale that
 // holds the text is a translation of the page. A license sits under its
@@ -61,6 +86,7 @@ const alternates = languages.map((other) => ({
     title={document.data.title}
     description={document.data.description}
     trail={trail}
+    meta={meta}
   />
   <div class="container pt-2 pb-4">
     <div class="row g-4">
@@ -68,26 +94,6 @@ const alternates = languages.map((other) => ({
         <TableOfContents locale={locale} headings={headings} />
       </div>
       <div class="col-12 col-xl-8">
-        {/* The version line is the document's date block: which text this is,
-            the day it took effect, and - for a translation - a link to the
-            text that governs. Only the last part needs a message key; the
-            dates are the frontmatter's own values. */}
-        <p class="text-body-secondary small mb-3">
-          <span class="font-tnum">{documentStamp(document.data)}</span>
-          {sourceLocale !== locale && (
-            <>
-              {" · "}
-              {t(locale, "text-label-license-source")}
-              {": "}
-              <a
-                href={url(sourceLocale, slug)}
-                lang={getLocale(sourceLocale).tag}
-              >
-                {getLocale(sourceLocale).name}
-              </a>
-            </>
-          )}
-        </p>
         <article class="article-body" id="article-body">
           <Content />
         </article>

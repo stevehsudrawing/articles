@@ -222,8 +222,8 @@ $firefox-shortfall: 2 * $page-margin - 1in;
   }
 
   /* ---- The chrome --------------------------------------------------------
-     Everything a pointer needs and paper cannot use. The article's byline and
-     tags stay: they close the reading. */
+     Everything a pointer needs and paper cannot use. The hero's metadata and
+     tags print with the title sheet; the footer does not. */
   body > footer,
   .skip-link,
   .table-of-contents,
