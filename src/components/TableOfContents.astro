@@ -89,9 +89,7 @@ const timelineStyle = [
       {/* The label and the link share one line. The link sits outside the `h2`,
         because `aria-labelledby` names the landmark with that heading's text. */}
       <div class="toc-head">
-        <h2 class="h6 text-uppercase mb-0" id="toc-label">
-          {t(locale, "text-nav-toc")}
-        </h2>
+        <h2 id="toc-label">{t(locale, "text-nav-toc")}</h2>
         <a class="toc-skip" href="#article-body">
           {skipToArticle}
         </a>
@@ -129,13 +127,13 @@ const timelineStyle = [
     margin-bottom: var(--shar-space-md);
   }
 
-  /* Shown wherever the contents sits above the article - below `xl` and at every
-     width in the comfortable view - and hidden only where it is a sidebar, which
-     is the one place the article is already beside it. */
-  @media (min-width: 1200px) {
-    :root:not([data-reading-view="comfort"]) .toc-skip {
-      display: none;
-    }
+  #toc-label {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: calc(var(--bs-body-font-weight) + 100);
+    line-height: 1.75;
+    color: var(--bs-heading-color);
+    text-transform: uppercase;
   }
 
   /* The entry is a block, so a reader can follow one column down the list and
@@ -158,6 +156,7 @@ const timelineStyle = [
       var(--bs-secondary-rgb),
       var(--bs-link-opacity, 1)
     );
+
     position: relative;
     display: block;
     width: fit-content;
@@ -206,31 +205,127 @@ const timelineStyle = [
     --shar-toc-indent: calc(var(--shar-space-md) + var(--shar-space-xl));
   }
 
-  /* Which entry is the current one, with no script and with no entry that knows
-     where any other is. Every heading declares a view timeline; an entry's own
-     heading turns its mark on, and the next heading at its depth or shallower
-     turns it off. Two animations on one property: the later one wins while it is
-     in effect, and `forwards` is what keeps it in effect from its range onwards -
-     so the two are a difference, not a trail of everything already passed.
+  @media (min-width: 1200px) {
+    /* Shown wherever the contents sits above the article - below `xl` and at
+       every width in the comfortable view - and hidden only where it is a
+       sidebar, which is the one place the article is already beside it. */
+    :root:not([data-reading-view="comfort"]) .toc-skip {
+      display: none;
+    }
 
-     `exit-crossing` starts where the heading's top edge reaches the reading line,
-     which the generated `view-timeline-inset` puts 3px above the header's bottom
-     edge - so an anchored heading arrives already marked - and the switch is the
-     2px after it. A fixed 2px rather than a percentage of the heading's height:
-     the length of a switch is a property of the reader's scrolling, not of how
-     tall a heading happens to be, and it is what pairs with the 3px - the switch
-     completes 1px before an anchored heading arrives. The range is written once
-     so that both animations read it: a comma would hand the first animation
-     `0%`, which expands to the whole crossing and takes the switch with it.
+    /* Sticky through CSS alone, offset by the header height so it never slides
+       under the header. The list is at most as tall as the viewport minus the
+       header and the tools bar, so its last entry cannot slide under the
+       bar. */
+    :root:not([data-reading-view="comfort"]) .table-of-contents {
+      position: sticky;
+      top: calc(var(--shar-header-height));
+      max-height: calc(
+        100vh - var(--shar-header-height) - var(--shar-tools-height)
+      );
+      overflow-y: auto;
+      padding-top: var(--shar-space-xl);
+      padding-bottom: 0;
 
-     The `@supports` is load-bearing rather than polite. Where a timeline name is
-     never resolved the animation is reported finished at progress 1, so
-     `forwards` paints its end value: without the gate a browser that lacks
-     `animation-timeline` would put these on the document timeline and mark the
-     entries for good. An *inactive* view timeline is the safe case - a page that
-     does not scroll marks nothing. */
-  @supports (animation-timeline: view()) and (timeline-scope: --shar-toc) {
-    @media (min-width: 1200px) {
+      /* A 1 px edge under the box, drawn only while the list really overflows.
+         The switch is a scroll-driven animation on the scroll container itself:
+         while there is nothing to scroll the timeline is inactive, the
+         animation is not in effect, and the base transparent border shows; once
+         the list can scroll the animation applies and holds one color. Nothing
+         moves, which is why it needs no reduced-motion guard, and the gate
+         below is what makes the line absent where `animation-timeline` is
+         unsupported. At the box's maximum height its bottom edge is the bar's
+         top edge, so the line lands exactly where the list is cut off.
+
+         Longhands, never the `animation` shorthand: the CSS minifier folds the
+         shorthand and `animation-timeline` into one `animation` value, which is
+         not grammar the browser accepts, and the whole declaration then
+         disappears - measured, `animationName` came back `none`. */
+      border-bottom: var(--bs-border-width) solid transparent;
+    }
+
+    @supports (animation-timeline: view()) and (timeline-scope: --shar-toc) {
+      /* The gate is what the paragraph above promises: with no timeline the
+         declared 0s duration and `both` fill paint the end frame on their own,
+         measured as the border at `rgb(222, 226, 230)` under a list that does
+         not overflow. Only the animation moves inside, so the reserved border
+         stays. */
+
+      /* The end frame alone, on purpose: two identical frames are collapsed to
+         a single 0% one, and a 0s animation with `both` then resolves to the
+         end value - the base color, which is nothing. With only `to` declared,
+         the start value is the transparent base and the end value is the
+         line. */
+      @keyframes shar-toc-overflow-edge {
+        to {
+          border-bottom-color: var(--bs-border-color);
+        }
+      }
+
+      :root:not([data-reading-view="comfort"]) .table-of-contents {
+        animation-name: shar-toc-overflow-edge;
+        animation-duration: 0s;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self block);
+      }
+
+      /* Which entry is the current one, with no script and with no entry that
+         knows where any other is. Every heading declares a view timeline; an
+         entry's own heading turns its mark on, and the next heading at its
+         depth or shallower turns it off. Two animations on one property: the
+         later one wins while it is in effect, and `forwards` is what keeps it
+         in effect from its range onwards - so the two are a difference, not a
+         trail of everything already passed.
+
+         `exit-crossing` starts where the heading's top edge reaches the reading
+         line, which the generated `view-timeline-inset` puts 3px above the
+         header's bottom edge - so an anchored heading arrives already
+         marked - and the switch is the 2px after it. A fixed 2px rather than a
+         percentage of the heading's height: the length of a switch is a
+         property of the reader's scrolling, not of how tall a heading happens
+         to be, and it is what pairs with the 3px - the switch completes 1px
+         before an anchored heading arrives. The range is written once so that
+         both animations read it: a comma would hand the first animation `0%`,
+         which expands to the whole crossing and takes the switch with it.
+
+         The `@supports` is load-bearing rather than polite. Where a timeline
+         name is never resolved the animation is reported finished at progress
+         1, so `forwards` paints its end value: without the gate a browser that
+         lacks `animation-timeline` would put these on the document timeline and
+         mark the entries for good. An *inactive* view timeline is the safe
+         case - a page that does not scroll marks nothing. */
+
+      /* Endpoints only: a `from` equal to the base value would be a second copy
+         of the resting color, and the implicit one is already it. */
+      @keyframes shar-toc-current-on {
+        to {
+          color: var(--bs-link-color);
+        }
+      }
+
+      @keyframes shar-toc-current-off {
+        to {
+          color: var(--shar-toc-rest-color);
+        }
+      }
+
+      /* The strip's own state, on the same two timelines: the accent, and the
+         one extra pixel the gutter holds for it. */
+      @keyframes shar-toc-rule-current-on {
+        to {
+          width: 2px;
+          background-color: var(--bs-primary);
+        }
+      }
+
+      @keyframes shar-toc-rule-current-off {
+        to {
+          width: 1px;
+          background-color: var(--bs-border-color);
+        }
+      }
+
       :root:not([data-reading-view="comfort"]) .toc-item > a,
       :root:not([data-reading-view="comfort"]) .toc-item > a::before {
         animation-fill-mode: forwards;
@@ -265,92 +360,6 @@ const timelineStyle = [
         animation-name: shar-toc-rule-current-on;
         animation-timeline: var(--shar-toc-own);
       }
-    }
-  }
-
-  /* Endpoints only: a `from` equal to the base value would be a second copy of
-     the resting color, and the implicit one is already it. */
-  @keyframes shar-toc-current-on {
-    to {
-      color: var(--bs-link-color);
-    }
-  }
-
-  @keyframes shar-toc-current-off {
-    to {
-      color: var(--shar-toc-rest-color);
-    }
-  }
-
-  /* The strip's own state, on the same two timelines: the accent, and the one
-     extra pixel the gutter holds for it. */
-  @keyframes shar-toc-rule-current-on {
-    to {
-      width: 2px;
-      background-color: var(--bs-primary);
-    }
-  }
-
-  @keyframes shar-toc-rule-current-off {
-    to {
-      width: 1px;
-      background-color: var(--bs-border-color);
-    }
-  }
-
-  /* Sticky through CSS alone, offset by the header height so it never slides
-     under the header. The list is at most as tall as the viewport minus the
-     header and the tools bar, so its last entry cannot slide under the bar. */
-  @media (min-width: 1200px) {
-    .table-of-contents {
-      position: sticky;
-      top: calc(var(--shar-header-height));
-      max-height: calc(
-        100vh - var(--shar-header-height) - var(--shar-tools-height)
-      );
-      overflow-y: auto;
-      padding-top: var(--shar-space-xl);
-      padding-bottom: 0;
-
-      /* A 1 px edge under the box, drawn only while the list really overflows.
-         The switch is a scroll-driven animation on the scroll container itself:
-         while there is nothing to scroll the timeline is inactive, the animation
-         is not in effect, and the base transparent border shows; once the list
-         can scroll the animation applies and holds one color. Nothing moves,
-         which is why it needs no reduced-motion guard, and the gate below is
-         what makes the line absent where `animation-timeline` is unsupported.
-         At the box's maximum height its bottom edge is the bar's top edge, so
-         the line lands exactly where the list is cut off.
-
-         Longhands, never the `animation` shorthand: the CSS minifier folds the
-         shorthand and `animation-timeline` into one `animation` value, which is
-         not grammar the browser accepts, and the whole declaration then
-         disappears - measured, `animationName` came back `none`. */
-      border-bottom: var(--bs-border-width) solid transparent;
-    }
-
-    /* The gate is what the paragraph above promises: with no timeline the
-       declared 0s duration and `both` fill paint the end frame on their own,
-       measured as the border at `rgb(222, 226, 230)` under a list that does not
-       overflow. Only the animation moves inside, so the reserved border stays. */
-    @supports (animation-timeline: scroll()) {
-      .table-of-contents {
-        animation-name: shar-toc-overflow-edge;
-        animation-duration: 0s;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(self block);
-      }
-    }
-  }
-
-  /* The end frame alone, on purpose: two identical frames are collapsed to a
-     single 0% one, and a 0s animation with `both` then resolves to the end value
-     - the base color, which is nothing. With only `to` declared, the start
-     value is the transparent base and the end value is the line. */
-  @keyframes shar-toc-overflow-edge {
-    to {
-      border-bottom-color: var(--bs-border-color);
     }
   }
 </style>

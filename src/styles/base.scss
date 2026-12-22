@@ -1454,6 +1454,7 @@ code.color-code::after {
 
 .heading-anchor {
   --shar-heading-anchor-size: 1rem;
+
   position: absolute;
   inset-block: 0;
   inset-inline-end: 100%;
@@ -1479,6 +1480,10 @@ code.color-code::after {
    focusable, and focusing it both reveals it and draws the ring every other
    control gets. */
 @media (min-width: 1200px) {
+  .article-body {
+    padding-top: var(--shar-space-xl);
+  }
+
   .heading-anchor {
     opacity: 0;
     transition: opacity var(--shar-duration-xs) ease;
