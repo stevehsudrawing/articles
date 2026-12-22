@@ -197,7 +197,11 @@ const indexable = isIndexable({ draft: article.data.draft });
   <div class="article-layout container">
     <div class="article-row row">
       <div class="article-rail col-12 col-xl-4 order-xl-last">
-        <TableOfContents locale={locale} headings={headings} />
+        <TableOfContents
+          locale={locale}
+          headings={headings}
+          comments={indexable}
+        />
       </div>
       <div class="article-wrapper col-12 col-xl-8">
         <article class="article-body" id="article-body">

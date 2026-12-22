@@ -32,6 +32,15 @@ export const COMMENTS_PREFERENCE_KEY = "sharComments";
 export const COMMENTS_PREFERENCE_EVENT = "shar:comments-change";
 
 /**
+ * The id of the article's comments heading.
+ *
+ * Shared by `ArticleComments.astro` and `TableOfContents.astro`, so the
+ * heading's anchor and its table-of-contents entry cannot drift. The name
+ * avoids the `comments` slug an authored `## Comments` heading would claim.
+ */
+export const COMMENTS_HEADING_ID = "article-comments";
+
+/**
  * The site paths of the two giscus theme stylesheets.
  *
  * The compiled files are emitted to `dist/giscus/` and served under the site's

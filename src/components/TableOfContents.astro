@@ -1,4 +1,5 @@
 ---
+import { COMMENTS_HEADING_ID } from "../comments";
 import type { Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { tableOfContents, type Heading } from "../markdown";
@@ -8,14 +9,27 @@ interface Props {
   locale: Locale;
   /** The `headings` array the renderer handed back. */
   headings: Heading[];
+  /** Whether the article renders its comments section. */
+  comments?: boolean;
 }
 
 // One markup for both layouts: it is the row's first child in source order, so
 // it sits above the article on narrow screens with no help, and at `xl`
 // Bootstrap's order utilities move it beside the article. Rendering two
 // navigation blocks and hiding one would duplicate every link.
-const { locale, headings } = Astro.props;
-const entries = tableOfContents(headings);
+const { locale, headings, comments = false } = Astro.props;
+const articleEntries = tableOfContents(headings);
+const commentsEntry: Heading = {
+  depth: 2,
+  slug: COMMENTS_HEADING_ID,
+  text: t(locale, "text-heading-comments"),
+};
+const entries =
+  comments && articleEntries.length > 0
+    ? [...articleEntries, commentsEntry]
+    : articleEntries;
+const commentsIndex =
+  comments && articleEntries.length > 0 ? entries.length - 1 : -1;
 const skipToArticle = t(locale, "text-action-skip-to-article");
 
 /**
@@ -99,6 +113,8 @@ const timelineStyle = [
           <li
             class:list={["toc-item", "font-tnum", `toc-depth-${heading.depth}`]}
             style={entryNames(index)}
+            hidden={index === commentsIndex}
+            data-toc-comments={index === commentsIndex ? "" : undefined}
           >
             <a href={`#${heading.slug}`}>{heading.text}</a>
           </li>

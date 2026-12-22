@@ -1,5 +1,6 @@
 ---
 import {
+  COMMENTS_HEADING_ID,
   COMMENTS_PREFERENCE_EVENT,
   COMMENTS_PREFERENCE_KEY,
   GISCUS_CATEGORY,
@@ -44,7 +45,7 @@ const { articleId, locale } = Astro.props;
   hidden
 >
   <div class="d-flex flex-row flex-wrap justify-content-between align-items-baseline">
-    <h2>{t(locale, "text-heading-comments")}</h2>
+    <h2 id={COMMENTS_HEADING_ID}>{t(locale, "text-heading-comments")}</h2>
     <a href={policyUrl(locale, SHAR_COMMENT_TERMS)}>
       {t(locale, "text-label-comment-terms")}
     </a>
@@ -181,5 +182,7 @@ const { articleId, locale } = Astro.props;
 
     setEnabled(read());
     section.hidden = false;
+    const tocItem = document.querySelector("[data-toc-comments]");
+    if (tocItem) tocItem.hidden = false;
   })();
 </script>
