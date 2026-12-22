@@ -2,8 +2,9 @@
 import { articleUrl, coverPair, type Article } from "../articles";
 import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
+import type { MetaItem } from "../page-meta";
 import { COVER_WIDTHS } from "../site-assets";
-import Icon from "./Icon.astro";
+import MetaRow from "./MetaRow.astro";
 import ThemeImage from "./ThemeImage.astro";
 
 interface Props {
@@ -24,6 +25,32 @@ const { light, dark } = coverPair(article);
 const date = article.data.date;
 const updated = article.data.updated;
 const author = article.data.author;
+
+// Every fact carries the label its hero counterpart uses, so the card's
+// tooltip and hidden caption name what the glyph and value show. The author
+// and language entries keep the visibility rules they had before the row
+// became shared.
+const metaItems: MetaItem[] = [
+  {
+    icon: updated ? "update" : "calendarToday",
+    label: t(locale, updated ? "text-label-update" : "text-label-publish"),
+    value: updated ?? date,
+  },
+];
+if (author && author !== t(locale, "text-site-author")) {
+  metaItems.push({
+    icon: "person",
+    label: t(locale, "text-label-author"),
+    value: author,
+  });
+}
+if (language) {
+  metaItems.push({
+    icon: "language",
+    label: t(locale, "text-label-language"),
+    value: language,
+  });
+}
 
 // The thumbnail's box, breakpoint by breakpoint, measured on the list at every
 // width the grid changes shape at. It is widest when the card is alone in its
@@ -60,32 +87,7 @@ const COVER_SIZES =
       <div class="card-text text-body-secondary mb-auto">
         {article.data.description}
       </div>
-      <div class="meta-row">
-        <span>
-          <span class="text-icon meta-icon">
-            <Icon name={updated ? "update" : "calendarToday"} />
-          </span>
-          <span>{updated ?? date}</span>
-        </span>
-
-        {author && author !== t(locale, "text-site-author") && (
-          <span>
-            <span class="text-icon meta-icon">
-              <Icon name="person" />
-            </span>
-            <span>{author}</span>
-          </span>
-        )}
-
-        {language && (
-          <span>
-            <span class="text-icon meta-icon" aria-hidden="true">
-              <Icon name="language" />
-            </span>
-            <span>{language}</span>
-          </span>
-        )}
-      </div>
+      <MetaRow items={metaItems} />
     </div>
   </article>
 </div>

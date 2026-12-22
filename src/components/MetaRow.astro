@@ -1,0 +1,65 @@
+---
+import type { MetaItem } from "../page-meta";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** The facts to render, in display order. */
+  items: MetaItem[];
+}
+
+// One icon-led row of facts, shared by a page hero and an article card. The row
+// owns its styles because both callers render the same markup; an empty list
+// renders nothing, so a caller may pass its items beside optional tags.
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <div class="meta-row">
+    {items.map((item) => (
+      <span class="meta-item" title={item.label}>
+        <span class="text-icon meta-icon" aria-hidden="true">
+          <Icon name={item.icon} />
+        </span>
+        <span class="visually-hidden">{item.label}: </span>
+        {item.href ? (
+          <a
+            href={item.href}
+            rel={item.rel}
+            lang={item.lang}
+            target={item.external ? "_blank" : undefined}
+          >
+            {item.value}
+          </a>
+        ) : (
+          <span lang={item.lang}>{item.value}</span>
+        )}
+      </span>
+    ))}
+  </div>
+)}
+
+<style>
+  /* --- Metadata rows ---
+     A card and a page hero both show a row of glyph-led facts. The glyph uses
+     the shared `.text-icon` box in `src/styles/base.scss`; what is left is the
+     measured space before the value: in the 14px metadata text the glyph is
+     14x14, its box bottom sits 1.75px below the baseline - exactly `-0.125em`
+     at 14px - and the gap to the first digit is 1.75px, which is this margin
+     alone; the whitespace between the two spans does not survive the template
+     compiler. */
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--bs-secondary-color);
+    font-size: var(--shar-font-size-sm);
+    font-feature-settings: "tnum" 1;
+    gap: var(--shar-space-md);
+    margin-bottom: 0;
+    line-height: 1;
+  }
+
+  .meta-icon {
+    margin-right: 0.125em;
+  }
+</style>

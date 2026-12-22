@@ -4,7 +4,7 @@ import type { PageMeta } from "../page-meta";
 import { COVER_WIDTHS } from "../site-assets";
 import type { ImageMetadata } from "astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import Icon from "./Icon.astro";
+import MetaRow from "./MetaRow.astro";
 import ThemeImage from "./ThemeImage.astro";
 
 interface Props {
@@ -59,30 +59,7 @@ const COVER_SIZES =
       <p class="text-body-secondary mb-0">{description}</p>
       {(metaItems.length > 0 || metaTags.length > 0) && (
         <div class="page-hero-meta d-flex flex-column gap-2 mt-3">
-          {metaItems.length > 0 && (
-            <div class="meta-row">
-              {metaItems.map((item) => (
-                <span class="meta-item" title={item.label}>
-                  <span class="text-icon meta-icon" aria-hidden="true">
-                    <Icon name={item.icon} />
-                  </span>
-                  <span class="visually-hidden">{item.label}: </span>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      rel={item.rel}
-                      lang={item.lang}
-                      target={item.external ? "_blank" : undefined}
-                    >
-                      {item.value}
-                    </a>
-                  ) : (
-                    <span lang={item.lang}>{item.value}</span>
-                  )}
-                </span>
-              ))}
-            </div>
-          )}
+          <MetaRow items={metaItems} />
           {metaTags.length > 0 && (
             <ul class="list-inline mb-0">
               {metaTags.map((tag) => (

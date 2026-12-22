@@ -944,29 +944,6 @@ html:has(.figure-lightbox[open]) {
   }
 }
 
-/* --- Metadata rows ---
-   A card and a page hero both show a row of glyph-led facts. The glyph uses
-   the shared `.text-icon` box above; what is left is the measured space before
-   the value: in the 14px metadata text the glyph is 14x14, its box bottom sits
-   1.75px below the baseline - exactly `-0.125em` at 14px - and the gap to the
-   first digit is 1.75px, which is this margin alone; the whitespace between the
-   two spans does not survive the template compiler. */
-
-.meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  color: var(--bs-secondary-color);
-  font-size: var(--shar-font-size-sm);
-  font-feature-settings: "tnum" 1;
-  gap: var(--shar-space-md);
-  margin-bottom: 0;
-  line-height: 1;
-}
-
-.meta-icon {
-  margin-right: 0.125em;
-}
-
 /* A summary's glyph pair swaps on the element's own state, so nothing keeps two
    sources in step. The hidden glyph is `none`, which leaves the visible one the
    box it had closed. The wrappers sit in grid or flex summaries, so `inline-flex`
