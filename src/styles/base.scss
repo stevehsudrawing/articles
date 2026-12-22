@@ -948,8 +948,9 @@ html:has(.figure-lightbox[open]) {
    sources in step. The hidden glyph is `none`, which leaves the visible one the
    box it had closed. The wrappers sit in grid or flex summaries, so `inline-flex`
    computes to the same blockified box the closed glyph had and no per-component
-   svg rule is involved. The header's controls and the article summaries (the
-   reading size and the figure credits) share the pair. */
+   svg rule is involved. The header's controls and the figure credits share the
+   pair; the tools bar's disclosure buttons swap on `aria-expanded` in their own
+   component. */
 
 [data-closed-icon] ~ [data-open-icon] {
   display: none;

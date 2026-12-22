@@ -52,181 +52,195 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 ---
 
 <div
-  class="article-tools align-items-center"
+  class="article-tools"
   data-reading-steps={readingSteps}
   data-reading-default={readingDefault}
 >
-  {/* Both forms of the progress indicator: the line belongs to the dock below
-      `md`, and the ring belongs to the bar from `md` up in every view. Each is
-      one animation on a concrete property, which is why there are two nodes
-      rather than one. The ring's box is a control-sized square so it sits in
-      the bar's rhythm; the drawing inside it stays 24 px. */}
-  <div class="article-tools-ring" aria-hidden="true">
-    <svg viewBox="0 0 24 24">
-      <circle
-        class="article-tools-ring-track"
-        cx="12"
-        cy="12"
-        r="11.5"
-      ></circle>
-      <circle class="article-tools-ring-arc" cx="12" cy="12" r="11"></circle>
-    </svg>
-  </div>
+  <div class="article-tools-scroll">
+    {/* The ring is the bar's one progress form. Its box is a control-sized
+        square so it sits in the bar's rhythm; the drawing inside it stays
+        24 px. */}
+    <div class="article-tools-ring" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle
+          class="article-tools-ring-track"
+          cx="12"
+          cy="12"
+          r="11.5"
+        ></circle>
+        <circle class="article-tools-ring-arc" cx="12" cy="12" r="11"></circle>
+      </svg>
+    </div>
 
-  <a
-    class="article-tools-control"
-    href="#top"
-    aria-label={backToTop}
-    title={backToTop}
-  >
-    <span class="article-tools-icon" aria-hidden="true">
-      <Icon name="arrowUpward" />
-    </span>
-  </a>
+    <div class="article-tools-controls">
+      <a
+        class="article-tools-control"
+        href="#top"
+        aria-label={backToTop}
+        title={backToTop}
+      >
+        <span class="article-tools-icon" aria-hidden="true">
+          <Icon name="arrowUpward" />
+        </span>
+      </a>
 
-  <button
-    class="article-tools-control"
-    type="button"
-    data-face-toggle
-    data-needs-script
-    hidden
-    aria-pressed="false"
-    aria-label={fontSerif}
-    title={fontSerif}
-  >
-    <span class="article-tools-icon" data-face-outline aria-hidden="true">
-      <Icon name="serif" />
-    </span>
-    <span class="article-tools-icon" data-face-filled aria-hidden="true">
-      <Icon name="serifFill" />
-    </span>
-  </button>
-
-  <details
-    class="article-tools-disclosure article-tools-size disclosure-motion"
-    data-needs-script
-    hidden
-  >
-    <summary
-      class="article-tools-control"
-      aria-label={fontSize}
-      title={fontSize}
-    >
-      <span class="article-tools-icon" data-closed-icon aria-hidden="true">
-        <Icon name="formatSize" />
-      </span>
-      <span class="article-tools-icon" data-open-icon aria-hidden="true">
-        <Icon name="keyboardArrowDown" />
-      </span>
-    </summary>
-    <div class="article-tools-size-panel">
       <button
         class="article-tools-control"
         type="button"
-        data-reading-step="-1"
-        aria-label={fontDecrease}
-        title={fontDecrease}
+        data-face-toggle
+        data-needs-script
+        hidden
+        aria-pressed="false"
+        aria-label={fontSerif}
+        title={fontSerif}
       >
-        <span class="article-tools-icon" aria-hidden="true">
-          <Icon name="remove" />
+        <span class="article-tools-icon" data-face-outline aria-hidden="true">
+          <Icon name="serif" />
+        </span>
+        <span class="article-tools-icon" data-face-filled aria-hidden="true">
+          <Icon name="serifFill" />
         </span>
       </button>
-      <div class="article-tools-size-track">
-        <input
-          class="article-tools-size-range"
-          type="range"
-          data-reading-slider
-          min="0"
-          max={READING_SCALES.length - 1}
-          step="1"
-          value={readingDefaultIndex}
-          aria-label={fontSize}
-          aria-valuetext={readingDefaultPercent}
-        />
-        <div class="article-tools-size-scale font-tnum">
-          {READING_SCALES.map((scale, index) => (
-            <span
-              class="article-tools-size-label"
-              data-reading-label={index}
-              data-current={index === readingDefaultIndex ? "true" : "false"}
-            >
-              {readingScalePercent(scale)}%
-            </span>
-          ))}
-        </div>
-      </div>
+
+      <button
+        class="article-tools-control article-tools-size"
+        type="button"
+        data-disclosure-toggle
+        data-needs-script
+        hidden
+        aria-expanded="false"
+        aria-controls="article-tools-size-panel"
+        aria-label={fontSize}
+        title={fontSize}
+      >
+        <span class="article-tools-icon" data-closed-icon aria-hidden="true">
+          <Icon name="formatSize" />
+        </span>
+        <span class="article-tools-icon" data-open-icon aria-hidden="true">
+          <Icon name="keyboardArrowDown" />
+        </span>
+      </button>
+
+      <button
+        class="article-tools-control article-tools-share"
+        type="button"
+        data-disclosure-toggle
+        data-needs-script
+        hidden
+        aria-expanded="false"
+        aria-controls="article-tools-share-menu"
+        aria-label={share}
+        title={share}
+      >
+        <span class="article-tools-icon" data-icon-pair aria-hidden="true">
+          <span class="article-tools-icon" data-closed-icon>
+            <Icon name="share" />
+          </span>
+          <span class="article-tools-icon" data-open-icon>
+            <Icon name="keyboardArrowDown" />
+          </span>
+        </span>
+        <span class="article-tools-icon" data-copied-icon aria-hidden="true">
+          <Icon name="check" />
+        </span>
+      </button>
+
       <button
         class="article-tools-control"
         type="button"
-        data-reading-step="1"
-        aria-label={fontIncrease}
-        title={fontIncrease}
+        data-view-toggle
+        data-needs-script
+        hidden
+        aria-pressed="false"
+        aria-label={comfortView}
+        title={comfortView}
       >
-        <span class="article-tools-icon" aria-hidden="true">
-          <Icon name="add" />
+        <span class="article-tools-icon" data-view-collapse aria-hidden="true">
+          <Icon name="closeFullscreen" />
+        </span>
+        <span class="article-tools-icon" data-view-expand aria-hidden="true">
+          <Icon name="openInFull" />
         </span>
       </button>
     </div>
-  </details>
+  </div>
 
-  <details
-    class="article-tools-disclosure article-tools-share disclosure-motion"
+  <div
+    class="article-tools-size-panel"
+    id="article-tools-size-panel"
+    data-disclosure-panel
+  >
+    <button
+      class="article-tools-control"
+      type="button"
+      data-reading-step="-1"
+      aria-label={fontDecrease}
+      title={fontDecrease}
+    >
+      <span class="article-tools-icon" aria-hidden="true">
+        <Icon name="remove" />
+      </span>
+    </button>
+    <div class="article-tools-size-track">
+      <input
+        class="article-tools-size-range"
+        type="range"
+        data-reading-slider
+        min="0"
+        max={READING_SCALES.length - 1}
+        step="1"
+        value={readingDefaultIndex}
+        aria-label={fontSize}
+        aria-valuetext={readingDefaultPercent}
+      />
+      <div class="article-tools-size-scale font-tnum">
+        {READING_SCALES.map((scale, index) => (
+          <span
+            class="article-tools-size-label"
+            data-reading-label={index}
+            data-current={index === readingDefaultIndex ? "true" : "false"}
+          >
+            {readingScalePercent(scale)}%
+          </span>
+        ))}
+      </div>
+    </div>
+    <button
+      class="article-tools-control"
+      type="button"
+      data-reading-step="1"
+      aria-label={fontIncrease}
+      title={fontIncrease}
+    >
+      <span class="article-tools-icon" aria-hidden="true">
+        <Icon name="add" />
+      </span>
+    </button>
+  </div>
+
+  <ul
+    class="dropdown-menu article-tools-share-menu"
+    id="article-tools-share-menu"
+    data-disclosure-panel
     data-share-menu
     data-share-text={shareText}
-    data-needs-script
-    hidden
   >
-    <summary class="article-tools-control" aria-label={share} title={share}>
-      <span class="article-tools-icon" data-icon-pair aria-hidden="true">
-        <span class="article-tools-icon" data-closed-icon>
-          <Icon name="share" />
-        </span>
-        <span class="article-tools-icon" data-open-icon>
-          <Icon name="keyboardArrowDown" />
-        </span>
-      </span>
-      <span class="article-tools-icon" data-copied-icon aria-hidden="true">
-        <Icon name="check" />
-      </span>
-    </summary>
-    <ul class="dropdown-menu">
-      <li>
-        <button
-          class="dropdown-item disabled"
-          type="button"
-          data-share-link
-          aria-disabled="true"
-        >
-          {share}
-        </button>
-      </li>
-      <li>
-        <button class="dropdown-item" type="button" data-copy-url>
-          {copyUrl}
-        </button>
-      </li>
-    </ul>
-  </details>
-
-  <button
-    class="article-tools-control"
-    type="button"
-    data-view-toggle
-    data-needs-script
-    hidden
-    aria-pressed="false"
-    aria-label={comfortView}
-    title={comfortView}
-  >
-    <span class="article-tools-icon" data-view-collapse aria-hidden="true">
-      <Icon name="closeFullscreen" />
-    </span>
-    <span class="article-tools-icon" data-view-expand aria-hidden="true">
-      <Icon name="openInFull" />
-    </span>
-  </button>
-
-  <div class="article-tools-line" aria-hidden="true"></div>
+    <li>
+      <button
+        class="dropdown-item disabled"
+        type="button"
+        data-share-link
+        aria-disabled="true"
+      >
+        {share}
+      </button>
+    </li>
+    <li>
+      <button class="dropdown-item" type="button" data-copy-url>
+        {copyUrl}
+      </button>
+    </li>
+  </ul>
 
   {/* One live region per kind of tool announcement. They sit inside the bar, so
       a reader hears a tool action and nothing else; the code-copy region stays
@@ -272,9 +286,10 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     const readingSliders = bar.querySelectorAll("[data-reading-slider]");
     const readingLabels = bar.querySelectorAll("[data-reading-label]");
     const stepControls = bar.querySelectorAll("[data-reading-step]");
-    const disclosures = bar.querySelectorAll(".article-tools-disclosure");
-    const sizeDisclosure = bar.querySelector(".article-tools-size");
+    const disclosureToggles = bar.querySelectorAll("[data-disclosure-toggle]");
+    const sizeToggle = bar.querySelector(".article-tools-size");
     const viewToggle = bar.querySelector("[data-view-toggle]");
+    const scroller = bar.querySelector(".article-tools-scroll");
 
     // The bar's bottom is the layout's bottom in the dock and comfort views, so
     // the bar starts to lift when the layout's end enters the viewport. A
@@ -333,8 +348,37 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       if (announce && status) status.textContent = percent;
     };
 
+    const disclosureParts = (toggle) => {
+      const panelId = toggle.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      return { toggle, panel };
+    };
+
+    const setDisclosure = (toggle, open) => {
+      const { panel } = disclosureParts(toggle);
+      if (!panel) return;
+      panel.toggleAttribute("data-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+
+      // The size panel's geometry is the comfortable bar's own, whose width
+      // follows the reading scale. Freeze that cap while the panel is open so
+      // trying a size does not move the bar or the panel; closing releases it.
+      if (toggle === sizeToggle) {
+        if (open && root.dataset.readingView === "comfort") {
+          bar.dataset.readingSizeFrozen = "";
+          bar.style.setProperty(
+            "--shar-article-tools-frozen-scale",
+            root.dataset.readingScale ?? "1",
+          );
+        } else {
+          delete bar.dataset.readingSizeFrozen;
+          bar.style.removeProperty("--shar-article-tools-frozen-scale");
+        }
+      }
+    };
+
     const setView = (comfort) => {
-      for (const disclosure of disclosures) disclosure.open = false;
+      for (const toggle of disclosureToggles) setDisclosure(toggle, false);
 
       if (comfort) {
         root.dataset.readingView = "comfort";
@@ -358,63 +402,49 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       }
     });
 
-    // Both bar disclosures are native `<details>`, so they open and close
-    // without this script. A press outside, Escape and the other disclosure
-    // opening close them here. `pointerdown` rather than `click` keeps a slider
-    // drag from closing the panel when the pointer is released outside it.
+    const closeDisclosurePanel = (panel) => {
+      const toggle = [...disclosureToggles].find(
+        (candidate) => disclosureParts(candidate).panel === panel,
+      );
+      if (toggle) setDisclosure(toggle, false);
+    };
+
+    // The panels are outside the scroll container so it cannot clip them. The
+    // open state lives on the trigger button's `aria-expanded` and the panel's
+    // `data-open`: `pointerdown` closes a disclosure hit outside both, while
+    // `click` toggles it.
     document.addEventListener("pointerdown", (event) => {
       const target = event.target instanceof Node ? event.target : null;
       if (!target) return;
-      for (const disclosure of disclosures) {
-        if (disclosure.open && !disclosure.contains(target))
-          disclosure.open = false;
+      for (const toggle of disclosureToggles) {
+        if (toggle.getAttribute("aria-expanded") !== "true") continue;
+        const { panel } = disclosureParts(toggle);
+        if (!toggle.contains(target) && !panel?.contains(target)) {
+          setDisclosure(toggle, false);
+        }
       }
     });
 
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       let closed = false;
-      for (const disclosure of disclosures) {
-        if (!disclosure.open) continue;
-        const hadFocus = disclosure.contains(document.activeElement);
-        disclosure.open = false;
-        if (hadFocus) disclosure.querySelector("summary")?.focus();
+      for (const toggle of disclosureToggles) {
+        if (toggle.getAttribute("aria-expanded") !== "true") continue;
+        const { panel } = disclosureParts(toggle);
+        const hadFocus =
+          toggle.contains(document.activeElement) ||
+          Boolean(panel?.contains(document.activeElement));
+        setDisclosure(toggle, false);
+        if (hadFocus) toggle.focus();
         closed = true;
       }
       if (closed) event.preventDefault();
     });
 
-    for (const disclosure of disclosures) {
-      disclosure.addEventListener("toggle", () => {
-        if (!disclosure.open) return;
-        for (const other of disclosures) {
-          if (other !== disclosure && other.open) other.open = false;
-        }
-      });
-    }
-
-    // The reading-size panel is anchored to the comfortable bar, whose width
-    // follows the reading scale. Freeze that cap while the panel is open so
-    // trying a size does not move the bar or the panel; closing releases it.
-    if (sizeDisclosure) {
-      sizeDisclosure.addEventListener("toggle", () => {
-        if (sizeDisclosure.open && root.dataset.readingView === "comfort") {
-          bar.dataset.readingSizeFrozen = "";
-          bar.style.setProperty(
-            "--shar-article-tools-frozen-scale",
-            root.dataset.readingScale ?? "1",
-          );
-        } else {
-          delete bar.dataset.readingSizeFrozen;
-          bar.style.removeProperty("--shar-article-tools-frozen-scale");
-        }
-      });
-    }
-
     // The link controls' confirmation window: long enough to be noticed, short
     // enough that the glyph is a check rather than a second state.
     const COPIED_MS = 1500;
-    const shareMenus = bar.querySelectorAll("[data-share-menu]");
+    const shareToggles = bar.querySelectorAll(".article-tools-share");
     const linkStatus = bar.querySelector("[data-link-status]");
     let copiedTimer = 0;
 
@@ -424,11 +454,15 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     // the confirmation nor restarts its timer.
     const confirmLink = (message) => {
       clearTimeout(copiedTimer);
-      for (const menu of shareMenus) menu.dataset.copied = "";
+      for (const toggle of shareToggles) {
+        toggle.dataset.copied = "";
+      }
       if (linkStatus) linkStatus.textContent = message;
 
       copiedTimer = setTimeout(() => {
-        for (const menu of shareMenus) delete menu.dataset.copied;
+        for (const toggle of shareToggles) {
+          delete toggle.dataset.copied;
+        }
         if (linkStatus) linkStatus.textContent = "";
       }, COPIED_MS);
     };
@@ -444,13 +478,13 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
         return;
       }
 
-      menu.open = false;
+      closeDisclosurePanel(menu);
       confirmLink(linkStatus?.dataset.copyMessage ?? "");
     };
 
     const share = async (menu) => {
       // Closed at once, because the system sheet now owns the interaction.
-      menu.open = false;
+      closeDisclosurePanel(menu);
 
       // Called here without an earlier `await`, so the share still runs inside
       // the user gesture the API requires.
@@ -486,9 +520,39 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       }
     };
 
+    // Keyboard focus can reach a control clipped by the horizontal scroller.
+    // Move only the scroller so the focused control and its focus ring become
+    // fully visible without moving the page.
+    bar.addEventListener("focusin", (event) => {
+      const control =
+        event.target instanceof Element
+          ? event.target.closest("button, a")
+          : null;
+      if (!scroller || !control || !scroller.contains(control)) return;
+      const viewport = scroller.getBoundingClientRect();
+      const target = control.getBoundingClientRect();
+      if (target.left < viewport.left) {
+        scroller.scrollLeft += target.left - viewport.left;
+      } else if (target.right > viewport.right) {
+        scroller.scrollLeft += target.right - viewport.right;
+      }
+    });
+
     document.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
+
+      const toggleButton = target.closest("[data-disclosure-toggle]");
+      if (toggleButton) {
+        const open = toggleButton.getAttribute("aria-expanded") !== "true";
+        if (open) {
+          for (const other of disclosureToggles) {
+            if (other !== toggleButton) setDisclosure(other, false);
+          }
+        }
+        setDisclosure(toggleButton, open);
+        return;
+      }
 
       const copyButton = target.closest("[data-copy-url]");
       if (copyButton) {
@@ -559,7 +623,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     bottom: 0;
     flex: none;
     display: flex;
-    justify-content: space-around;
     margin-top: auto;
     z-index: var(--shar-z-tools);
     height: var(--shar-tools-height);
@@ -586,6 +649,29 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     --shar-border-article-tools-inline: 0;
   }
 
+  /* The bar scrolls as one row when the ring and the controls cannot fit. The
+     scroller consumes the bar's own height, so the scrollbar stays inside the
+     fixed band; `min-inline-size: 0` lets the flex item shrink to the bar. */
+  .article-tools-scroll {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  /* The controls keep their compact order at the right of the ring. The auto
+     margin pushes them right while they fit and collapses to a normal gap
+     before the scroller starts scrolling. */
+  .article-tools-controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
   /* The rail: the same node is pulled back over the row's bottom 64 px and sized
      to the third column it lines up with. The 88 px pull cancels the row's 24 px
      block-end margin and the 64 px bar height, so its bottom is the row's
@@ -610,9 +696,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   }
 
   /* The comfortable view docks the bar at every width, capped at the measure and
-     centered, so it spreads its controls under the column they act on. At 1440
-     `space-around` across the viewport would put one glyph at each edge, which is
-     a toolbar-shaped void rather than a bar beside the article. `width: 100%` is
+     centered under the column the controls act on. `width: 100%` is
      load-bearing: with an auto cross-axis margin a flex item stops stretching,
      so without it the bar would shrink onto its own glyphs. */
   :root[data-reading-view="comfort"] .article-tools {
@@ -640,47 +724,38 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   /* `.article-tools-control` and `.article-tools-icon` are shared with the
      figure's lightbox toolbar, so their box lives in `base.scss`. */
 
-  /* The reading-size disclosure: one summary in the bar's row and a panel that
-     opens above it. The panel is absolutely positioned against the sticky bar
-     itself, which is already a containing block, so its geometry needs no
+  /* The reading-size and share triggers: each button sits in the bar's row,
+     while its panel is a direct child of the bar so the horizontal scroller
+     cannot clip it. The panels are positioned against the sticky bar itself,
+     which is already a containing block, so their geometry needs no
      measurement. */
-  .article-tools-size {
-    position: static;
-  }
-
-  .article-tools-size > summary {
-    list-style: none;
-  }
-
-  .article-tools-size > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* The share dropup: the trigger in the bar's rightmost seat and a menu that
-     opens above it. Like the reading-size disclosure, the details lives in the
-     bar and the menu is positioned against the sticky bar itself. */
+  .article-tools-size,
   .article-tools-share {
-    position: static;
+    flex: none;
   }
 
-  .article-tools-share > summary {
-    list-style: none;
-  }
-
-  .article-tools-share > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .article-tools-share > .dropdown-menu {
+  .article-tools-share-menu {
     position: absolute;
     inset-inline-end: 0;
     inset-block-end: 100%;
     z-index: 1;
-    /* Bootstrap's `.dropdown-menu` is `display: none` until its `.show`; here
-       the open `details` is the switch, and keeping the menu displayed inside
-       the motion gate lets `::details-content` own the fade-out. */
+    /* Bootstrap's `.dropdown-menu` is `display: none` until its `.show`; the
+       open attribute is the switch here, and the closed-panel rule below hides
+       it again. */
     display: block;
     max-inline-size: calc(100vw - 2 * var(--shar-space-lg));
+  }
+
+  .article-tools > [data-disclosure-panel]:not([data-open]) {
+    display: none;
+  }
+
+  [data-disclosure-toggle][aria-expanded="true"] [data-closed-icon] {
+    display: none;
+  }
+
+  [data-disclosure-toggle][aria-expanded="true"] [data-open-icon] {
+    display: inline-flex;
   }
 
   .article-tools-size-panel {
@@ -857,49 +932,29 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     font-weight: 600;
   }
 
-  /* The shared `disclosure-motion` rule owns the closed content's visibility
-     and inertness; the panel enters from below its final position, like the
-     lightbox figure-credit card. The keyframe covers the first open after a
-     fresh page load, where closed content has not been rendered yet. */
+  /* The panels enter from below their final position, like the lightbox
+     figure-credit card. The closed-panel rule above is their visibility. */
   @media (prefers-reduced-motion: no-preference) {
-    @supports selector(::details-content) and
-      (transition-behavior: allow-discrete) {
-      .article-tools-disclosure {
-        --shar-disclosure-duration: var(--shar-duration-md);
-      }
+    .article-tools > [data-disclosure-panel][data-open] {
+      animation: shar-article-tools-panel-in var(--shar-duration-md) ease;
+    }
 
-      .article-tools-disclosure > :not(summary) {
+    @keyframes shar-article-tools-panel-in {
+      from {
         opacity: 0;
         transform: translateY(var(--shar-space-animation-offset));
-        transition:
-          opacity var(--shar-disclosure-duration) ease,
-          transform var(--shar-disclosure-duration) ease;
       }
 
-      .article-tools-disclosure[open] > :not(summary) {
+      to {
         opacity: 1;
         transform: translateY(0);
-        animation: shar-article-tools-panel-in var(--shar-disclosure-duration)
-          ease;
-      }
-
-      @keyframes shar-article-tools-panel-in {
-        from {
-          opacity: 0;
-          transform: translateY(var(--shar-space-animation-offset));
-        }
-
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
       }
     }
   }
 
   /* The share trigger's confirmation: the share/collapse pair inside
      `[data-icon-pair]` and a check layered over it, with `data-copied` on the
-     details deciding which is drawn. */
+     share button deciding which is drawn. */
   .article-tools-share [data-copied-icon] {
     display: none;
   }
@@ -947,9 +1002,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     display: none;
   }
 
-  /* The progress indicator, in the form its layout calls for. Below `md` the
-     dock carries the line across its top edge; from `md` up the bar carries the
-     ring at its far left instead.
+  /* The progress indicator is the bar's left ring at every width.
 
      The ring is a control-sized box at the far left of the bar, an empty 24 px
      drawing inside it. `r=11` with a 2 px stroke puts the stroke's outer edge on
@@ -967,7 +1020,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    margin-inline-end: auto;
   }
 
   .article-tools-ring svg {
@@ -983,67 +1035,33 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   }
 
   @supports (animation-timeline: scroll()) {
-    /* The line covers the dock's own border rather than stacking a second
-       hairline beside it: `inset-block-start` is the border's row, and a
-       positioned descendant paints over its containing block's border. It is
-       twice the border so the accent reads at a glance, which puts one of its
-       pixels over the bar's outer edge. The bar is `position: sticky`, which is
-       already a containing block, so no wrapper is added. */
-    @keyframes shar-article-tools-line {
+    /* The ring is gated as well as the animation, because its track is
+       decoration that only means something under a moving arc: where the
+       browser cannot animate on a scroll timeline the bar has no progress
+       indicator at all, rather than a ring with nothing in it. */
+    .article-tools-ring {
+      display: grid;
+    }
+
+    @keyframes shar-article-tools-ring {
       from {
-        transform: scaleX(0);
+        stroke-dashoffset: 69.115;
       }
 
       to {
-        transform: scaleX(1);
+        stroke-dashoffset: 0;
       }
     }
 
-    .article-tools-line {
-      position: absolute;
-      inset-inline: 0;
-      inset-block-start: calc(-2 * var(--bs-border-width));
-      height: calc(2 * var(--bs-border-width));
-      display: block;
-      background-color: var(--bs-primary);
-      transform: scaleX(0);
-      transform-origin: left;
-      animation-name: shar-article-tools-line;
+    .article-tools-ring-arc {
+      stroke: var(--bs-primary);
+      stroke-width: 2;
+      stroke-linecap: butt;
+      stroke-dasharray: 69.115;
+      stroke-dashoffset: 69.115;
+      animation-name: shar-article-tools-ring;
       animation-timing-function: linear;
       animation-timeline: scroll(root block);
-    }
-
-    /* Which form exists follows the `md` breakpoint. The ring is gated as well
-       as the animation, because its track is decoration that only means
-       something　under a moving arc: where the browser cannot animate on a
-       scroll timeline　the bar has no progress indicator at all, rather than a
-       ring with nothing in it. The line needs no gate - it rests at zero width,
-       so there it is simply invisible. */
-    @media (min-width: 768px) {
-      .article-tools-ring {
-        display: grid;
-      }
-
-      @keyframes shar-article-tools-ring {
-        from {
-          stroke-dashoffset: 69.115;
-        }
-
-        to {
-          stroke-dashoffset: 0;
-        }
-      }
-
-      .article-tools-ring-arc {
-        stroke: var(--bs-primary);
-        stroke-width: 2;
-        stroke-linecap: butt;
-        stroke-dasharray: 69.115;
-        stroke-dashoffset: 69.115;
-        animation-name: shar-article-tools-ring;
-        animation-timing-function: linear;
-        animation-timeline: scroll(root block);
-      }
     }
   }
 
@@ -1054,15 +1072,8 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   }
 
   @media (min-width: 768px) {
-    /* From `md` up the ring leads and the five controls sit compact at the
-       right; below `md` the base `space-around` spreads the flat dock's
-       controls. */
-    .article-tools {
-      justify-content: flex-end;
-    }
-
-    /* Below `md` the panel fills the dock bar. From `md` up it is 20rem and
-       aligned to the bar's right edge in every view; the placement cannot use a
+    /* Below `md` the panel fills the bar. From `md` up it is 20rem and aligned
+       to the bar's right edge in every view; the placement cannot use a
        transform because the disclosure motion owns `transform`. */
     .article-tools-size-panel {
       width: 20rem;
@@ -1070,10 +1081,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       inset-inline-start: auto;
       inset-inline-end: 0;
       margin-inline: 0;
-    }
-
-    .article-tools-line {
-      display: none;
     }
   }
 
@@ -1088,10 +1095,9 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   /* Forced colors leaves an SVG's strokes alone (the UA's
      `svg|svg { forced-color-adjust: preserve-parent-color }` inherits to the
-     circles), so the ring keeps the author's accent while the line's background
-     is forced to the palette. Both take `Highlight`, the track `GrayText`, so
-     every progress form states progress the same way; a system color is not
-     forced again. */
+     circles), so the ring keeps the author's accent unless the arc and track
+     name the palette explicitly: `Highlight` and `GrayText` state progress like
+     the range's thumb and track; a system color is not forced again. */
   @media (forced-colors: active) {
     .article-tools-ring-arc {
       stroke: Highlight;
@@ -1099,10 +1105,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
     .article-tools-ring-track {
       stroke: GrayText;
-    }
-
-    .article-tools-line {
-      background-color: Highlight;
     }
 
     .article-tools-size-range::-webkit-slider-runnable-track {
@@ -1127,7 +1129,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
     /* The disabled item's Bootstrap color is replaced by the forced palette,
        so the row keeps its muted look through the system gray. */
-    .article-tools-share .dropdown-item.disabled {
+    .article-tools-share-menu .dropdown-item.disabled {
       color: GrayText;
     }
   }
