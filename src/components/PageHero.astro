@@ -45,9 +45,9 @@ const COVER_SIZES =
   "(min-width: 1400px) 416px, (min-width: 1200px) 356px, (min-width: 992px) 296px, 320px";
 ---
 
-<div class="page-hero container pb-4">
-  <div class="row align-items-center gx-4 gy-4 my-2 my-lg-0">
-    <div class:list={["col-12", light ? "col-lg-8" : ""]}>
+<div class="page-hero container">
+  <div class="row align-items-end gx-4 gy-4 my-2 my-lg-0">
+    <div class:list={["col-12 mb-4", light ? "col-lg-8" : ""]}>
       {trail && <Breadcrumbs trail={trail} />}
       <h1>{title}</h1>
       <p class="text-body-secondary mb-0">{description}</p>
