@@ -358,6 +358,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       const { panel } = disclosureParts(toggle);
       if (!panel) return;
       panel.toggleAttribute("data-open", open);
+      panel.inert = !open;
       toggle.setAttribute("aria-expanded", String(open));
 
       // The size panel's geometry is the comfortable bar's own, whose width
@@ -932,9 +933,30 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     font-weight: 600;
   }
 
-  /* The panels enter from below their final position, like the lightbox
-     figure-credit card. The closed-panel rule above is their visibility. */
+  /* The panels fade down from below their final position and fade back to it
+     on close, like the lightbox figure-credit card. The closed-panel rule
+     above is their visibility; `display` stays until the closing transition
+     ends. */
   @media (prefers-reduced-motion: no-preference) {
+    @supports (transition-behavior: allow-discrete) {
+      .article-tools > [data-disclosure-panel] {
+        transition:
+          opacity var(--shar-duration-md) ease,
+          transform var(--shar-duration-md) ease,
+          display var(--shar-duration-md) allow-discrete;
+      }
+
+      .article-tools > [data-disclosure-panel]:not([data-open]) {
+        opacity: 0;
+        transform: translateY(var(--shar-space-animation-offset));
+      }
+
+      .article-tools > [data-disclosure-panel][data-open] {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .article-tools > [data-disclosure-panel][data-open] {
       animation: shar-article-tools-panel-in var(--shar-duration-md) ease;
     }
