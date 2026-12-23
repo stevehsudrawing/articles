@@ -1,14 +1,18 @@
 ---
+import type { ImageMetadata } from "astro";
 import type { Trail } from "../breadcrumbs";
+import type { Locale } from "../i18n/locales";
+import { t } from "../i18n/messages";
 import type { PageMeta } from "../page-meta";
 import { COVER_WIDTHS } from "../site-assets";
-import type { ImageMetadata } from "astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./Icon.astro";
 import MetaRow from "./MetaRow.astro";
 import ThemeImage from "./ThemeImage.astro";
-import Icon from "./Icon.astro";
 
 interface Props {
+  /** The locale whose labels written in. */
+  locale: Locale;
   /** The page's heading, rendered as the document's `h1`. */
   title: string;
   /** The page's introduction, under the heading. */
@@ -40,7 +44,16 @@ interface Props {
 // the container, so the two share one right-rail width, and the two-thirds
 // width the heading gets is the article body's own width. Changing one gutter
 // without the other moves the rails out of line.
-const { title, description, light, dark, alt = "", trail, meta } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  light,
+  dark,
+  alt = "",
+  trail,
+  meta,
+} = Astro.props;
 const metaItems = meta?.items ?? [];
 const metaTags = meta?.tags ?? [];
 
@@ -50,6 +63,8 @@ const metaTags = meta?.tags ?? [];
 // picks a variant from this rather than from the column it sits in.
 const COVER_SIZES =
   "(min-width: 1400px) 419px, (min-width: 1200px) 359px, 320px";
+
+const labelTags = t(locale, "text-label-tags");
 ---
 
 <div class="page-hero container">
@@ -63,9 +78,14 @@ const COVER_SIZES =
           <MetaRow items={metaItems} />
           {metaTags.length > 0 && (
             <div class="tag-row">
-              <span class="text-icon tag-icon" aria-hidden="true">
+              <span
+                class="text-icon tag-icon"
+                aria-hidden="true"
+                title={labelTags}
+              >
                 <Icon name="sell" />
               </span>
+              <span class="visually-hidden">{labelTags}: </span>
               <ul class="list-inline mb-0 tag-list">
                 {metaTags.map((tag) => (
                   <li class="list-inline-item tag-item-wrapper">
