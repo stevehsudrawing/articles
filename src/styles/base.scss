@@ -1625,7 +1625,7 @@ code.color-code::after {
    and `a:active` already moved. */
 
 .footnotes a[data-footnote-backref] > .text-icon {
-  border-bottom: 1px solid
+  border-bottom: calc(1em / 16) solid
     rgba(var(--bs-primary-rgb), var(--bs-link-underline-opacity));
 }
 
