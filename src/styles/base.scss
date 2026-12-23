@@ -1042,6 +1042,8 @@ html:has(.figure-lightbox[open]) {
    baseline and this is the whole space between it and the title. */
 
 .alert-icon {
+  display: inline-flex;
+  align-items: center;
   margin-right: 0.375em;
 }
 
