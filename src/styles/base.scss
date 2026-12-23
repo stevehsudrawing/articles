@@ -1011,7 +1011,7 @@ html:has(.figure-lightbox[open]) {
 
 .article-body .alert-title {
   margin-bottom: var(--shar-space-md);
-  font-weight: 600;
+  font-weight: calc(var(--bs-body-font-weight) + 200);
 }
 
 /* A link takes the alert's own color: the accent is 4.12:1 on the warning

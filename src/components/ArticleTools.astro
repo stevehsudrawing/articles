@@ -930,7 +930,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
   .article-tools-size-label[data-current="true"] {
     color: var(--bs-body-color);
-    font-weight: 600;
+    font-weight: calc(var(--bs-body-font-weight) + 200);
   }
 
   /* The panels fade down from below their final position and fade back to it

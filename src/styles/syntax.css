@@ -162,7 +162,7 @@ pre > code {
 }
 
 .token.bold {
-  font-weight: bold;
+  font-weight: calc(var(--bs-body-font-weight) + 200);
 }
 
 .token.comment,
