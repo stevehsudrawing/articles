@@ -46,6 +46,7 @@ const { items } = Astro.props;
           <span class="visually-hidden">{item.label}: </span>
           {item.href && kind ? (
             <a
+              class="meta-value"
               href={item.href}
               rel={linkRel(item.rel, kind)}
               lang={item.lang}
@@ -61,7 +62,9 @@ const { items } = Astro.props;
               )}
             </a>
           ) : (
-            <span lang={item.lang}>{item.value}</span>
+            <span class="meta-value" lang={item.lang}>
+              {item.value}
+            </span>
           )}
         </span>
       );
@@ -87,10 +90,21 @@ const { items } = Astro.props;
     font-feature-settings: "tnum" 1;
     gap: var(--shar-space-md);
     margin-bottom: 0;
-    line-height: 1;
+  }
+
+  .meta-item {
+    --shar-line-height-meta-item: 1.125rem;
+
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--shar-space-2xs);
+    line-height: var(--shar-line-height-meta-item);
   }
 
   .meta-icon {
-    margin-right: 0.125em;
+    display: flex;
+    align-items: center;
+    block-size: var(--shar-line-height-meta-item);
   }
 </style>
