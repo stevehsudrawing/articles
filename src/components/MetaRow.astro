@@ -26,17 +26,17 @@ function linkRel(rel: string | undefined, kind: LinkKind): string | undefined {
   return tokens.length > 0 ? tokens.join(" ") : undefined;
 }
 
-// One icon-led row of metadata values, shared by a page hero and an article
-// card. The row owns its styles because both callers render the same markup;
-// an empty list renders nothing.
+// One icon-led list of metadata groups, shared by a page hero and an article
+// card. The explicit list role keeps the grouping exposed in WebKit when the
+// list marker is removed; an empty list renders nothing.
 const { items } = Astro.props;
 ---
 
 {items.length > 0 && (
-  <div class="meta-row">
+  <ul class="list-unstyled meta-row" role="list">
     {items.map((item) => {
       return (
-        <span class="meta-item" title={item.label}>
+        <li class="meta-item" title={item.label}>
           <span class="text-icon meta-icon" aria-hidden="true">
             <Icon name={item.icon} />
           </span>
@@ -75,10 +75,10 @@ const { items } = Astro.props;
               );
             })}
           </span>
-        </span>
+        </li>
       );
     })}
-  </div>
+  </ul>
 )}
 
 <style>
@@ -98,7 +98,7 @@ const { items } = Astro.props;
     font-size: var(--shar-font-size-sm);
     font-feature-settings: "tnum" 1;
     gap: var(--shar-space-md);
-    margin-bottom: 0;
+    margin-block: 0;
   }
 
   .meta-item {
