@@ -223,7 +223,7 @@ $firefox-shortfall: 2 * $page-margin - 1in;
 
   /* ---- The chrome --------------------------------------------------------
      Everything a pointer needs and paper cannot use. The hero's metadata and
-     tags print with the title sheet; the footer does not. */
+     tag values print with the title sheet; the footer does not. */
   body > footer,
   .skip-link,
   .table-of-contents,
@@ -375,8 +375,9 @@ $firefox-shortfall: 2 * $page-margin - 1in;
     overflow: visible !important;
   }
 
-  /* The tags are white on a filled secondary today; no browser prints the
-     fill by default, so on paper they would be white on white. */
+  /* The tag index's count badges use a filled secondary surface on screen;
+     no browser prints the fill by default, so the white text would disappear
+     on paper. */
   .text-bg-secondary {
     background-color: transparent !important;
     color: var(--bs-body-color) !important;

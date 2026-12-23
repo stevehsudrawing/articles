@@ -12,7 +12,7 @@ import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { isIndexable } from "../public-pages";
 import { articleNode, authorNode, localeSite } from "../jsonld";
-import type { PageMeta } from "../page-meta";
+import type { MetaItem, MetaValue } from "../page-meta";
 import {
   absoluteUrl,
   assertCoverFormat,
@@ -103,36 +103,49 @@ const updated = article.data.updated;
 const siteAuthor = t(locale, "text-site-author");
 const author = article.data.author ?? siteAuthor;
 
-const meta: PageMeta = {
-  items: [
-    { icon: "person", label: t(locale, "text-label-author"), value: author },
-    {
-      icon: "calendarToday",
-      label: t(locale, "text-label-publish"),
-      value: article.data.date,
-    },
-    ...(updated
-      ? [
-          {
-            icon: "update" as const,
-            label: t(locale, "text-label-update"),
-            value: updated,
-          },
-        ]
-      : []),
-    {
-      icon: "license",
-      label: t(locale, "text-label-license"),
-      value: license.label,
-      href: licenseUrl || undefined,
-      rel: licenseUrl ? "license" : undefined,
-    },
-  ],
-  tags: article.data.tags?.map((tag) => ({
-    label: t(locale, `text-tag-${tag}`),
-    href: tagHref(tag),
-  })),
-};
+const tagValues: MetaValue[] = (article.data.tags ?? []).map((tag) => ({
+  label: t(locale, `text-tag-${tag}`),
+  href: tagHref(tag),
+}));
+const meta: MetaItem[] = [
+  {
+    icon: "person",
+    label: t(locale, "text-label-author"),
+    values: [{ label: author }],
+  },
+  {
+    icon: "calendarToday",
+    label: t(locale, "text-label-publish"),
+    values: [{ label: article.data.date }],
+  },
+  ...(updated
+    ? [
+        {
+          icon: "update" as const,
+          label: t(locale, "text-label-update"),
+          values: [{ label: updated }],
+        },
+      ]
+    : []),
+  {
+    icon: "license",
+    label: t(locale, "text-label-license"),
+    values: [
+      {
+        label: license.label,
+        href: licenseUrl || undefined,
+        rel: licenseUrl ? "license" : undefined,
+      },
+    ],
+  },
+];
+if (tagValues.length > 0) {
+  meta.push({
+    icon: "sell",
+    label: t(locale, "text-label-tags"),
+    values: tagValues,
+  });
+}
 
 const site = localeSite(locale);
 
@@ -186,7 +199,6 @@ const indexable = isIndexable({ draft: article.data.draft });
   trail={trail}
 >
   <PageHero
-    locale={locale}
     title={article.data.title}
     description={article.data.description}
     light={heroCover.light}

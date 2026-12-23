@@ -160,8 +160,8 @@ const timelineStyle = [
      `width: fit-content` keeps the target the text's own width, so the empty
      rest of the rail is not a link. The resting color is named here because the
      off keyframe has to paint the same value; `--bs-link-opacity` and
-     `--bs-link-underline-opacity` are Bootstrap's own, read the way its
-     `.link-secondary` read them, so the resting look is what it was.
+     `--bs-link-underline-opacity` are Bootstrap's own opacity inputs, so the
+     color and underline honor the theme's link tokens.
 
      The gutter is as wide as the rule ever gets: the current state thickens the
      strip by 1px, and that pixel has to come out of padding rather than out of
@@ -199,11 +199,9 @@ const timelineStyle = [
     background-color: var(--bs-border-color);
   }
 
-  /* The states `.link-secondary` supplied, restated because that class's own
-     `color` is `!important` - and an `!important` declaration beats a CSS
-     animation, so the mark could never take on a link that carries it. These
-     two keep theirs for the opposite reason: they have to beat the animation,
-     which is what makes a hover land on the marked entry as well. */
+  /* The interaction states keep `!important` to outrank the animated mark: an
+     `!important` declaration beats a CSS animation, which is what makes a
+     hover, focus, or press land on the marked entry as well. */
   .toc-item > a:focus,
   .toc-item > a:hover {
     color: var(--shar-secondary-hover) !important;

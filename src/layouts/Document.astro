@@ -7,7 +7,7 @@ import { documentSlug, documentStamp, type Document } from "../documents";
 import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import { licenseMirrorUrl, licenseUrl } from "../licenses";
-import type { PageMeta } from "../page-meta";
+import type { MetaItem } from "../page-meta";
 import { policyUrl } from "../policies";
 import Base from "./Base.astro";
 
@@ -40,26 +40,28 @@ const url = licenses ? licenseUrl : policyUrl;
 
 // The document's facts: its date stamp and, for a translation, the text that
 // governs, linking to that locale's own copy.
-const meta: PageMeta = {
-  items: [
-    {
-      icon: "calendarToday",
-      label: t(locale, "text-label-effective-date"),
-      value: documentStamp(document.data),
-    },
-    ...(sourceLocale !== locale
-      ? [
-          {
-            icon: "language" as const,
-            label: t(locale, "text-label-license-source"),
-            value: getLocale(sourceLocale).name,
-            href: url(sourceLocale, slug),
-            lang: getLocale(sourceLocale).tag,
-          },
-        ]
-      : []),
-  ],
-};
+const meta: MetaItem[] = [
+  {
+    icon: "calendarToday",
+    label: t(locale, "text-label-effective-date"),
+    values: [{ label: documentStamp(document.data) }],
+  },
+  ...(sourceLocale !== locale
+    ? [
+        {
+          icon: "language" as const,
+          label: t(locale, "text-label-license-source"),
+          values: [
+            {
+              label: getLocale(sourceLocale).name,
+              href: url(sourceLocale, slug),
+              lang: getLocale(sourceLocale).tag,
+            },
+          ],
+        },
+      ]
+    : []),
+];
 
 // The alternates, the values the header and the graph read: only a locale that
 // holds the text is a translation of the page. A license sits under its
@@ -83,7 +85,6 @@ const alternates = languages.map((other) => ({
   trail={trail}
 >
   <PageHero
-    locale={locale}
     title={document.data.title}
     description={document.data.description}
     trail={trail}

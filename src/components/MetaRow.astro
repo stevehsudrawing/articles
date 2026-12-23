@@ -4,7 +4,7 @@ import type { MetaItem } from "../page-meta";
 import Icon from "./Icon.astro";
 
 interface Props {
-  /** The facts to render, in display order. */
+  /** The metadata groups to render, in display order. */
   items: MetaItem[];
 }
 
@@ -26,46 +26,55 @@ function linkRel(rel: string | undefined, kind: LinkKind): string | undefined {
   return tokens.length > 0 ? tokens.join(" ") : undefined;
 }
 
-// One icon-led row of facts, shared by a page hero and an article card. The row
-// owns its styles because both callers render the same markup; an empty list
-// renders nothing, so a caller may pass its items beside optional tags.
+// One icon-led row of metadata values, shared by a page hero and an article
+// card. The row owns its styles because both callers render the same markup;
+// an empty list renders nothing.
 const { items } = Astro.props;
 ---
 
 {items.length > 0 && (
   <div class="meta-row">
     {items.map((item) => {
-      const kind = item.href ? linkKind(item.href) : undefined;
-      const glyph = kind ? LINK_GLYPHS[kind] : undefined;
-
       return (
         <span class="meta-item" title={item.label}>
           <span class="text-icon meta-icon" aria-hidden="true">
             <Icon name={item.icon} />
           </span>
           <span class="visually-hidden">{item.label}: </span>
-          {item.href && kind ? (
-            <a
-              class="meta-value"
-              href={item.href}
-              rel={linkRel(item.rel, kind)}
-              lang={item.lang}
-              target={kind === "external" ? "_blank" : undefined}
-            >
-              {item.value}
-              {glyph && (
-                <span
-                  class={LINK_INDICATOR}
-                  aria-hidden="true"
-                  set:html={glyph}
-                />
-              )}
-            </a>
-          ) : (
-            <span class="meta-value" lang={item.lang}>
-              {item.value}
-            </span>
-          )}
+          <span class="meta-values">
+            {item.values.map((value, index) => {
+              const kind = value.href ? linkKind(value.href) : undefined;
+              const glyph = kind ? LINK_GLYPHS[kind] : undefined;
+
+              return (
+                <Fragment>
+                  {index > 0 && <span class="meta-separator">, </span>}
+                  {value.href && kind ? (
+                    <a
+                      class="meta-value"
+                      href={value.href}
+                      rel={linkRel(value.rel, kind)}
+                      lang={value.lang}
+                      target={kind === "external" ? "_blank" : undefined}
+                    >
+                      {value.label}
+                      {glyph && (
+                        <span
+                          class={LINK_INDICATOR}
+                          aria-hidden="true"
+                          set:html={glyph}
+                        />
+                      )}
+                    </a>
+                  ) : (
+                    <span class="meta-value" lang={value.lang}>
+                      {value.label}
+                    </span>
+                  )}
+                </Fragment>
+              );
+            })}
+          </span>
         </span>
       );
     })}
@@ -106,5 +115,12 @@ const { items } = Astro.props;
     display: flex;
     align-items: center;
     block-size: var(--shar-line-height-meta-item);
+  }
+
+  /* The wrapper is the item's third flex child, but its own children flow
+     inline so punctuation stays with the preceding value and either side can
+     wrap. Zeroing the minimum lets that inline content use the row's width. */
+  .meta-values {
+    min-inline-size: 0;
   }
 </style>

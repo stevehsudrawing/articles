@@ -1,18 +1,13 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { Trail } from "../breadcrumbs";
-import type { Locale } from "../i18n/locales";
-import { t } from "../i18n/messages";
-import type { PageMeta } from "../page-meta";
+import type { MetaItem } from "../page-meta";
 import { COVER_WIDTHS } from "../site-assets";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import Icon from "./Icon.astro";
 import MetaRow from "./MetaRow.astro";
 import ThemeImage from "./ThemeImage.astro";
 
 interface Props {
-  /** The locale whose labels written in. */
-  locale: Locale;
   /** The page's heading, rendered as the document's `h1`. */
   title: string;
   /** The page's introduction, under the heading. */
@@ -30,8 +25,8 @@ interface Props {
   alt?: string;
   /** Where the page sits, for the kinds that have a trail above the heading. */
   trail?: Trail;
-  /** The facts and tags shown beneath the introduction. */
-  meta?: PageMeta;
+  /** The metadata groups shown beneath the introduction. */
+  meta?: MetaItem[];
 }
 
 // A page opens with a heading, an introduction and - for the kinds that have
@@ -44,18 +39,8 @@ interface Props {
 // the container, so the two share one right-rail width, and the two-thirds
 // width the heading gets is the article body's own width. Changing one gutter
 // without the other moves the rails out of line.
-const {
-  locale,
-  title,
-  description,
-  light,
-  dark,
-  alt = "",
-  trail,
-  meta,
-} = Astro.props;
-const metaItems = meta?.items ?? [];
-const metaTags = meta?.tags ?? [];
+const { title, description, light, dark, alt = "", trail, meta } = Astro.props;
+const metaItems = meta ?? [];
 
 // The cover's box, breakpoint by breakpoint, measured on this page: a third of
 // the container less its column's padding, so 359 at `xl` and 419 at `xxl` with
@@ -63,8 +48,6 @@ const metaTags = meta?.tags ?? [];
 // picks a variant from this rather than from the column it sits in.
 const COVER_SIZES =
   "(min-width: 1400px) 419px, (min-width: 1200px) 359px, 320px";
-
-const labelTags = t(locale, "text-label-tags");
 ---
 
 <div class="page-hero container">
@@ -73,30 +56,9 @@ const labelTags = t(locale, "text-label-tags");
       {trail && <Breadcrumbs trail={trail} />}
       <h1>{title}</h1>
       <p class="text-body-secondary mb-0">{description}</p>
-      {(metaItems.length > 0 || metaTags.length > 0) && (
-        <div class="page-hero-meta d-flex flex-column gap-2 mt-3">
+      {metaItems.length > 0 && (
+        <div class="page-hero-meta mt-3">
           <MetaRow items={metaItems} />
-          {metaTags.length > 0 && (
-            <div class="tag-row">
-              <span
-                class="text-icon tag-icon"
-                aria-hidden="true"
-                title={labelTags}
-              >
-                <Icon name="sell" />
-              </span>
-              <span class="visually-hidden">{labelTags}: </span>
-              <ul class="list-inline mb-0 tag-list">
-                {metaTags.map((tag) => (
-                  <li class="list-inline-item tag-item-wrapper">
-                    <a class="tag-item link-secondary" href={tag.href}>
-                      {tag.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       )}
     </div>
@@ -190,30 +152,5 @@ const labelTags = t(locale, "text-label-tags");
     .page-hero-cover-column {
       margin-bottom: var(--shar-space-2xl);
     }
-  }
-
-  .tag-row {
-    --shar-line-height-tag-item: 1.125rem;
-
-    display: flex;
-    flex-direction: row;
-    font-size: var(--shar-font-size-sm);
-    gap: var(--shar-space-2xs);
-    line-height: var(--shar-line-height-tag-item);
-  }
-
-  .tag-icon {
-    color: var(--bs-secondary-color);
-    display: flex;
-    align-items: center;
-    block-size: var(--shar-line-height-tag-item);
-  }
-
-  .tag-item-wrapper:not(:last-child) {
-    margin-right: var(--shar-space-sm);
-  }
-
-  .tag-item::before {
-    content: "#";
   }
 </style>

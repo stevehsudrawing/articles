@@ -189,22 +189,6 @@ a:active {
   text-decoration-color: var(--shar-primary-active);
 }
 
-/* --- Secondary Links ---
-   The hover and active counterparts of the two rules above. They move together
-   with them: a secondary link that darkened only its text would be the one link
-   on the site whose underline stays at the resting 50%. */
-
-.link-secondary:focus,
-.link-secondary:hover {
-  color: var(--shar-secondary-hover) !important;
-  text-decoration-color: var(--shar-secondary-hover) !important;
-}
-
-.link-secondary:active {
-  color: var(--shar-secondary-active) !important;
-  text-decoration-color: var(--shar-secondary-active) !important;
-}
-
 /* --- Filled secondary surfaces ---
    Bootstrap compiles `.text-bg-secondary` as `color: #fff !important`, and the
    dark theme's secondary fill is a light step, so the foreground has to flip

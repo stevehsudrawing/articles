@@ -26,29 +26,28 @@ const date = article.data.date;
 const updated = article.data.updated;
 const author = article.data.author;
 
-// Every fact carries the label its hero counterpart uses, so the card's
-// tooltip and hidden caption name what the glyph and value show. The author
-// and language entries keep the visibility rules they had before the row
-// became shared.
+// Every value uses its hero counterpart's label. The group's tooltip and hidden
+// caption name what the glyph leads, and the author and language entries keep
+// the visibility rules they had before the row became shared.
 const metaItems: MetaItem[] = [
   {
     icon: updated ? "update" : "calendarToday",
     label: t(locale, updated ? "text-label-update" : "text-label-publish"),
-    value: updated ?? date,
+    values: [{ label: updated ?? date }],
   },
 ];
 if (author && author !== t(locale, "text-site-author")) {
   metaItems.push({
     icon: "person",
     label: t(locale, "text-label-author"),
-    value: author,
+    values: [{ label: author }],
   });
 }
 if (language) {
   metaItems.push({
     icon: "language",
     label: t(locale, "text-label-language"),
-    value: language,
+    values: [{ label: language }],
   });
 }
 
