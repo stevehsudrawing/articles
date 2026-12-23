@@ -37,6 +37,7 @@ import pushPinFill from "./assets/icons/push_pin-fill.svg?raw";
 import remove from "./assets/icons/remove.svg?raw";
 import report from "./assets/icons/report.svg?raw";
 import rssFeed from "./assets/icons/rss_feed.svg?raw";
+import sell from "./assets/icons/sell.svg?raw";
 import serifFill from "./assets/icons/serif-fill.svg?raw";
 import serif from "./assets/icons/serif.svg?raw";
 import settingsFill from "./assets/icons/settings-fill.svg?raw";
@@ -99,6 +100,7 @@ export const ICONS = {
   remove: normalizeIcon(remove),
   report: normalizeIcon(report),
   rssFeed: normalizeIcon(rssFeed),
+  sell: normalizeIcon(sell),
   serifFill: normalizeIcon(serifFill),
   serif: normalizeIcon(serif),
   settingsFill: normalizeIcon(settingsFill),
