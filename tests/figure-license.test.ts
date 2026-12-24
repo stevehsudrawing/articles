@@ -33,7 +33,8 @@ describe("resolveFigureLicense", () => {
       resolveFigureLicense({ id: "CC-BY-4.0" }, "zh-hans"),
     ).resolves.toEqual({
       entry: {
-        label: "Creative Commons Attribution 4.0",
+        label: "CC BY 4.0",
+        title: "Creative Commons Attribution 4.0",
         url: "https://creativecommons.org/licenses/by/4.0/",
       },
     });
