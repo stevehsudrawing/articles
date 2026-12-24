@@ -2,9 +2,10 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getLocale, locales, type Locale } from "../../../i18n/locales";
 import { t } from "../../../i18n/messages";
+import MetaRow from "../../../components/MetaRow.astro";
 import Page from "../../../layouts/Page.astro";
-import { documentStamp } from "../../../documents";
 import { licenseCatalog } from "../../../licenses";
+import { documentMeta } from "../../../page-meta";
 
 const locale: Locale = "zh-hans";
 
@@ -38,19 +39,7 @@ const alternates = locales.map((other) => ({
             {row.title}
           </a>
           <p class="text-body-secondary my-1">{row.description}</p>
-          <p class="text-body-secondary font-tnum mb-0 small">
-            {documentStamp(row)}
-            {row.locale !== row.sourceLocale && (
-              <>
-                {" · "}
-                {t(locale, "text-label-license-source")}
-                {": "}
-                <a href={row.sourceUrl} lang={getLocale(row.sourceLocale).tag}>
-                  {getLocale(row.sourceLocale).name}
-                </a>
-              </>
-            )}
-          </p>
+          <MetaRow items={documentMeta(locale, row, row.sourceUrl)} />
         </li>
       ))}
     </ul>

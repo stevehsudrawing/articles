@@ -3,11 +3,10 @@ import { render } from "astro:content";
 import { licenseTrail } from "../breadcrumbs";
 import PageHero from "../components/PageHero.astro";
 import TableOfContents from "../components/TableOfContents.astro";
-import { documentSlug, documentStamp, type Document } from "../documents";
+import { documentSlug, type Document } from "../documents";
 import { getLocale, type Locale } from "../i18n/locales";
-import { t } from "../i18n/messages";
 import { licenseMirrorUrl, licenseUrl } from "../licenses";
-import type { MetaItem } from "../page-meta";
+import { documentMeta } from "../page-meta";
 import { policyUrl } from "../policies";
 import Base from "./Base.astro";
 
@@ -38,30 +37,9 @@ const slug = documentSlug(document);
 const sourceLocale = document.data.sourceLocale as Locale;
 const url = licenses ? licenseUrl : policyUrl;
 
-// The document's facts: its date stamp and, for a translation, the text that
-// governs, linking to that locale's own copy.
-const meta: MetaItem[] = [
-  {
-    icon: "eventAvailable",
-    label: t(locale, "text-label-effective-date"),
-    values: [{ label: documentStamp(document.data) }],
-  },
-  ...(sourceLocale !== locale
-    ? [
-        {
-          icon: "language" as const,
-          label: t(locale, "text-label-license-source"),
-          values: [
-            {
-              label: getLocale(sourceLocale).name,
-              href: url(sourceLocale, slug),
-              lang: getLocale(sourceLocale).tag,
-            },
-          ],
-        },
-      ]
-    : []),
-];
+// The catalog rows use this same mapping, so both surfaces name a document's
+// date and, for a translation, its governing source in one place.
+const meta = documentMeta(locale, document.data, url(sourceLocale, slug));
 
 // The alternates, the values the header and the graph read: only a locale that
 // holds the text is a translation of the page. A license sits under its

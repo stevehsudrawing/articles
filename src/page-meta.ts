@@ -1,3 +1,6 @@
+import { documentStamp } from "./documents";
+import { getLocale, type Locale } from "./i18n/locales";
+import { t } from "./i18n/messages";
 import type { IconName } from "./icons";
 
 /**
@@ -48,4 +51,44 @@ export interface MetaItem {
   label: string;
   /** The values shown in order; callers supply at least one. */
   values: MetaValue[];
+}
+
+/**
+ * Describes the facts a legal document shows in its metadata row.
+ *
+ * Both a rendered document entry and a catalog row satisfy this shape. The
+ * caller supplies the source copy's URL because a document and its catalog
+ * resolve that address through the same locale-aware route helper.
+ *
+ * @param locale - The locale whose copy the reader sees.
+ * @param document - The stamp fields and the text's source locale.
+ * @param sourceUrl - The URL of the copy in the document's source locale.
+ * @returns The date group, followed by the source group for a translation.
+ */
+export function documentMeta(
+  locale: Locale,
+  document: {
+    version?: string;
+    effectiveDate: string;
+    sourceLocale: string;
+  },
+  sourceUrl: string,
+): MetaItem[] {
+  const sourceLocale = document.sourceLocale as Locale;
+  const items: MetaItem[] = [
+    {
+      icon: "eventAvailable",
+      label: t(locale, "text-label-effective-date"),
+      values: [{ label: documentStamp(document) }],
+    },
+  ];
+  if (sourceLocale !== locale) {
+    const source = getLocale(sourceLocale);
+    items.push({
+      icon: "language",
+      label: t(locale, "text-label-license-source"),
+      values: [{ label: source.name, href: sourceUrl, lang: source.tag }],
+    });
+  }
+  return items;
 }
