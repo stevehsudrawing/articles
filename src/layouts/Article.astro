@@ -7,9 +7,10 @@ import ArticleComments from "../components/ArticleComments.astro";
 import ArticleTools from "../components/ArticleTools.astro";
 import PageHero from "../components/PageHero.astro";
 import TableOfContents from "../components/TableOfContents.astro";
-import { LICENSES, type LicenseId } from "../content.config";
+import type { LicenseId } from "../content.config";
 import { getLocale, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
+import { licenseValue } from "../licenses";
 import { isIndexable } from "../public-pages";
 import { articleNode, authorNode, localeSite } from "../jsonld";
 import type { MetaItem, MetaValue } from "../page-meta";
@@ -94,7 +95,7 @@ const ogImage: ShareImage = cover
 // index while it does. The layout decides rather than the route because the
 // entry is already here; a prop would be repeated by each locale's route.
 
-const license = LICENSES[article.data.license as LicenseId];
+const license = licenseValue(locale, article.data.license as LicenseId);
 const licenseUrl = article.data.licenseUrl ?? license.url;
 const updated = article.data.updated;
 

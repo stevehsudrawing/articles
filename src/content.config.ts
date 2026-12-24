@@ -12,9 +12,9 @@ import {
 import { localeIdentities, type Locale } from "./i18n/locales";
 
 /**
- * One row of the license vocabulary: the label a page shows and the URL it
- * points at. A figure's license resolves to this shape, so the byline and a
- * figure's credit panel render from one kind of value.
+ * A license resolved to the display values a reader sees. An article's byline
+ * and a figure's credit panel both render from this one shape; a literal
+ * figure license also passes its own text and destination in it.
  */
 export interface LicenseEntry {
   /** The name the page shows. */
@@ -26,55 +26,67 @@ export interface LicenseEntry {
 }
 
 /**
- * The license vocabulary: the only values `license` accepts, each with the
- * label a page shows and the URL it points at. A new value is added here first,
- * and every document that lists the licenses follows in the same commit.
+ * The message keys that define one row of the license vocabulary. The visible
+ * label, full title and, where there is one, destination are localized copy.
+ */
+export interface LicenseDefinition {
+  /** The message key for the short label shown in bylines and credits. */
+  labelKey: string;
+  /** The message key for the full title shown as the label's explanation. */
+  titleKey: string;
+  /** The message key for the localized destination; absent for no destination. */
+  urlKey?: string;
+}
+
+/**
+ * The license vocabulary: the only values `license` accepts, in schema order.
+ * IDs are stable across languages; each row only names the messages that hold
+ * its label, full title and optional destination in a reader's locale.
  *
- * `All-Rights-Reserved` has no URL, because there is nothing to link to when
- * reuse is not granted; the article page renders its label as plain text.
+ * `All-Rights-Reserved` has no `urlKey`, because there is nothing to link to
+ * when reuse is not granted; the article page renders its label as plain text.
  */
 export const LICENSES = {
   "All-Rights-Reserved": {
-    label: "All rights reserved",
-    title: "The author reserves all rights. No reuse without permission.",
-    url: undefined,
+    labelKey: "text-license-label-all-rights-reserved",
+    titleKey: "text-license-title-all-rights-reserved",
   },
   "CC0-1.0": {
-    label: "CC0 1.0",
-    title: "CC0 1.0 Universal",
-    url: "https://creativecommons.org/publicdomain/zero/1.0/",
+    labelKey: "text-license-label-cc0-1-0",
+    titleKey: "text-license-title-cc0-1-0",
+    urlKey: "url-license-cc0-1-0",
   },
   "CC-BY-4.0": {
-    label: "CC BY 4.0",
-    title: "Creative Commons Attribution 4.0",
-    url: "https://creativecommons.org/licenses/by/4.0/",
+    labelKey: "text-license-label-cc-by-4-0",
+    titleKey: "text-license-title-cc-by-4-0",
+    urlKey: "url-license-cc-by-4-0",
   },
   "CC-BY-SA-4.0": {
-    label: "CC BY-SA 4.0",
-    title: "Creative Commons Attribution-ShareAlike 4.0",
-    url: "https://creativecommons.org/licenses/by-sa/4.0/",
+    labelKey: "text-license-label-cc-by-sa-4-0",
+    titleKey: "text-license-title-cc-by-sa-4-0",
+    urlKey: "url-license-cc-by-sa-4-0",
   },
   "CC-BY-ND-4.0": {
-    label: "CC BY-ND 4.0",
-    title: "Creative Commons Attribution-NoDerivatives 4.0",
-    url: "https://creativecommons.org/licenses/by-nd/4.0/",
+    labelKey: "text-license-label-cc-by-nd-4-0",
+    titleKey: "text-license-title-cc-by-nd-4-0",
+    urlKey: "url-license-cc-by-nd-4-0",
   },
   "CC-BY-NC-4.0": {
-    label: "CC BY-NC 4.0",
-    title: "Creative Commons Attribution-NonCommercial 4.0",
-    url: "https://creativecommons.org/licenses/by-nc/4.0/",
+    labelKey: "text-license-label-cc-by-nc-4-0",
+    titleKey: "text-license-title-cc-by-nc-4-0",
+    urlKey: "url-license-cc-by-nc-4-0",
   },
   "CC-BY-NC-SA-4.0": {
-    label: "CC BY-NC-SA 4.0",
-    title: "Creative Commons Attribution-NonCommercial-ShareAlike 4.0",
-    url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    labelKey: "text-license-label-cc-by-nc-sa-4-0",
+    titleKey: "text-license-title-cc-by-nc-sa-4-0",
+    urlKey: "url-license-cc-by-nc-sa-4-0",
   },
   "CC-BY-NC-ND-4.0": {
-    label: "CC BY-NC-ND 4.0",
-    title: "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0",
-    url: "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    labelKey: "text-license-label-cc-by-nc-nd-4-0",
+    titleKey: "text-license-title-cc-by-nc-nd-4-0",
+    urlKey: "url-license-cc-by-nc-nd-4-0",
   },
-} as const satisfies Record<string, LicenseEntry>;
+} as const satisfies Record<string, LicenseDefinition>;
 
 /** One value of the vocabulary. */
 export type LicenseId = keyof typeof LICENSES;

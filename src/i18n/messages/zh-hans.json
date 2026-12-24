@@ -102,6 +102,23 @@
   "text-tag-webpage": "网页",
   "text-tag-worldview": "世界观",
 
+  "text-license-label-all-rights-reserved": "保留所有权利",
+  "text-license-label-cc0-1-0": "CC0 1.0",
+  "text-license-label-cc-by-4-0": "CC BY 4.0",
+  "text-license-label-cc-by-sa-4-0": "CC BY-SA 4.0",
+  "text-license-label-cc-by-nd-4-0": "CC BY-ND 4.0",
+  "text-license-label-cc-by-nc-4-0": "CC BY-NC 4.0",
+  "text-license-label-cc-by-nc-sa-4-0": "CC BY-NC-SA 4.0",
+  "text-license-label-cc-by-nc-nd-4-0": "CC BY-NC-ND 4.0",
+  "text-license-title-all-rights-reserved": "作者保留所有权利。未经许可，不得重复使用。",
+  "text-license-title-cc0-1-0": "CC0 1.0 通用",
+  "text-license-title-cc-by-4-0": "署名 4.0 协议国际版",
+  "text-license-title-cc-by-sa-4-0": "署名—相同方式共享 4.0 协议国际版",
+  "text-license-title-cc-by-nd-4-0": "署名—禁止演绎 4.0 协议国际版",
+  "text-license-title-cc-by-nc-4-0": "署名—非商业性使用 4.0 协议国际版",
+  "text-license-title-cc-by-nc-sa-4-0": "署名—非商业性使用—相同方式共享 4.0 协议国际版",
+  "text-license-title-cc-by-nc-nd-4-0": "署名—非商业性使用—禁止演绎 4.0 协议国际版",
+
   "text-count-articles": "共 %1 篇文章",
   "text-count-pages": "共 %1 页",
   "text-count-tags": "共 %1 个标签",
@@ -109,5 +126,13 @@
 
   "text-status-code-copied": "已复制代码",
   "text-status-link-copied": "已复制链接",
-  "text-status-link-shared": "已分享链接"
+  "text-status-link-shared": "已分享链接",
+
+  "url-license-cc0-1-0": "https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hans",
+  "url-license-cc-by-4-0": "https://creativecommons.org/licenses/by/4.0/deed.zh-hans",
+  "url-license-cc-by-sa-4-0": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+  "url-license-cc-by-nd-4-0": "https://creativecommons.org/licenses/by-nd/4.0/deed.zh-hans",
+  "url-license-cc-by-nc-4-0": "https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans",
+  "url-license-cc-by-nc-sa-4-0": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans",
+  "url-license-cc-by-nc-nd-4-0": "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans"
 }

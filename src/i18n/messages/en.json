@@ -100,6 +100,16 @@
   "text-tag-webpage": "Webpage",
   "text-tag-worldview": "Worldview",
 
+  "text-license-label-all-rights-reserved": "All rights reserved",
+  "text-license-title-all-rights-reserved": "The author reserves all rights. No reuse without permission.",
+  "text-license-title-cc0-1-0": "CC0 1.0 Universal",
+  "text-license-title-cc-by-4-0": "Attribution 4.0 International",
+  "text-license-title-cc-by-sa-4-0": "Attribution-ShareAlike 4.0 International",
+  "text-license-title-cc-by-nd-4-0": "Attribution-NoDerivatives 4.0 International",
+  "text-license-title-cc-by-nc-4-0": "Attribution-NonCommercial 4.0 International",
+  "text-license-title-cc-by-nc-sa-4-0": "Attribution-NonCommercial-ShareAlike 4.0 International",
+  "text-license-title-cc-by-nc-nd-4-0": "Attribution-NonCommercial-NoDerivatives 4.0 International",
+
   "text-title-paged": "%1 (page %2)",
   "text-count-articles": "Articles: %1",
   "text-count-pages": "%1 pages",
@@ -107,5 +117,13 @@
 
   "text-status-code-copied": "Code copied",
   "text-status-link-copied": "Link copied",
-  "text-status-link-shared": "Link shared"
+  "text-status-link-shared": "Link shared",
+
+  "url-license-cc0-1-0": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "url-license-cc-by-4-0": "https://creativecommons.org/licenses/by/4.0/deed.en",
+  "url-license-cc-by-sa-4-0": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "url-license-cc-by-nd-4-0": "https://creativecommons.org/licenses/by-nd/4.0/deed.en",
+  "url-license-cc-by-nc-4-0": "https://creativecommons.org/licenses/by-nc/4.0/deed.en",
+  "url-license-cc-by-nc-sa-4-0": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en",
+  "url-license-cc-by-nc-nd-4-0": "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en"
 }

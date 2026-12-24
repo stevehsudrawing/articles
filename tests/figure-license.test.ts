@@ -34,8 +34,8 @@ describe("resolveFigureLicense", () => {
     ).resolves.toEqual({
       entry: {
         label: "CC BY 4.0",
-        title: "Creative Commons Attribution 4.0",
-        url: "https://creativecommons.org/licenses/by/4.0/",
+        title: "署名 4.0 协议国际版",
+        url: "https://creativecommons.org/licenses/by/4.0/deed.zh-hans",
       },
     });
   });

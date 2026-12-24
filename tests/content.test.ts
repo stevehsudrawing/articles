@@ -195,20 +195,41 @@ describe("articleSchema", () => {
   });
 
   it("rejects a license outside the vocabulary", () => {
-    expect(Object.keys(LICENSES)).toContain("All-Rights-Reserved");
+    expect(Object.keys(LICENSES)).toEqual([
+      "All-Rights-Reserved",
+      "CC0-1.0",
+      "CC-BY-4.0",
+      "CC-BY-SA-4.0",
+      "CC-BY-ND-4.0",
+      "CC-BY-NC-4.0",
+      "CC-BY-NC-SA-4.0",
+      "CC-BY-NC-ND-4.0",
+    ]);
     expect(schema.safeParse({ ...frontmatter, license: "MIT" }).success).toBe(
       false,
     );
   });
 
-  it("gives every license a label, and a URL except the reserved one", () => {
+  it("gives every license message keys, and a URL key except the reserved one", () => {
     for (const [id, license] of Object.entries(LICENSES)) {
-      expect(license.label, id).not.toBe("");
+      expect(license.labelKey, id).toMatch(/^text-license-label-/);
+      expect(license.titleKey, id).toMatch(/^text-license-title-/);
+      if ("urlKey" in license) {
+        expect(id).not.toBe("All-Rights-Reserved");
+        expect(license.urlKey, id).toMatch(/^url-license-/);
+      } else {
+        expect(id).toBe("All-Rights-Reserved");
+      }
     }
-    expect(LICENSES["All-Rights-Reserved"].url).toBeUndefined();
-    expect(LICENSES["CC-BY-4.0"].url).toBe(
-      "https://creativecommons.org/licenses/by/4.0/",
-    );
+    expect(LICENSES["All-Rights-Reserved"]).toEqual({
+      labelKey: "text-license-label-all-rights-reserved",
+      titleKey: "text-license-title-all-rights-reserved",
+    });
+    expect(LICENSES["CC-BY-4.0"]).toEqual({
+      labelKey: "text-license-label-cc-by-4-0",
+      titleKey: "text-license-title-cc-by-4-0",
+      urlKey: "url-license-cc-by-4-0",
+    });
   });
 
   it("rejects a date that is not YYYY-MM-DD", () => {

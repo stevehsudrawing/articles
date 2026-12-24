@@ -1,7 +1,7 @@
-import { LICENSES, type LicenseEntry } from "./content.config";
+import type { LicenseEntry } from "./content.config";
 import { figureLicenseKind, type FigureLicense } from "./figure";
 import { defaultLocale, getLocale, type Locale } from "./i18n/locales";
-import { licenseEntry, licenseUrl } from "./licenses";
+import { licenseEntry, licenseUrl, licenseValue } from "./licenses";
 
 /** A figure's license, resolved to what the credit panel renders. */
 export interface ResolvedFigureLicense {
@@ -18,8 +18,8 @@ export interface ResolvedFigureLicense {
 /**
  * Resolves a figure's license to the one shape the credit panel renders.
  *
- * `id` reads the vocabulary's own row and `label` passes the literal entry
- * through. `document` names a published license document by slug: the reader's
+ * `id` resolves the vocabulary in the reader's locale and `label` passes the
+ * literal entry through. `document` names a published license document by slug: the reader's
  * locale is read first and the default locale's text is used when that locale
  * has no file, exactly as the license catalog does. The label is always the
  * title of the text that will be linked, and the URL is that text's own locale,
@@ -44,7 +44,7 @@ export async function resolveFigureLicense(
   const base = { holder: license.holder, note: license.note };
 
   if (license.id !== undefined) {
-    return { entry: LICENSES[license.id], ...base };
+    return { entry: licenseValue(locale, license.id), ...base };
   }
 
   if (license.label !== undefined) {

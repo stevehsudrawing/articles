@@ -8,6 +8,7 @@ import {
   licenseMirrorUrl,
   licenseSlug,
   licenseUrl,
+  licenseValue,
   type License,
 } from "./licenses";
 import { REPOSITORY_URL } from "./site";
@@ -183,7 +184,7 @@ export interface MirrorFacts {
  */
 export function mirrorMarkdown({ locale, article }: MirrorFacts): string {
   const { data } = article;
-  const license = LICENSES[data.license];
+  const license = licenseValue(locale, data.license);
   const licenseText = license.url
     ? `[${license.label}](${license.url})`
     : license.label;

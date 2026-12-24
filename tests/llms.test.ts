@@ -186,26 +186,46 @@ describe("mirrorMarkdown", () => {
     expect(text).toContain("- Updated: 2026-10-24");
   });
 
-  it("links the license when the vocabulary has a document for it", () => {
-    const license = LICENSES["CC-BY-4.0"];
-    const text = mirrorMarkdown({
-      locale: "en",
-      article: article("a", { license: "CC-BY-4.0" }),
-    });
+  it.each([
+    ["en", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/deed.en"],
+    [
+      "zh-hans",
+      "CC BY 4.0",
+      "https://creativecommons.org/licenses/by/4.0/deed.zh-hans",
+    ],
+    [
+      "zh-hant",
+      "CC BY 4.0",
+      "https://creativecommons.org/licenses/by/4.0/deed.zh-hant",
+    ],
+  ] as const)(
+    "links CC-BY-4.0 to %s's localized deed",
+    (locale, label, url) => {
+      const text = mirrorMarkdown({
+        locale,
+        article: article("a", { license: "CC-BY-4.0" }),
+      });
 
-    expect(text).toContain(`- License: [${license.label}](${license.url})`);
-  });
+      expect(text).toContain(`- License: [${label}](${url})`);
+    },
+  );
 
-  it("writes the label alone when it has none", () => {
-    const license = LICENSES["All-Rights-Reserved"];
-    const text = mirrorMarkdown({
-      locale: "en",
-      article: article("a", { license: "All-Rights-Reserved" }),
-    });
+  it.each([
+    ["en", "All rights reserved"],
+    ["zh-hans", "保留所有权利"],
+    ["zh-hant", "保留所有權利"],
+  ] as const)(
+    "writes the reserved-rights label alone in %s",
+    (locale, label) => {
+      const text = mirrorMarkdown({
+        locale,
+        article: article("a", { license: "All-Rights-Reserved" }),
+      });
 
-    expect(text).toContain(`- License: ${license.label}`);
-    expect(text).not.toContain("undefined");
-  });
+      expect(text).toContain(`- License: ${label}`);
+      expect(text).not.toContain("undefined");
+    },
+  );
 
   it("carries the source markdown as the body, ending in one newline", () => {
     const text = mirrorMarkdown({ locale: "en", article: article("a") });

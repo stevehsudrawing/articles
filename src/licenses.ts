@@ -1,9 +1,32 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { LICENSES, type LicenseEntry, type LicenseId } from "./content.config";
 import { defaultLocale, localeIdentities, type Locale } from "./i18n/locales";
+import { t } from "./i18n/messages";
 
 /** One license document, as the collection hands it over. */
 export type License = CollectionEntry<"licenses">;
+
+/**
+ * Resolves one license ID for a reader.
+ *
+ * The vocabulary holds message keys, so the short label, full title and
+ * destination are all read in the reader's locale. A license without a
+ * destination defines no URL key, and the returned entry then has no `url`.
+ *
+ * @param locale - The locale whose copy the reader sees.
+ * @param id - One stable value of the license vocabulary.
+ * @returns The localized label, full title and optional destination.
+ * @throws If the resolved messages are missing or leave placeholders unmatched.
+ */
+export function licenseValue(locale: Locale, id: LicenseId): LicenseEntry {
+  const definition = LICENSES[id];
+  return {
+    label: t(locale, definition.labelKey),
+    title: t(locale, definition.titleKey),
+    ...("urlKey" in definition ? { url: t(locale, definition.urlKey) } : {}),
+  };
+}
 
 /**
  * A license's slug, taken from an entry's id.
