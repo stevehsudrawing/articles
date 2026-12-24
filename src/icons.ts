@@ -15,6 +15,7 @@ import closeFullscreen from "./assets/icons/close_fullscreen.svg?raw";
 import contentCopy from "./assets/icons/content_copy.svg?raw";
 import contrast from "./assets/icons/contrast.svg?raw";
 import darkMode from "./assets/icons/dark_mode.svg?raw";
+import eventAvailable from "./assets/icons/event_available.svg?raw";
 import firstPage from "./assets/icons/first_page.svg?raw";
 import formatSize from "./assets/icons/format_size.svg?raw";
 import info from "./assets/icons/info.svg?raw";
@@ -78,6 +79,7 @@ export const ICONS = {
   contentCopy: normalizeIcon(contentCopy),
   contrast: normalizeIcon(contrast),
   darkMode: normalizeIcon(darkMode),
+  eventAvailable: normalizeIcon(eventAvailable),
   firstPage: normalizeIcon(firstPage),
   formatSize: normalizeIcon(formatSize),
   info: normalizeIcon(info),
