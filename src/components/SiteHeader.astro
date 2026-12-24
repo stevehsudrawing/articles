@@ -2,9 +2,9 @@
 // The header is markup: the bar, the navigation and the two controls, built
 // from Bootstrap's classes and `<details>` rather than from components. A
 // `<summary>` is a disclosure control the platform already has - it is
-// keyboard-operable and it carries its own expanded state - so the page ships
-// no script for any of this, and the one script at the end of the file only
-// adds the closing gestures the element does not have.
+// keyboard-operable and it carries its own expanded state - so none of this
+// needs a script, and the module at the end of the file only adds the closing
+// gestures the element does not have.
 //
 // Wide: one row - the mark, the navigation, then the two dropdowns.
 // Narrow: the same 64 px row with the mark on the left and the settings and menu
@@ -18,10 +18,6 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { listUrl } from "../articles";
 import mark from "../assets/brand/mark.svg?raw";
-import {
-  COMMENTS_PREFERENCE_EVENT,
-  COMMENTS_PREFERENCE_KEY,
-} from "../comments";
 import { localeIdentities, locales, type Locale } from "../i18n/locales";
 import { t } from "../i18n/messages";
 import type { IconName } from "../icons";
@@ -288,13 +284,7 @@ const currentLanguage =
           </details>
         </li>
 
-        <li
-          class="nav-item dropdown"
-          data-comments-group
-          data-comments-key={COMMENTS_PREFERENCE_KEY}
-          data-comments-event={COMMENTS_PREFERENCE_EVENT}
-          hidden
-        >
+        <li class="nav-item dropdown" data-comments-group hidden>
           <details class="site-menu disclosure-motion">
             <summary
               class="nav-link"
@@ -418,8 +408,6 @@ const currentLanguage =
             role="group"
             aria-labelledby="site-settings-comments"
             data-comments-group
-            data-comments-key={COMMENTS_PREFERENCE_KEY}
-            data-comments-event={COMMENTS_PREFERENCE_EVENT}
             hidden
           >
             <h6 class="site-panel-group" id="site-settings-comments">
@@ -499,124 +487,7 @@ const currentLanguage =
   </nav>
 </header>
 
-<script is:inline>
-  // A `<details>` opens and closes from its own summary and from nothing else,
-  // so the three closing gestures a reader expects from a menu are added here:
-  // Escape, a click on the scrim behind a panel, and a click outside a wide
-  // dropdown. Inline rather than bundled, because a bundled script is a file
-  // every page downloads.
-  (() => {
-    // Comments controls are wired before they are revealed, so a control that
-    // appears is already live. The key and the event come from the group's data
-    // attributes; `src/comments.ts` is their single home.
-    const commentsGroup = document.querySelector("[data-comments-group]");
-    if (commentsGroup) {
-      const key = commentsGroup.dataset.commentsKey;
-      const changeEvent = commentsGroup.dataset.commentsEvent;
-      const read = () => {
-        try {
-          return localStorage.getItem(key) === "true";
-        } catch {
-          return false;
-        }
-      };
-      const write = (enabled) => {
-        try {
-          localStorage.setItem(key, enabled ? "true" : "false");
-        } catch {
-          // Storage may be unavailable; the event still keeps this page in step.
-        }
-      };
-      const setAll = (enabled) => {
-        for (const toggle of document.querySelectorAll(
-          "[data-comments-toggle]",
-        )) {
-          toggle.checked = enabled;
-        }
-      };
-
-      setAll(read());
-
-      for (const toggle of document.querySelectorAll(
-        "[data-comments-toggle]",
-      )) {
-        toggle.addEventListener("change", () => {
-          const enabled = toggle.checked;
-          write(enabled);
-          setAll(enabled);
-          document.dispatchEvent(
-            new CustomEvent(changeEvent, { detail: { enabled } }),
-          );
-        });
-      }
-
-      document.addEventListener(changeEvent, (event) => {
-        const detail = event.detail;
-        setAll(
-          detail && typeof detail.enabled === "boolean"
-            ? detail.enabled
-            : read(),
-        );
-      });
-    }
-
-    // Theme and comments controls cannot work without script, so they are
-    // rendered with `hidden` and appear only once a script has run. This is the
-    // earliest such script, so nothing flashes.
-    for (const group of document.querySelectorAll(
-      "[data-theme-group], [data-comments-group]",
-    )) {
-      group.hidden = false;
-    }
-
-    const openMenus = () =>
-      document.querySelectorAll("details.site-menu[open]");
-
-    // `name` already makes the four menus exclusive in current browsers; this
-    // is the same rule for the ones that predate the attribute.
-    for (const menu of document.querySelectorAll("details.site-menu")) {
-      menu.addEventListener("toggle", () => {
-        if (!menu.open) return;
-
-        for (const other of openMenus()) {
-          if (other !== menu) other.open = false;
-        }
-      });
-    }
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-
-      for (const menu of openMenus()) {
-        menu.open = false;
-        menu.querySelector("summary").focus();
-      }
-    });
-
-    // A click inside a menu is that menu's own business - on its summary it
-    // toggles, on a link it navigates. A click on the scrim or outside closes.
-    document.addEventListener("click", (event) => {
-      for (const menu of openMenus()) {
-        if (menu.contains(event.target)) {
-          if (!event.target.closest("[data-menu-scrim]")) continue;
-        }
-
-        menu.open = false;
-      }
-    });
-
-    // The hub link writes the shared `lang` key before it navigates. The link
-    // works without this - only the storage write is lost - which is why the
-    // handler is three lines here rather than a second island. The list is
-    // rendered twice (the wide row and the panel) and only one copy is shown
-    // at a time, so every copy is wired.
-    for (const link of document.querySelectorAll("[data-main-site]")) {
-      link.addEventListener("click", (event) => {
-        localStorage.setItem("lang", event.currentTarget.dataset.lang);
-      });
-    }
-  })();
-</script>
+<script src="../scripts/site-header.ts"></script>
 
 <style scoped>
   /* The header's own layer and its height come from `parameters.css`, so the

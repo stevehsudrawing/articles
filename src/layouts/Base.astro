@@ -244,73 +244,7 @@ const jsonLd = serializeGraph(graph);
         <script type="application/ld+json" set:html={jsonLd}></script>
       </>
     )}
-    <script is:inline>
-      // The theme has to be a concrete value before the first paint: Bootstrap
-      // ships no automatic dark mode, so `auto` is resolved here and a system
-      // change is followed while the page is open. This script owns the theme -
-      // the stored choice is written here, the resolved one is applied here -
-      // so the rule lives in one place rather than in two.
-      //
-      // `data-theme-choice` is the choice itself, which the header's markup
-      // reads to show the chosen theme's glyph and label, and `data-bs-theme`
-      // is what the page renders in. They differ while `auto` resolves to a
-      // side of the system preference, which is why both are written.
-      (() => {
-        const system = matchMedia("(prefers-color-scheme: dark)");
-        const apply = () => {
-          const stored = localStorage.getItem("theme");
-          const choice =
-            stored === "light" || stored === "dark" ? stored : "auto";
-          const resolved =
-            choice === "auto" ? (system.matches ? "dark" : "light") : choice;
-          document.documentElement.dataset.bsTheme = resolved;
-          document.documentElement.dataset.themeChoice = choice;
-
-          // The pairs in `SiteIcons` are split by `media`, which reads the
-          // system and cannot follow a stored choice; Firefox also ignores
-          // `media` on an icon link and keeps the last one declared. Pointing
-          // every icon at the resolved theme makes the tab agree with the page
-          // in either engine, and the `media` attributes stay for the browser
-          // that runs without this script.
-          for (const icon of document.querySelectorAll('link[rel="icon"]')) {
-            const href = icon.getAttribute("href");
-            if (!href) continue;
-            icon.setAttribute(
-              "href",
-              href.replace(/-(light|dark)(?=\.[a-z]+$)/, `-${resolved}`),
-            );
-          }
-
-          // Runs before the body exists when it is called from the head, so it
-          // finds nothing then and is called again once the markup is there.
-          // Only a button chooses a theme: the trigger's labels carry the same
-          // attribute to name the option they show, and they are marks, not
-          // controls.
-          for (const item of document.querySelectorAll(
-            "button[data-theme-option]",
-          )) {
-            const selected = item.dataset.themeOption === choice;
-            item.classList.toggle("active", selected);
-            if (selected) {
-              item.setAttribute("aria-current", "true");
-            } else {
-              item.removeAttribute("aria-current");
-            }
-          }
-        };
-        apply();
-        document.addEventListener("DOMContentLoaded", apply);
-        system.addEventListener("change", apply);
-        document.addEventListener("click", (event) => {
-          const chosen = event.target.closest("button[data-theme-option]");
-          if (!chosen) return;
-
-          localStorage.setItem("theme", chosen.dataset.themeOption);
-          chosen.closest("details").open = false;
-          apply();
-        });
-      })();
-    </script>
+    <script src="../scripts/theme.ts"></script>
   </head>
   <body class="d-flex flex-column min-vh-100">
     {/* The site's first focusable element: a keyboard reader's first Tab would
@@ -330,9 +264,8 @@ const jsonLd = serializeGraph(graph);
         {t(locale, "text-action-skip-to-content")}
       </a>
     )}
-    {/* The header is markup, not an island: it is rendered here and needs
-        nothing in the browser, so a page's only script is the theme's, inlined
-        in the head above. The minimal chrome leaves the header out entirely. */}
+    {/* The header is rendered markup, not a framework island. Its TypeScript
+        entry handles optional gestures; the minimal chrome leaves it out. */}
     {!minimal && (
       <SiteHeader
         locale={locale}

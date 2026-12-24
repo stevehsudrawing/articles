@@ -5,8 +5,6 @@ published with GitHub Pages at <https://stevehsu.link/articles>.
 
 ## 1. Browser Support
 
-Every page is static HTML and CSS, and no page downloads a JavaScript file.
-
 | Browser | Supported | Scroll effects | Best Experience |
 | ------- | --------- | -------------- | --------------- |
 | Chrome  | ≥ 120     | ≥ 116          | ≥ 135           |

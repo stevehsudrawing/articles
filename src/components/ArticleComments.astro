@@ -1,8 +1,6 @@
 ---
 import {
   COMMENTS_HEADING_ID,
-  COMMENTS_PREFERENCE_EVENT,
-  COMMENTS_PREFERENCE_KEY,
   GISCUS_CATEGORY,
   GISCUS_CATEGORY_ID,
   GISCUS_REPO,
@@ -26,14 +24,12 @@ const { articleId, locale } = Astro.props;
 ---
 
 {/* The section ships hidden so a reader without a script sees no heading and
-    no empty box. The inline script below applies the preference and removes
+    no empty box. The comments entry applies the preference and removes
     `hidden` once the gate or the widget is in place; giscus mounts its iframe
     in `.giscus` only after the reader enables comments. */}
 <section
   class="article-comments mt-4 mb-3 border-top pt-3"
   data-article-comments
-  data-comments-key={COMMENTS_PREFERENCE_KEY}
-  data-comments-event={COMMENTS_PREFERENCE_EVENT}
   data-repo={GISCUS_REPO}
   data-repo-id={GISCUS_REPO_ID}
   data-category={GISCUS_CATEGORY}
@@ -59,130 +55,4 @@ const { articleId, locale } = Astro.props;
   <div class="giscus mt-3" hidden></div>
 </section>
 
-{/* Inline because the theme is a document fact rather than a build fact: the
-    client script has to carry the value the page is in right now. The observer
-    attaches the frame's `load` listener when the lazy iframe appears; the first
-    theme message is sent then, because a frame still on `about:blank` belongs
-    to this origin and rejects a message addressed to giscus. */}
-<script is:inline>
-  (() => {
-    const section = document.querySelector("[data-article-comments]");
-    if (!section) return;
-    const gate = section.querySelector("[data-comments-gate]");
-    const container = section.querySelector(".giscus");
-    const enable = section.querySelector("[data-comments-enable]");
-    if (!gate || !container || !enable) return;
-
-    const key = section.dataset.commentsKey;
-    const changeEvent = section.dataset.commentsEvent;
-    const read = () => {
-      try {
-        return localStorage.getItem(key) === "true";
-      } catch {
-        return false;
-      }
-    };
-    const write = (enabled) => {
-      try {
-        localStorage.setItem(key, enabled ? "true" : "false");
-      } catch {
-        // Storage may be unavailable; the event still keeps this page in step.
-      }
-    };
-
-    const theme = () =>
-      document.documentElement.dataset.bsTheme === "dark"
-        ? section.dataset.themeDark
-        : section.dataset.themeLight;
-
-    const bound = new WeakSet();
-    const loaded = new WeakSet();
-
-    const postTheme = () => {
-      container.querySelectorAll("iframe.giscus-frame").forEach((frame) => {
-        if (!loaded.has(frame)) return;
-        frame.contentWindow?.postMessage(
-          { giscus: { setConfig: { theme: theme() } } },
-          "https://giscus.app",
-        );
-      });
-    };
-
-    const syncTheme = () => {
-      container.querySelectorAll("iframe.giscus-frame").forEach((frame) => {
-        if (bound.has(frame)) return;
-        bound.add(frame);
-        frame.addEventListener("load", () => {
-          loaded.add(frame);
-          postTheme();
-        });
-      });
-      postTheme();
-    };
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-bs-theme"],
-    });
-    observer.observe(container, { childList: true, subtree: true });
-
-    let client = null;
-
-    const createClient = () => {
-      client = document.createElement("script");
-      client.src = "https://giscus.app/client.js";
-      client.async = true;
-      client.crossOrigin = "anonymous";
-      Object.assign(client.dataset, {
-        repo: section.dataset.repo,
-        repoId: section.dataset.repoId,
-        category: section.dataset.category,
-        categoryId: section.dataset.categoryId,
-        mapping: "specific",
-        term: section.dataset.term,
-        strict: "1",
-        reactionsEnabled: "1",
-        emitMetadata: "0",
-        inputPosition: "top",
-        theme: theme(),
-        lang: section.dataset.lang,
-        loading: "lazy",
-      });
-      container.append(client);
-    };
-
-    const setEnabled = (enabled) => {
-      gate.hidden = enabled;
-      container.hidden = !enabled;
-      if (enabled) {
-        if (!client) createClient();
-      } else {
-        // The client script lives in the container, so the iframe and the
-        // script leave together; the old reference must go too.
-        container.replaceChildren();
-        client = null;
-      }
-    };
-
-    document.addEventListener(changeEvent, (event) => {
-      const detail = event.detail;
-      setEnabled(
-        detail && typeof detail.enabled === "boolean" ? detail.enabled : read(),
-      );
-    });
-
-    enable.addEventListener("click", () => {
-      write(true);
-      setEnabled(true);
-      document.dispatchEvent(
-        new CustomEvent(changeEvent, { detail: { enabled: true } }),
-      );
-    });
-
-    setEnabled(read());
-    section.hidden = false;
-    const tocItem = document.querySelector("[data-toc-comments]");
-    if (tocItem) tocItem.hidden = false;
-  })();
-</script>
+<script src="../scripts/comments.ts"></script>

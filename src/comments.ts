@@ -1,5 +1,11 @@
 import { BASE } from "../site.config.mjs";
 import type { Locale } from "./i18n/locales";
+import {
+  COMMENTS_PREFERENCE_EVENT,
+  COMMENTS_PREFERENCE_KEY,
+} from "./scripts/preferences";
+
+export { COMMENTS_PREFERENCE_EVENT, COMMENTS_PREFERENCE_KEY };
 
 /** The repository whose Discussions hold every article's thread. */
 export const GISCUS_REPO = "stevehsudrawing/stevehsudrawing";
@@ -12,24 +18,6 @@ export const GISCUS_CATEGORY = "Article Comments";
 
 /** The category's node id. */
 export const GISCUS_CATEGORY_ID = "DIC_kwDOSllRA84DNbDJ";
-
-/**
- * The localStorage key of the reader's comments preference.
- *
- * camelCase like the Link-Hub's stored preferences. The stored values are the
- * strings `"true"` and `"false"`; anything else, or unreadable storage, counts
- * as off.
- */
-export const COMMENTS_PREFERENCE_KEY = "sharComments";
-
-/**
- * The document event that keeps the comments controls in step.
- *
- * Dispatched as a `CustomEvent` on `document` after the preference changes,
- * with `{ enabled }` in `detail`. Inline scripts read this name and the key from
- * an element's data attributes, because they cannot import this module.
- */
-export const COMMENTS_PREFERENCE_EVENT = "shar:comments-change";
 
 /**
  * The id of the article's comments heading.

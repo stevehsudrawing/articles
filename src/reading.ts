@@ -6,11 +6,10 @@
  * every heading level by the chosen one. Only `.article-body` reads it: the
  * hero, the contents, the bar and the site chrome keep their own sizes.
  *
- * The steps are one fact with one home. The markup renders the same list as
- * the slider's indexed choices and as data attributes for the page's inline
- * script - an inline script cannot import - and the layout renders the default
- * as the status region's first text, so nothing can disagree about what 100
- * percent is.
+ * The steps are one fact with one home. The markup renders the list as the
+ * slider's indexed choices, the client entry imports the same values, and the
+ * layout renders the default as the status region's first text, so nothing can
+ * disagree about what 100 percent is.
  */
 
 /**
