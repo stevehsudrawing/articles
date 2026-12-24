@@ -49,6 +49,13 @@ export default defineConfig({
     processor: satteri({ hastPlugins: markdownPlugins }),
   },
   vite: {
+    build: {
+      // The client syntax floor is the README's `Supported` list: Chrome 120,
+      // Edge 120, Firefox 121 and Safari 17.2. Lowering syntax does not supply
+      // built-ins or browser APIs; those must already exist at the same floor,
+      // or their absence must be an accepted enhancement.
+      target: ["chrome120", "edge120", "firefox121", "safari17.2"],
+    },
     plugins: [giscusThemePlugin()],
     css: {
       preprocessorOptions: {

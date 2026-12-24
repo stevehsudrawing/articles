@@ -9,15 +9,17 @@ Every page is static HTML and CSS, and no page downloads a JavaScript file.
 
 | Browser | Supported | Scroll effects | Best Experience |
 | ------- | --------- | -------------- | --------------- |
-| Chrome  | ≥ 110     | ≥ 116          | ≥ 135           |
-| Edge    | ≥ 110     | ≥ 116          | ≥ 135           |
-| Firefox | ≥ 146     | ≥ 159          | Not yet         |
-| Safari  | ≥ 16.4    | ≥ 26           | Not yet         |
+| Chrome  | ≥ 120     | ≥ 116          | ≥ 135           |
+| Edge    | ≥ 120     | ≥ 116          | ≥ 135           |
+| Firefox | ≥ 121     | ≥ 159          | Not yet         |
+| Safari  | ≥ 17.2    | ≥ 26           | Not yet         |
 
-`Supported` is the support promise: at or above this line every ungated style
-that changes the page applies and every verbatim inline script is written in
-ECMAScript 2023. Below it the page is still served and is not blocked, but its
-appearance and behavior are not guaranteed.
+`Supported` is a fixed browser floor: at or above this line every non-cosmetic
+ungated style applies and every baseline script stays within the syntax,
+built-ins and browser APIs available there. Features above the floor are
+enhancements: their absence leaves that baseline page usable. Below the floor
+the page is still served and is not blocked, but its appearance and behavior are
+not guaranteed.
 
 `Scroll effects` is where the effects driven by the reader's scroll position
 arrive: the reading-progress line and ring on an article, the seam under the
