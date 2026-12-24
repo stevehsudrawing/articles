@@ -5,7 +5,6 @@ import add from "./assets/icons/add.svg?raw";
 import arrowDropDown from "./assets/icons/arrow_drop_down.svg?raw";
 import arrowOutward from "./assets/icons/arrow_outward.svg?raw";
 import arrowUpward from "./assets/icons/arrow_upward.svg?raw";
-import calendarToday from "./assets/icons/calendar_today.svg?raw";
 import check from "./assets/icons/check.svg?raw";
 import checkBox from "./assets/icons/check_box.svg?raw";
 import checkBoxOutlineBlank from "./assets/icons/check_box_outline_blank.svg?raw";
@@ -32,6 +31,7 @@ import menu from "./assets/icons/menu.svg?raw";
 import openInFull from "./assets/icons/open_in_full.svg?raw";
 import openInNew from "./assets/icons/open_in_new.svg?raw";
 import person from "./assets/icons/person.svg?raw";
+import publish from "./assets/icons/publish.svg?raw";
 import pushPin from "./assets/icons/push_pin.svg?raw";
 import pushPinFill from "./assets/icons/push_pin-fill.svg?raw";
 import remove from "./assets/icons/remove.svg?raw";
@@ -68,7 +68,6 @@ export const ICONS = {
   arrowDropDown: normalizeIcon(arrowDropDown),
   arrowOutward: normalizeIcon(arrowOutward),
   arrowUpward: normalizeIcon(arrowUpward),
-  calendarToday: normalizeIcon(calendarToday),
   check: normalizeIcon(check),
   checkBox: normalizeIcon(checkBox),
   checkBoxOutlineBlank: normalizeIcon(checkBoxOutlineBlank),
@@ -95,6 +94,7 @@ export const ICONS = {
   openInFull: normalizeIcon(openInFull),
   openInNew: normalizeIcon(openInNew),
   person: normalizeIcon(person),
+  publish: normalizeIcon(publish),
   pushPin: normalizeIcon(pushPin),
   pushPinFill: normalizeIcon(pushPinFill),
   remove: normalizeIcon(remove),

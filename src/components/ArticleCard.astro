@@ -31,7 +31,7 @@ const author = article.data.author;
 // the visibility rules they had before the row became shared.
 const metaItems: MetaItem[] = [
   {
-    icon: updated ? "update" : "calendarToday",
+    icon: updated ? "update" : "publish",
     label: t(locale, updated ? "text-label-update" : "text-label-publish"),
     values: [{ label: updated ?? date }],
   },
