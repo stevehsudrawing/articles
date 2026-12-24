@@ -8,9 +8,10 @@ interface Props {
 
 // A trail is Bootstrap's own list: `.breadcrumb` for the ordered list, one
 // `.breadcrumb-item` per step, and the framework's divider between them. The
-// current page is the step without an href, so it renders as text with
-// `aria-current` - the shape a reader and a screen reader both expect, and the
-// one Google's `BreadcrumbList` rules describe.
+// current page stays the last item without a link and with `aria-current`, so
+// assistive technology still reads the full trail. Its label repeats the page
+// heading below, so it is hidden visually; the item's divider still supplies
+// the trailing slash.
 const { trail } = Astro.props;
 const last = trail.steps.length - 1;
 ---
@@ -22,7 +23,13 @@ const last = trail.steps.length - 1;
         class:list={["breadcrumb-item", index === last && "active"]}
         aria-current={index === last ? "page" : undefined}
       >
-        {step.href ? <a href={step.href}>{step.label}</a> : step.label}
+        {index === last ? (
+          <span class="visually-hidden">{step.label}</span>
+        ) : step.href ? (
+          <a href={step.href}>{step.label}</a>
+        ) : (
+          step.label
+        )}
       </li>
     ))}
   </ol>
