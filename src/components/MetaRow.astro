@@ -36,8 +36,12 @@ const { items } = Astro.props;
   <ul class="list-unstyled meta-row" role="list">
     {items.map((item) => {
       return (
-        <li class="meta-item" title={item.label}>
-          <span class="text-icon meta-icon" aria-hidden="true">
+        <li class="meta-item">
+          <span
+            class="text-icon meta-icon"
+            title={item.label}
+            aria-hidden="true"
+          >
             <Icon name={item.icon} />
           </span>
           <span class="visually-hidden">{item.label}: </span>
@@ -45,6 +49,7 @@ const { items } = Astro.props;
             {item.values.map((value, index) => {
               const kind = value.href ? linkKind(value.href) : undefined;
               const glyph = kind ? LINK_GLYPHS[kind] : undefined;
+              const title = value.title || undefined;
 
               return (
                 <Fragment>
@@ -56,6 +61,7 @@ const { items } = Astro.props;
                       rel={linkRel(value.rel, kind)}
                       lang={value.lang}
                       target={kind === "external" ? "_blank" : undefined}
+                      title={title}
                     >
                       {value.label}
                       {glyph && (
@@ -67,7 +73,7 @@ const { items } = Astro.props;
                       )}
                     </a>
                   ) : (
-                    <span class="meta-value" lang={value.lang}>
+                    <span class="meta-value" lang={value.lang} title={title}>
                       {value.label}
                     </span>
                   )}
@@ -122,5 +128,20 @@ const { items } = Astro.props;
      wrap. Zeroing the minimum lets that inline content use the row's width. */
   .meta-values {
     min-inline-size: 0;
+  }
+
+  /* A plain value with supplementary text looks like a help term, not a link.
+     Linked values keep their pointer and solid accent underline even when they
+     also carry a title. Paper has no hover, so neither hint appears in print. */
+  @media screen {
+    .meta-icon[title],
+    span.meta-value[title] {
+      cursor: help;
+    }
+
+    span.meta-value[title] {
+      text-decoration: underline dotted;
+      text-underline-offset: 0.15em;
+    }
   }
 </style>

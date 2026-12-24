@@ -7,12 +7,22 @@ import type { IconName } from "./icons";
  * `label` is the visible text and, when linked, the link's accessible name.
  * The destination decides whether the link opens in a new tab and which
  * indicator it carries; the indicator remains outside the accessible name.
+ * `title` adds a native hover hint without changing that label or destination.
  */
 export interface MetaValue {
   /** The visible value, or the text a link opens. */
   label: string;
   /** Where the value links; omitted when the value is plain text. */
   href?: string;
+  /**
+   * Supplementary hover text, such as a license's full name or reuse terms.
+   *
+   * Rendered as the value's native tooltip; an empty string emits no
+   * attribute. It supplements `label` rather than replacing it, and is not a
+   * touch or keyboard affordance. Plain values with a title look like help
+   * terms on screen; linked values keep their ordinary link appearance.
+   */
+  title?: string;
   /**
    * The link's semantic relationship tokens, such as `license`.
    *
