@@ -3,6 +3,7 @@ import mdx from "@astrojs/mdx";
 import { defineConfig } from "astro/config";
 import { BASE, SITE } from "./site.config.mjs";
 import { giscusThemePlugin } from "./build/giscus-theme-plugin.ts";
+import { renderBlockingTheme } from "./build/render-blocking-theme.ts";
 import { defaultLocale, localeIdentities } from "./src/i18n/locales.ts";
 import { markdownPlugins } from "./src/markdown.ts";
 
@@ -30,7 +31,7 @@ export default defineConfig({
   // The article sources are MDX. `extendMarkdownConfig` (the integration's
   // default) is what keeps this cheap: it inherits `markdown.processor` below,
   // so the steps in `src/markdown.ts` run on `.mdx` too, configured once.
-  integrations: [mdx()],
+  integrations: [mdx(), renderBlockingTheme()],
   markdown: {
     // Prism rather than the default Shiki: Shiki writes a fixed theme's colors
     // into the markup as a style attribute, which no stylesheet can override,
