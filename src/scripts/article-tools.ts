@@ -36,7 +36,6 @@ if (bar instanceof HTMLElement) {
   const readingLabels = elements("[data-reading-label]");
   const stepControls = elements("[data-reading-step]");
   const disclosureToggles = elements("[data-disclosure-toggle]");
-  const sizeToggle = first(".article-tools-size");
   const viewToggle = first("[data-view-toggle]");
   const scroller = first(".article-tools-scroll");
 
@@ -144,26 +143,10 @@ if (bar instanceof HTMLElement) {
     panel.toggleAttribute("data-open", open);
     panel.inert = !open;
     toggle.setAttribute("aria-expanded", String(open));
-
-    // The size panel's geometry is the comfortable bar's own, whose width
-    // follows the reading scale. Freeze that cap while the panel is open so
-    // trying a size does not move the bar or the panel; closing releases it.
-    if (toggle === sizeToggle) {
-      if (open && root.dataset.readingView === "comfort") {
-        bar.dataset.readingSizeFrozen = "";
-        bar.style.setProperty(
-          "--shar-article-tools-frozen-scale",
-          root.dataset.readingScale ?? "1",
-        );
-      } else {
-        delete bar.dataset.readingSizeFrozen;
-        bar.style.removeProperty("--shar-article-tools-frozen-scale");
-      }
-    }
   };
 
   /**
-   * Switches between the comfortable and docked article views.
+   * Switches between the comfortable and normal article views.
    *
    * @param comfort - Whether to use the comfortable view.
    */

@@ -267,7 +267,9 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
      The base is the dock: its band, hairline and backdrop are what the article
      scrolls under. The rail switches them off below, because nothing passes
-     beneath it and a line there would separate the bar from nothing. */
+     beneath it and a line there would separate the bar from nothing. Comfort
+     keeps this container-filling dock: it narrows the reading columns, not the
+     page chrome, so changing the reading size never moves the controls. */
   .article-tools {
     --shar-border-article-tools: var(--shar-border-hairline);
     --shar-border-article-tools-block-start: var(--shar-border-article-tools);
@@ -347,32 +349,6 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
       backdrop-filter: none;
       padding-inline: 0;
     }
-  }
-
-  /* The comfortable view docks the bar at every width, capped at the measure and
-     centered under the column the controls act on. `width: 100%` is
-     load-bearing: with an auto cross-axis margin a flex item stops stretching,
-     so without it the bar would shrink onto its own glyphs. */
-  :root[data-reading-view="comfort"] .article-tools {
-    width: 100%;
-    max-width: var(--shar-measure);
-    margin-inline: auto;
-  }
-
-  /* The same gate `base.scss` puts in front of its scale rules: the scale has no
-     definition until a size is chosen, and a `calc` over a missing custom
-     property is invalid, so the plain measure is what applies until then. */
-  :root[data-reading-view="comfort"][data-reading-scale] .article-tools {
-    max-width: calc(var(--shar-measure) * var(--shar-reading-scale));
-  }
-
-  /* While the reading-size panel is open in comfort, the cap stays at the scale
-     the panel opened with, so the bar and its panel stay put while the reader
-     tries sizes. `width: 100%` still lets the viewport cap the bar. */
-  :root[data-reading-view="comfort"] .article-tools[data-reading-size-frozen] {
-    max-width: calc(
-      var(--shar-measure) * var(--shar-article-tools-frozen-scale)
-    );
   }
 
   /* `.article-tools-control` and `.article-tools-icon` are shared with the
