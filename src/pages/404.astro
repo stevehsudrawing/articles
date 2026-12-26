@@ -44,7 +44,11 @@ const description = t(locale, "text-hero-description-404");
   </div>
 </Base>
 
-<style>
+<style lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   /* The page's one piece of artwork, standing where the main site's sticker
      stands: 128px beside a 28px heading is the proportion that page gives its
      own artwork, and at this size the glyph anchors the panel instead of
@@ -83,7 +87,7 @@ const description = t(locale, "text-hero-description-404");
     opacity: 0.5;
   }
 
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     .error-panel {
       flex-direction: row-reverse;
     }

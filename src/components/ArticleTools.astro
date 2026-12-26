@@ -251,7 +251,11 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
 
 <script src="../scripts/article-tools.ts"></script>
 
-<style>
+<style lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   /* Sticky, never fixed: the bar stays in flow, so what lifts it is the
      document's own structure rather than an offset someone measured.
 
@@ -290,36 +294,36 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
        hairline composites over it instead of over our own surface. */
     background-clip: padding-box;
     padding-inline: var(--shar-space-md);
-  }
 
-  /* At the layout's end the bar lifts above the footer; its side hairlines
-     would hang above a free bottom edge, so the sentinel-driven state removes
-     them while keeping the top hairline. */
-  .article-tools[data-lifted] {
-    --shar-border-article-tools-inline: 0;
-  }
+    /* At the layout's end the bar lifts above the footer; its side hairlines
+       would hang above a free bottom edge, so the sentinel-driven state removes
+       them while keeping the top hairline. */
+    &[data-lifted] {
+      --shar-border-article-tools-inline: 0;
+    }
 
-  /* The bar scrolls as one row when the ring and the controls cannot fit. The
-     scroller consumes the bar's own height, so the scrollbar stays inside the
-     fixed band; `min-inline-size: 0` lets the flex item shrink to the bar. */
-  .article-tools-scroll {
-    flex: 1;
-    min-inline-size: 0;
-    block-size: 100%;
-    display: flex;
-    align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
+    /* The bar scrolls as one row when the ring and the controls cannot fit. The
+       scroller consumes the bar's own height, so the scrollbar stays inside the
+       fixed band; `min-inline-size: 0` lets the flex item shrink to the bar. */
+    &-scroll {
+      flex: 1;
+      min-inline-size: 0;
+      block-size: 100%;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
 
-  /* The controls keep their compact order at the right of the ring. The auto
-     margin pushes them right while they fit and collapses to a normal gap
-     before the scroller starts scrolling. */
-  .article-tools-controls {
-    flex: none;
-    display: flex;
-    align-items: center;
-    margin-inline-start: auto;
+    /* The controls keep their compact order at the right of the ring. The auto
+       margin pushes them right while they fit and collapses to a normal gap
+       before the scroller starts scrolling. */
+    &-controls {
+      flex: none;
+      display: flex;
+      align-items: center;
+      margin-inline-start: auto;
+    }
   }
 
   /* The rail: the same node is pulled back over the row's bottom 64 px and sized
@@ -327,7 +331,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
      block-end margin and the 64 px bar height, so its bottom is the row's
      bottom; the container's 24 px padding then restores the gap before the
      footer. */
-  @media (min-width: 1200px) {
+  @include media-breakpoint-up(xl) {
     :root:not([data-reading-view="comfort"]) .article-tools {
       --shar-border-article-tools: 0;
 
@@ -460,80 +464,81 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     appearance: none;
     background: transparent;
     cursor: pointer;
-  }
 
-  .article-tools-size-range::-webkit-slider-runnable-track {
-    block-size: var(--shar-article-tools-range-track-size);
-    border-radius: 0;
-    background-color: var(--bs-border-color);
-  }
-
-  .article-tools-size-range::-webkit-slider-thumb {
-    appearance: none;
-    inline-size: var(--shar-article-tools-range-thumb-width);
-    block-size: var(--shar-article-tools-range-thumb-height);
-    margin-block-start: calc(
-      (
-          var(--shar-article-tools-range-track-size) -
-            var(--shar-article-tools-range-thumb-height)
-        ) /
-        2
-    );
-    border: 0;
-    border-radius: 0;
-    background-color: var(--bs-primary);
-    clip-path: var(--shar-article-tools-range-thumb-shape);
-  }
-
-  .article-tools-size-range::-moz-range-track {
-    block-size: var(--shar-article-tools-range-track-size);
-    border: 0;
-    border-radius: 0;
-    background-color: var(--bs-border-color);
-  }
-
-  .article-tools-size-range::-moz-range-thumb {
-    inline-size: var(--shar-article-tools-range-thumb-width);
-    block-size: var(--shar-article-tools-range-thumb-height);
-    border: 0;
-    border-radius: 0;
-    background-color: var(--bs-primary);
-    clip-path: var(--shar-article-tools-range-thumb-shape);
-  }
-
-  /* The state fills are set directly on each engine's thumb: Chromium changes
-     an inherited custom property on the input without repainting the thumb, so
-     a shared property would leave the marker at its rest color. The whole
-     44 px input is the hover and active target; active follows hover so it
-     wins while pressed. The selectors stay separate per engine because an
-     unknown pseudo-element invalidates the whole selector list. */
-  @media (hover: hover) {
-    .article-tools-size-range:hover::-webkit-slider-thumb {
-      background-color: var(--shar-primary-hover);
+    &::-webkit-slider-runnable-track {
+      block-size: var(--shar-article-tools-range-track-size);
+      border-radius: 0;
+      background-color: var(--bs-border-color);
     }
 
-    .article-tools-size-range:hover::-moz-range-thumb {
-      background-color: var(--shar-primary-hover);
-    }
-  }
-
-  .article-tools-size-range:active::-webkit-slider-thumb {
-    background-color: var(--shar-primary-active);
-  }
-
-  .article-tools-size-range:active::-moz-range-thumb {
-    background-color: var(--shar-primary-active);
-  }
-
-  /* The fill fades between the state colors; geometry stays put. The guard
-     keeps reduced-motion readers on the instant swap. */
-  @media (prefers-reduced-motion: no-preference) {
-    .article-tools-size-range::-webkit-slider-thumb {
-      transition: background-color var(--shar-duration-sm) ease-in-out;
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: var(--shar-article-tools-range-thumb-width);
+      block-size: var(--shar-article-tools-range-thumb-height);
+      margin-block-start: calc(
+        (
+            var(--shar-article-tools-range-track-size) - var(
+                --shar-article-tools-range-thumb-height
+              )
+          ) /
+          2
+      );
+      border: 0;
+      border-radius: 0;
+      background-color: var(--bs-primary);
+      clip-path: var(--shar-article-tools-range-thumb-shape);
     }
 
-    .article-tools-size-range::-moz-range-thumb {
-      transition: background-color var(--shar-duration-sm) ease-in-out;
+    &::-moz-range-track {
+      block-size: var(--shar-article-tools-range-track-size);
+      border: 0;
+      border-radius: 0;
+      background-color: var(--bs-border-color);
+    }
+
+    &::-moz-range-thumb {
+      inline-size: var(--shar-article-tools-range-thumb-width);
+      block-size: var(--shar-article-tools-range-thumb-height);
+      border: 0;
+      border-radius: 0;
+      background-color: var(--bs-primary);
+      clip-path: var(--shar-article-tools-range-thumb-shape);
+    }
+
+    /* The state fills are set directly on each engine's thumb: Chromium changes
+       an inherited custom property on the input without repainting the thumb, so
+       a shared property would leave the marker at its rest color. The whole
+       44 px input is the hover and active target; active follows hover so it
+       wins while pressed. The selectors stay separate per engine because an
+       unknown pseudo-element invalidates the whole selector list. */
+    @media (hover: hover) {
+      &:hover::-webkit-slider-thumb {
+        background-color: var(--shar-primary-hover);
+      }
+
+      &:hover::-moz-range-thumb {
+        background-color: var(--shar-primary-hover);
+      }
+    }
+
+    &:active::-webkit-slider-thumb {
+      background-color: var(--shar-primary-active);
+    }
+
+    &:active::-moz-range-thumb {
+      background-color: var(--shar-primary-active);
+    }
+
+    /* The fill fades between the state colors; geometry stays put. The guard
+       keeps reduced-motion readers on the instant swap. */
+    @media (prefers-reduced-motion: no-preference) {
+      &::-webkit-slider-thumb {
+        transition: background-color var(--shar-duration-sm) ease-in-out;
+      }
+
+      &::-moz-range-thumb {
+        transition: background-color var(--shar-duration-sm) ease-in-out;
+      }
     }
   }
 
@@ -555,31 +560,31 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     inset-block-start: 0;
     transform: translateX(-50%);
     white-space: nowrap;
-  }
 
-  .article-tools-size-label:nth-child(1) {
-    inset-inline-start: 0;
-  }
+    &:nth-child(1) {
+      inset-inline-start: 0;
+    }
 
-  .article-tools-size-label:nth-child(2) {
-    inset-inline-start: 25%;
-  }
+    &:nth-child(2) {
+      inset-inline-start: 25%;
+    }
 
-  .article-tools-size-label:nth-child(3) {
-    inset-inline-start: 50%;
-  }
+    &:nth-child(3) {
+      inset-inline-start: 50%;
+    }
 
-  .article-tools-size-label:nth-child(4) {
-    inset-inline-start: 75%;
-  }
+    &:nth-child(4) {
+      inset-inline-start: 75%;
+    }
 
-  .article-tools-size-label:nth-child(5) {
-    inset-inline-start: 100%;
-  }
+    &:nth-child(5) {
+      inset-inline-start: 100%;
+    }
 
-  .article-tools-size-label[data-current="true"] {
-    color: var(--bs-body-color);
-    font-weight: calc(var(--bs-body-font-weight) + 200);
+    &[data-current="true"] {
+      color: var(--bs-body-color);
+      font-weight: calc(var(--bs-body-font-weight) + 200);
+    }
   }
 
   /* The panels fade down from below their final position and fade back to it
@@ -626,16 +631,18 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   /* The share trigger's confirmation: the share/collapse pair inside
      `[data-icon-pair]` and a check layered over it, with `data-copied` on the
      share button deciding which is drawn. */
-  .article-tools-share [data-copied-icon] {
-    display: none;
-  }
+  .article-tools-share {
+    & [data-copied-icon] {
+      display: none;
+    }
 
-  .article-tools-share[data-copied] [data-copied-icon] {
-    display: inline-flex;
-  }
+    &[data-copied] [data-copied-icon] {
+      display: inline-flex;
+    }
 
-  .article-tools-share[data-copied] [data-icon-pair] {
-    display: none;
+    &[data-copied] [data-icon-pair] {
+      display: none;
+    }
   }
 
   /* The face toggle's two glyphs, decided by the `aria-pressed` the script
@@ -644,33 +651,35 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
      the letter knocked out of a solid tile rather than a bolder letter - the
      frame's interior goes from 36% to 87% ink - which is what makes the state
      readable at this size. */
-  .article-tools-control [data-face-filled] {
-    display: none;
-  }
+  .article-tools-control {
+    & [data-face-filled] {
+      display: none;
+    }
 
-  .article-tools-control[aria-pressed="true"] [data-face-filled] {
-    display: inline-flex;
-  }
+    &[aria-pressed="true"] [data-face-filled] {
+      display: inline-flex;
+    }
 
-  .article-tools-control[aria-pressed="true"] [data-face-outline] {
-    display: none;
-  }
+    &[aria-pressed="true"] [data-face-outline] {
+      display: none;
+    }
 
-  /* The view toggle's glyphs name the next action rather than the current
-     state: `close_fullscreen` while the normal view is on (click to gather the
-     view), `open_in_full` while the comfortable view is on (click to expand
-     it). This is the reverse of the face toggle above, whose glyph shows the
-     current state; both still derive the visible span from `aria-pressed`. */
-  .article-tools-control [data-view-expand] {
-    display: none;
-  }
+    /* The view toggle's glyphs name the next action rather than the current
+       state: `close_fullscreen` while the normal view is on (click to gather the
+       view), `open_in_full` while the comfortable view is on (click to expand
+       it). This is the reverse of the face toggle above, whose glyph shows the
+       current state; both still derive the visible span from `aria-pressed`. */
+    & [data-view-expand] {
+      display: none;
+    }
 
-  .article-tools-control[aria-pressed="true"] [data-view-expand] {
-    display: inline-flex;
-  }
+    &[aria-pressed="true"] [data-view-expand] {
+      display: inline-flex;
+    }
 
-  .article-tools-control[aria-pressed="true"] [data-view-collapse] {
-    display: none;
+    &[aria-pressed="true"] [data-view-collapse] {
+      display: none;
+    }
   }
 
   /* The progress indicator is the bar's left ring at every width.
@@ -736,7 +745,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
     }
   }
 
-  @media (min-width: 768px) {
+  @include media-breakpoint-up(md) {
     /* Below `md` the panel fills the bar. From `md` up it is 20rem and aligned
        to the bar's right edge in every view; the placement cannot use a
        transform because the disclosure motion owns `transform`. */
@@ -752,7 +761,7 @@ const readingDefaultPercent = `${readingScalePercent(DEFAULT_READING_SCALE)}%`;
   /* Below `md` the view has almost no width to gather, so the button is
      hidden. The script's listener mirrors this exact query: whenever the button
      is hidden by this rule it also clears the comfortable view. */
-  @media (max-width: 767.98px) {
+  @include media-breakpoint-down(md) {
     .article-tools-control[data-view-toggle] {
       display: none;
     }

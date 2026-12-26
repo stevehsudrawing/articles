@@ -80,7 +80,11 @@ const COVER_SIZES =
 
 <hr />
 
-<style>
+<style lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   .page-hero {
     min-height: 12rem;
     display: flex;
@@ -131,7 +135,7 @@ const COVER_SIZES =
     height: auto;
   }
 
-  @media (min-width: 1200px) {
+  @include media-breakpoint-up(xl) {
     .page-hero-cover {
       max-width: none;
     }
@@ -148,7 +152,7 @@ const COVER_SIZES =
      row's `gy-3` no longer supplies one: the hero zeroes its children's
      `margin-top` to keep Bootstrap's negative row margin from shifting the
      block. */
-  @media (max-width: 1199.98px) {
+  @include media-breakpoint-down(xl) {
     .page-hero-cover-column {
       margin-bottom: var(--shar-space-2xl);
     }

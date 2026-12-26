@@ -489,7 +489,11 @@ const currentLanguage =
 
 <script src="../scripts/site-header.ts"></script>
 
-<style scoped>
+<style scoped lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   /* The header's own layer and its height come from `parameters.css`, so the
      sticky offset, the sidebar's offset and `scroll-padding-top` cannot drift
      apart - which is why the narrow layout is a panel rather than something that
@@ -499,32 +503,34 @@ const currentLanguage =
 
     height: var(--shar-header-height);
     z-index: var(--shar-z-header);
-  }
 
-  /* The band is the header's surface, drawn behind its content. A filter on the
-     header itself would become the fixed panels' containing block and their
-     backdrop root, so a panel would collapse to the header's box and the page
-     behind the scrim would lose its blur. The scroll edge lives here for the
-     same reason: inside the filtered box its row composites over the blurred
-     page, and because the band stops at the padding box the row is not painted
-     over the gradient. */
-  .site-header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--shar-band-background);
-    background-image: linear-gradient(
-      to bottom,
-      rgba(var(--shar-color-scrim-rgb), 1),
-      rgba(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim))
-    );
-    background-clip: padding-box;
-    backdrop-filter: var(--shar-backdrop-filter);
-    /* The width is always present and only the color moves, so the bar's height
-       never changes and `--shar-header-height` stays the one number the sticky
-       offset, the contents' `max-height` and `scroll-padding-top` read. */
-    border-bottom: var(--shar-size-site-header-border-bottom) solid transparent;
+    /* The band is the header's surface, drawn behind its content. A filter on
+       the header itself would become the fixed panels' containing block and
+       their backdrop root, so a panel would collapse to the header's box and
+       the page behind the scrim would lose its blur. The scroll edge lives here
+       for the same reason: inside the filtered box its row composites over the
+       blurred page, and because the band stops at the padding box the row is
+       not painted over the gradient. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--shar-band-background);
+      background-image: linear-gradient(
+        to bottom,
+        rgba(var(--shar-color-scrim-rgb), 1),
+        rgba(var(--shar-color-scrim-rgb), var(--shar-opacity-scrim))
+      );
+      background-clip: padding-box;
+      backdrop-filter: var(--shar-backdrop-filter);
+      /* The width is always present and only the color moves, so the bar's
+         height never changes and `--shar-header-height` stays the one number
+         the sticky offset, the contents' `max-height` and `scroll-padding-top`
+         read. */
+      border-bottom: var(--shar-size-site-header-border-bottom) solid
+        transparent;
+    }
   }
 
   /* The wrapper and the name exist only below the breakpoint, where the wrapper
@@ -546,10 +552,10 @@ const currentLanguage =
     display: none;
     color: inherit;
     text-decoration: none;
-  }
 
-  .site-brand-name:hover {
-    text-decoration: underline currentColor;
+    &:hover {
+      text-decoration: underline currentColor;
+    }
   }
 
   /* Below the breakpoint the brand's cell stacks the mark and the page's own
@@ -560,17 +566,17 @@ const currentLanguage =
      height rather than a percentage of their boxes: the mark's box is the
      32 px glyph inside this 64 px row, so a percentage would leave half of it
      inside the bar, and the name's box is one line tall. */
-  @media (max-width: 767.98px) {
+  @include media-breakpoint-down(md) {
     /* The bar clips its own contents, so the name rises exactly out of the
        bar's bottom edge and the mark slides out of its top instead of floating
        above it. The panels stay whole: they are `position: fixed`, and a fixed
        box is not clipped by an ancestor's overflow. */
     .site-header {
       overflow: hidden;
-    }
 
-    .site-header:has(details.site-menu-panel[open]) {
-      --shar-size-site-header-border-bottom: 0;
+      &:has(details.site-menu-panel[open]) {
+        --shar-size-site-header-border-bottom: 0;
+      }
     }
 
     .site-brand {
@@ -610,15 +616,15 @@ const currentLanguage =
       justify-content: flex-start;
       transform: translateY(var(--shar-header-height));
       visibility: hidden;
-    }
 
-    .site-brand-name > span {
-      inline-size: 100%;
-      overflow: hidden;
-      font-size: 1rem;
-      font-weight: calc(var(--bs-body-font-weight) + 100);
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      & > span {
+        inline-size: 100%;
+        overflow: hidden;
+        font-size: 1rem;
+        font-weight: calc(var(--bs-body-font-weight) + 100);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
     }
   }
 
@@ -694,7 +700,7 @@ const currentLanguage =
        every step but the last, and a hidden link cannot be focused, so the
        mark's flip to `hidden` at progress 1 removes it from the tab order and
        the name's own keyframes carry `visibility` until 30 % of the ramp. */
-    @media (max-width: 767.98px) {
+    @include media-breakpoint-down(md) {
       .site-header-brand {
         animation-name: shar-brand-mark-out;
         animation-duration: auto;
@@ -743,22 +749,22 @@ const currentLanguage =
        prefixed line covers Safari 14. */
     user-select: none;
     -webkit-user-select: none;
-  }
 
-  .site-header-control::-webkit-details-marker {
-    display: none;
-  }
+    &::-webkit-details-marker {
+      display: none;
+    }
 
-  /* The ring belongs to the glyph, not the cell: the shared rule draws it on
-     whatever is focused, and a 2rem cell around a right-aligned glyph would put
-     the ring on the empty half. */
-  .site-header-control:focus-visible {
-    outline: none;
-  }
+    /* The ring belongs to the glyph, not the cell: the shared rule draws it on
+       whatever is focused, and a 2rem cell around a right-aligned glyph would
+       put the ring on the empty half. */
+    &:focus-visible {
+      outline: none;
+    }
 
-  .site-header-control:focus-visible > .text-icon {
-    outline: var(--shar-focus-ring-width) solid var(--bs-focus-ring-color);
-    outline-offset: 2px;
+    &:focus-visible > .text-icon {
+      outline: var(--shar-focus-ring-width) solid var(--bs-focus-ring-color);
+      outline-offset: 2px;
+    }
   }
 
   /* The two buttons travel together at the row's end; the settings button keeps
@@ -777,10 +783,10 @@ const currentLanguage =
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-  }
 
-  .site-menu > summary.nav-link::-webkit-details-marker {
-    display: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
 
   /* The open state is what Bootstrap's `.show` said, said by the element itself. */
@@ -814,16 +820,16 @@ const currentLanguage =
        the glyph's box. */
     padding: var(--shar-space-xs);
     transition: background-color var(--shar-duration-xs) linear;
-  }
 
-  .site-header-brand:hover,
-  .site-header-brand:focus-visible,
-  .site-header-brand:active {
-    background-color: var(--bs-primary);
-  }
+    &:hover,
+    &:focus-visible,
+    &:active {
+      background-color: var(--bs-primary);
+    }
 
-  .site-header-brand:focus-visible {
-    outline: none;
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   .site-header-mark {
@@ -907,18 +913,18 @@ const currentLanguage =
     padding: var(--shar-space-site-panel-padding) 0;
     background-color: var(--bs-body-bg);
     box-shadow: var(--bs-box-shadow);
-  }
 
-  .site-menu-nav > .site-panel {
-    inset-inline-end: 0;
-    border-inline-start: var(--shar-border-site-panel);
-    border-block-start: var(--shar-border-site-panel);
-  }
+    .site-menu-nav > & {
+      inset-inline-end: 0;
+      border-inline-start: var(--shar-border-site-panel);
+      border-block-start: var(--shar-border-site-panel);
+    }
 
-  .site-menu-settings > .site-panel {
-    inset-inline-end: 0;
-    border-inline-start: var(--shar-border-site-panel);
-    border-block-start: var(--shar-border-site-panel);
+    .site-menu-settings > & {
+      inset-inline-end: 0;
+      border-inline-start: var(--shar-border-site-panel);
+      border-block-start: var(--shar-border-site-panel);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -926,26 +932,26 @@ const currentLanguage =
       (transition-behavior: allow-discrete) {
       .site-menu-panel {
         --shar-disclosure-duration: var(--shar-duration-lg);
-      }
 
-      .site-menu-panel > .site-panel {
-        transform: translateX(100%);
-        transition: transform var(--shar-disclosure-duration) ease;
-      }
+        & > .site-panel {
+          transform: translateX(100%);
+          transition: transform var(--shar-disclosure-duration) ease;
+        }
 
-      .site-menu-panel > .site-panel-scrim {
-        opacity: 0;
-        transition: opacity var(--shar-disclosure-duration) ease;
-      }
+        & > .site-panel-scrim {
+          opacity: 0;
+          transition: opacity var(--shar-disclosure-duration) ease;
+        }
 
-      .site-menu-panel[open] > .site-panel {
-        transform: translateX(0);
-        animation: shar-panel-in var(--shar-disclosure-duration) ease;
-      }
+        &[open] > .site-panel {
+          transform: translateX(0);
+          animation: shar-panel-in var(--shar-disclosure-duration) ease;
+        }
 
-      .site-menu-panel[open] > .site-panel-scrim {
-        opacity: 1;
-        animation: shar-scrim-in var(--shar-disclosure-duration) ease;
+        &[open] > .site-panel-scrim {
+          opacity: 1;
+          animation: shar-scrim-in var(--shar-disclosure-duration) ease;
+        }
       }
 
       @keyframes shar-panel-in {
@@ -979,10 +985,10 @@ const currentLanguage =
     align-items: center;
     width: 100%;
     padding: var(--bs-nav-link-padding-y) var(--shar-space-site-panel-padding);
-  }
 
-  .site-panel .nav-link.active {
-    background-color: var(--bs-tertiary-bg);
+    &.active {
+      background-color: var(--bs-tertiary-bg);
+    }
   }
 
   .site-panel-group {
@@ -1028,21 +1034,21 @@ const currentLanguage =
       (transition-behavior: allow-discrete) {
       .site-menu:not(.site-menu-panel) {
         --shar-disclosure-duration: var(--shar-duration-md);
-      }
 
-      .site-menu:not(.site-menu-panel) > .dropdown-menu {
-        display: block;
-        opacity: 0;
-        transform: translateY(calc(-1 * var(--shar-space-animation-offset)));
-        transition:
-          opacity var(--shar-disclosure-duration) ease,
-          transform var(--shar-disclosure-duration) ease;
-      }
+        & > .dropdown-menu {
+          display: block;
+          opacity: 0;
+          transform: translateY(calc(-1 * var(--shar-space-animation-offset)));
+          transition:
+            opacity var(--shar-disclosure-duration) ease,
+            transform var(--shar-disclosure-duration) ease;
+        }
 
-      .site-menu:not(.site-menu-panel)[open] > .dropdown-menu {
-        opacity: 1;
-        transform: translateY(0);
-        animation: shar-menu-in var(--shar-disclosure-duration) ease;
+        &[open] > .dropdown-menu {
+          opacity: 1;
+          transform: translateY(0);
+          animation: shar-menu-in var(--shar-disclosure-duration) ease;
+        }
       }
 
       @keyframes shar-menu-in {

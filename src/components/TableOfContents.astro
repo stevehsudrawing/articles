@@ -124,7 +124,11 @@ const timelineStyle = [
   </>
 )}
 
-<style>
+<style lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   /* Fully expanded and static on narrow screens: nothing is hidden behind a
      toggle, so every section stays reachable without JavaScript. */
   .table-of-contents {
@@ -183,34 +187,34 @@ const timelineStyle = [
       var(--bs-secondary-rgb),
       var(--bs-link-underline-opacity)
     );
-  }
 
-  /* The rule is painted rather than bordered, because a border is layout: one
-     that grew by a pixel would push its own text by a pixel, which is the shift
-     this strip exists to avoid. It shares its left edge with the current state
-     and thickens inward, which is the progress ring's own construction - a 1px
-     track in `--bs-border-color` under a 2px arc in `--bs-primary`. */
-  .toc-item > a::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 1px;
-    background-color: var(--bs-border-color);
-  }
+    /* The rule is painted rather than bordered, because a border is layout: one
+       that grew by a pixel would push its own text by a pixel, which is the shift
+       this strip exists to avoid. It shares its left edge with the current state
+       and thickens inward, which is the progress ring's own construction - a 1px
+       track in `--bs-border-color` under a 2px arc in `--bs-primary`. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 1px;
+      background-color: var(--bs-border-color);
+    }
 
-  /* The interaction states keep `!important` to outrank the animated mark: an
-     `!important` declaration beats a CSS animation, which is what makes a
-     hover, focus, or press land on the marked entry as well. */
-  .toc-item > a:focus,
-  .toc-item > a:hover {
-    color: var(--shar-secondary-hover) !important;
-    text-decoration-color: var(--shar-secondary-hover) !important;
-  }
+    /* The interaction states keep `!important` to outrank the animated mark: an
+       `!important` declaration beats a CSS animation, which is what makes a
+       hover, focus, or press land on the marked entry as well. */
+    &:focus,
+    &:hover {
+      color: var(--shar-secondary-hover) !important;
+      text-decoration-color: var(--shar-secondary-hover) !important;
+    }
 
-  .toc-item > a:active {
-    color: var(--shar-secondary-active) !important;
-    text-decoration-color: var(--shar-secondary-active) !important;
+    &:active {
+      color: var(--shar-secondary-active) !important;
+      text-decoration-color: var(--shar-secondary-active) !important;
+    }
   }
 
   /* An `h3` entry's text is indented under the `h2` it belongs to; the rule is
@@ -219,7 +223,7 @@ const timelineStyle = [
     --shar-toc-indent: calc(var(--shar-space-md) + var(--shar-space-xl));
   }
 
-  @media (min-width: 1200px) {
+  @include media-breakpoint-up(xl) {
     /* Shown wherever the contents sits above the article - below `xl` and at
        every width in the comfortable view - and hidden only where it is a
        sidebar, which is the one place the article is already beside it. */

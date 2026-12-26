@@ -243,7 +243,11 @@ const indexable = isIndexable({ draft: article.data.draft });
   <script src="../scripts/article.ts"></script>
 </Base>
 
-<style>
+<style lang="scss">
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/mixins";
+
   /* The bar's height is reserved at the bottom of this page alone: beside
      `scroll-padding-top` in `base.scss` it would reserve 64 px on the home, the
      list and every tag page, where no bar exists. */
@@ -265,13 +269,13 @@ const indexable = isIndexable({ draft: article.data.draft });
     margin-block-end: var(--shar-article-gutter);
   }
 
-  @media (max-width: 1199.98px) {
+  @include media-breakpoint-down(xl) {
     .article-wrapper {
       margin-top: var(--shar-space-xl);
     }
   }
 
-  @media (min-width: 1200px) {
+  @include media-breakpoint-up(xl) {
     :root:not([data-reading-view="comfort"]) .article-layout {
       padding-block-end: var(--shar-article-gutter);
     }
